@@ -362,16 +362,18 @@ h1 { font-size: 1.55rem; line-height: 1.35; }
 .hero { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; border-radius: 22px; padding: 20px 18px; margin: 14px 0; }
 .hero h1 { color: #fff; margin: 0 0 6px; font-size: 1.7rem; }
 .hero p { margin: 0; opacity: .92; }
-.chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; }
-.chip { white-space: nowrap; padding: 7px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: .95rem; }
+.chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 4px 0 10px; }
+.chip { white-space: normal; text-align: center; min-width: 0; padding: 8px 10px; line-height: 1.3; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: .95rem; }
 .chip.on { background: var(--green); color: #fff; border-color: var(--green); }
-.chip.cmp { border-color: #ff8a5c; font-weight: 700; }
+.chip.cmp { grid-column: 1 / -1; border-color: #ff8a5c; font-weight: 700; }
 .cmp-grid { display: grid; gap: 8px; margin: 12px 0; }
 .cmp-col { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px; font-size: .88rem; }
 .cmp-col h3 { margin: 0 0 4px; font-size: 1rem; }
 .cmp-post { margin: 6px 0; font-size: .85rem; }
 .choice-all { display: flex; gap: 10px; align-items: center; padding: 12px 14px; }
 select { width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; margin: 6px 0 12px; }
+
+.area-pick { display: grid; gap: 12px; margin: 14px 0; }
 
 </style>
 </head>
@@ -451,18 +453,34 @@ select { width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(
 */
 
 // المناطق اللي الجامعات بتتجمع تحتها
+// المناطق: غرب الجيزة وشرق القاهرة بس
 var AREAS = [
-  { id: 'oct6', name: 'مدينة 6 أكتوبر' }
+  { id: 'oct6', name: 'غرب الجيزة (6 أكتوبر والشيخ زايد)' },
+  { id: 'east', name: 'شرق القاهرة (التجمع وبدر والشروق)' }
 ];
 
-// الجامعات (من قايمة العضو)
 var UNIVERSITIES = [
-  { id: 'u-oct-1', area: 'oct6', name: 'Must' },
-  { id: 'u-oct-2', area: 'oct6', name: 'MSA' },
+  { id: 'u-oct-1', area: 'oct6', name: 'Must (جامعة مصر للعلوم والتكنولوجيا)' },
+  { id: 'u-oct-2', area: 'oct6', name: 'MSA (جامعة أكتوبر للعلوم الحديثة والآداب)' },
   { id: 'u-oct-3', area: 'oct6', name: 'جامعة نيو جيزة' },
   { id: 'u-oct-4', area: 'oct6', name: 'جامعة النيل' },
   { id: 'u-oct-5', area: 'oct6', name: 'جامعة بادية' },
-  { id: 'u-oct-6', area: 'oct6', name: 'جامعة 6 أكتوبر' }
+  { id: 'u-oct-6', area: 'oct6', name: 'جامعة 6 أكتوبر' },
+  { id: 'u-oct-7', area: 'oct6', name: 'جامعة الأهرام الكندية' },
+  { id: 'u-oct-8', area: 'oct6', name: 'مدينة زويل للعلوم والتكنولوجيا' },
+  { id: 'u-oct-9', area: 'oct6', name: 'جامعة القاهرة الأهلية' },
+  { id: 'u-east-1', area: 'east', name: 'جامعة المستقبل (FUE)' },
+  { id: 'u-east-2', area: 'east', name: 'الجامعة البريطانية في مصر (BUE)' },
+  { id: 'u-east-3', area: 'east', name: 'جامعة بدر في القاهرة (BUC)' },
+  { id: 'u-east-4', area: 'east', name: 'الجامعة الحديثة للتكنولوجيا والمعلومات (MTI)' },
+  { id: 'u-east-5', area: 'east', name: 'الجامعة الألمانية بالقاهرة (GUC)' },
+  { id: 'u-east-6', area: 'east', name: 'الجامعة الأمريكية بالقاهرة (AUC)' },
+  { id: 'u-east-7', area: 'east', name: 'جامعة هليوبوليس للتنمية المستدامة' },
+  { id: 'u-east-8', area: 'east', name: 'الجامعة المصرية الروسية' },
+  { id: 'u-east-9', area: 'east', name: 'جامعة مصر الدولية (MIU)' },
+  { id: 'u-east-10', area: 'east', name: 'الكلية الكندية الدولية (CIC)' },
+  { id: 'u-east-11', area: 'east', name: 'جامعة المدينة بالقاهرة (CUC)' },
+  { id: 'u-east-12', area: 'east', name: 'جامعة العبور للعلوم والتكنولوجيا' }
 ];
 
 // المواضيع داخل كل جامعة
@@ -539,7 +557,7 @@ var SEED_REPORTS = [
   var THEME_KEY = 'uniapp-theme';
   var DAY_MS = 24 * 60 * 60 * 1000;
   var PROVISIONAL_DAYS = 30;
-  var MAX_FOLLOW = 3;
+  var MAX_FOLLOW = 6;
 
 
   var state = loadState();
@@ -727,7 +745,7 @@ var SEED_REPORTS = [
     return UNIVERSITIES.filter(function (u) { return u.area === areaId; });
   }
 
-  // الجامعات اللي الطالب بيتابعها (لحد 3). قديم: الأساسية + التصفح
+  // الجامعات اللي الطالب بيتابعها (لحد 6). قديم: الأساسية + التصفح
   function follows(user) {
     if (!user.follow) {
       user.follow = [];
@@ -736,6 +754,20 @@ var SEED_REPORTS = [
       user.follow = user.follow.slice(0, MAX_FOLLOW);
     }
     return user.follow;
+  }
+  var pickingArea = false;
+  function areaOf(user) {
+    if (user.area) return user.area;
+    var f = follows(user)[0];
+    var u = UNIVERSITIES.filter(function (x) { return x.id === f; })[0];
+    return u ? u.area : null;
+  }
+  function areaPicker(user) {
+    var h = '<h1>أنهي منطقة؟</h1><p class="hint">اختار المنطقة الأول عشان القوايم متتلخبطش.</p><div class="area-pick">';
+    AREAS.forEach(function (a) {
+      h += '<button class="btn primary block" type="button" data-act="pick-area" data-area="' + a.id + '">' + esc(a.name) + '</button>';
+    });
+    return h + '</div>';
   }
   function isSelected(user, uniId) {
     return follows(user).indexOf(uniId) !== -1;
@@ -1107,12 +1139,13 @@ var SEED_REPORTS = [
   }
 
   function viewChoose(user) {
+    if (pickingArea || !areaOf(user)) return areaPicker(user);
     var cur = follows(user);
     var html = '<h1>اختار الجامعات اللي بتفكر فيها</h1>' +
       '<p class="hint">تقدر تتابع لحد ' + MAX_FOLLOW + ' جامعات في نفس الوقت وتسأل وتقارن بينهم</p>' +
-      '<p class="muted">لما تتقبل وتقرر، علّم جامعتك النهائية من صفحة حسابي.</p>' +
+      '<p class="muted">بعد أول شهر اختار "جامعتي" من صفحة حسابي: فيها بتكتب، والباقي للتصفح بس.</p>' +
       '<form data-form="choose" novalidate>';
-    AREAS.forEach(function (area) {
+    AREAS.filter(function (a) { return a.id === areaOf(user); }).forEach(function (area) {
       html += '<h2 class="area-title">' + esc(area.name) + '</h2><ul class="list">';
       unisInArea(area.id).forEach(function (uni) {
         html += '<li class="choice"><label class="choice-all"><input type="checkbox" name="follow" value="' + uni.id + '"' +
@@ -1121,7 +1154,8 @@ var SEED_REPORTS = [
       html += '</ul>';
     });
     return html + '<p class="error" role="alert"></p>' +
-      '<button class="btn primary block" type="submit">احفظ وكمل</button></form>';
+      '<button class="btn primary block" type="submit">احفظ وكمل</button></form>' +
+      '<button class="btn secondary block" type="button" data-act="change-area">غيّر المنطقة</button>';
   }
 
   function chipsBar(user, active) {
@@ -1141,7 +1175,7 @@ var SEED_REPORTS = [
       '<p>للثانوية العامة وطلاب الجامعات وأولياء الأمور: اسأل عن القبول والتنسيق والتحويل والدراسة. الاسم المستعار بس هو اللي بيظهر، والمنشورات بتتراجع.</p></section>' +
       '<h2>الجامعات</h2>' +
       '<p class="muted">تابع لحد ' + MAX_FOLLOW + ' جامعات وقارن بينهم.</p>';
-    AREAS.forEach(function (area) {
+    AREAS.filter(function (a) { return a.id === areaOf(user); }).forEach(function (area) {
       html += '<h2 class="area-title">' + esc(area.name) + '</h2><ul class="list">';
       unisInArea(area.id).forEach(function (uni) {
         var tag = user.mainUni === uni.id ? '<span class="tag main">جامعتي</span>'
@@ -1289,7 +1323,7 @@ var SEED_REPORTS = [
         '<button class="btn secondary small" type="button" data-act="regen">غيّر الاسم المستعار</button>' +
         '<p>التوثيق: ' + verifyLine + '</p>' +
         '<p>جامعتي النهائية: <strong>' + esc(main) + '</strong></p>' +
-        '<label for="final-uni">اتقبلت وقررت؟ اختار جامعتك</label>' +
+        '<label for="final-uni">استقريت؟ اختار جامعتي (فيها بتكتب والباقي للتصفح)</label>' +
         '<select id="final-uni" data-change="final-uni">' + finalOpts + '</select>' +
         '<p>الجامعات اللي بتتابعها: ' + esc(extras) + '</p>' +
         '<button class="btn secondary block" type="button" data-act="go-choose">غيّر الجامعات</button>' +
@@ -1404,7 +1438,20 @@ var SEED_REPORTS = [
       go(nextStep(currentUser()));
     },
     'go-choose': function () {
+      pickingArea = false;
       go('/choose');
+    },
+    'change-area': function () {
+      pickingArea = true;
+      render();
+    },
+    'pick-area': function (el) {
+      var u = currentUser(), a = el.getAttribute('data-area');
+      if (areaOf(u) !== a) { u.follow = []; u.mainUni = null; }
+      u.area = a;
+      pickingArea = false;
+      saveState();
+      render();
     },
     'regen': function () {
       var u = currentUser();
@@ -1629,6 +1676,7 @@ var SEED_REPORTS = [
       if (picks.length > MAX_FOLLOW) return setError(form, 'تقدر تتابع لحد ' + MAX_FOLLOW + ' جامعات بس.');
       var u = currentUser();
       u.follow = picks;
+      u.area = areaOf(u) || u.area;
       if (u.mainUni && picks.indexOf(u.mainUni) === -1) u.mainUni = null;
       saveState();
       toast('اتحفظت اختياراتك.');
