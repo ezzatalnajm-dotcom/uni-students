@@ -10,7 +10,15 @@
   <meta name="color-scheme" content="light dark">
   <title>طلبة الجامعات - نسخة تجريبية</title>
   <meta name="description" content="تطبيق تجريبي لطلبة الجامعات المصرية: جامعات ومواضيع ومنشورات باسم مستعار.">
-  <meta name="theme-color" content="#1f6f5c">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="طلبة الجامعات: اسأل واعرف قبل ما تختار">
+  <meta property="og:description" content="للثانوية العامة وطلاب الجامعات وأولياء الأمور: اسأل عن القبول والتنسيق والتحويل باسم مستعار. نسخة تجريبية.">
+  <meta property="og:image" content="https://ezzatalnajm-dotcom.github.io/uni-students/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ar_EG">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#4f46e5">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   
@@ -21,41 +29,41 @@
    أو لو المستخدم ضغط زرار الوضع في الشريط العلوي (data-theme على الصفحة). */
 :root {
   color-scheme: light;
-  --green: #1f6f5c;
-  --green-dark: #155244;
-  --green-strong: #155244;
-  --bg: #f4f7f6;
+  --green: #4f46e5;
+  --green-dark: #3730a3;
+  --green-strong: #3730a3;
+  --bg: #f5f4ff;
   --card: #ffffff;
-  --text: #1d2521;
-  --muted: #56615c;
-  --line: #d6dfdb;
-  --info: #e6f2ee;
+  --text: #1b1840;
+  --muted: #5a577d;
+  --line: #dcd9f5;
+  --info: #ecebff;
   --warn: #fff3d1;
   --warn-text: #6b4a00;
   --lock: #fbe3e0;
   --lock-text: #7a1d17;
   --danger: #b3261e;
-  --radius: 12px;
-  --focus: #f1b82d;
+  --radius: 18px;
+  --focus: #ff8a5c;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --green: #2a7a66; --green-dark: #8fd3c0; --green-strong: #1f5f4f;
-  --bg: #101815; --card: #1a2420;
-  --text: #e6eeea; --muted: #a3b0aa; --line: #34423d; --info: #1c2e28;
+  --green: #6d63f0; --green-dark: #c4bfff; --green-strong: #4338ca;
+  --bg: #12111f; --card: #1c1b30;
+  --text: #ecebff; --muted: #aeabd6; --line: #34325a; --info: #25234a;
   --warn: #3a3112; --warn-text: #f1d48a; --lock: #3d1d1b; --lock-text: #ffc9c4;
-  --danger: #ff8a80; --focus: #f1b82d;
+  --danger: #ff8a80; --focus: #ff8a5c;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --green: #2a7a66; --green-dark: #8fd3c0; --green-strong: #1f5f4f;
-    --bg: #101815; --card: #1a2420;
-    --text: #e6eeea; --muted: #a3b0aa; --line: #34423d; --info: #1c2e28;
+    --green: #6d63f0; --green-dark: #c4bfff; --green-strong: #4338ca;
+    --bg: #12111f; --card: #1c1b30;
+    --text: #ecebff; --muted: #aeabd6; --line: #34325a; --info: #25234a;
     --warn: #3a3112; --warn-text: #f1d48a; --lock: #3d1d1b; --lock-text: #ffc9c4;
-    --danger: #ff8a80; --focus: #f1b82d;
+    --danger: #ff8a80; --focus: #ff8a5c;
   }
 }
 
@@ -342,12 +350,31 @@ a.row-link:hover { background: var(--info); }
 }
 
 /* مشاركة وحالة المنشور */
-.btn.share { background: #f1b82d; color: #1d2521; border: 0; font-weight: 700; }
-.btn.wa { background: #25d366; color: #0b3d1c; border: 0; font-weight: 700; }
-.top-share { background: #f1b82d; color: #1d2521; border: 0; border-radius: 999px; padding: 6px 14px; font-weight: 700; font: inherit; cursor: pointer; }
-.share-card { border: 2px solid #f1b82d; }
+.btn.share { background: #ff8a5c; color: #1a1033; border: 0; font-weight: 700; }
+.btn.wa { background: #3ddc84; color: #06361b; border: 0; font-weight: 700; }
+.top-share { background: #ff8a5c; color: #1a1033; border: 0; border-radius: 999px; padding: 6px 14px; font-weight: 700; font: inherit; cursor: pointer; }
+.share-card { border: 2px solid #ff8a5c; }
 .tag.pend { background: var(--warn); color: var(--warn-text); }
 .tag.rej { background: var(--lock); color: var(--lock-text); }
+
+/* شكل أحدث للشباب */
+.topbar { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+.card, .post, .row-link { border-radius: 18px; box-shadow: 0 2px 10px rgba(79,70,229,.08); }
+.btn { border-radius: 14px; }
+h1 { font-size: 1.55rem; line-height: 1.35; }
+.hero { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; border-radius: 22px; padding: 20px 18px; margin: 14px 0; }
+.hero h1 { color: #fff; margin: 0 0 6px; font-size: 1.7rem; }
+.hero p { margin: 0; opacity: .92; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 10px; }
+.chip { white-space: nowrap; padding: 7px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: .95rem; }
+.chip.on { background: var(--green); color: #fff; border-color: var(--green); }
+.chip.cmp { border-color: #ff8a5c; font-weight: 700; }
+.cmp-grid { display: grid; gap: 8px; margin: 12px 0; }
+.cmp-col { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px; font-size: .88rem; }
+.cmp-col h3 { margin: 0 0 4px; font-size: 1rem; }
+.cmp-post { margin: 6px 0; font-size: .85rem; }
+.choice-all { display: flex; gap: 10px; align-items: center; padding: 12px 14px; }
+select { width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; margin: 6px 0 12px; }
 
 </style>
 </head>
@@ -515,6 +542,8 @@ var SEED_REPORTS = [
   var THEME_KEY = 'uniapp-theme';
   var DAY_MS = 24 * 60 * 60 * 1000;
   var PROVISIONAL_DAYS = 30;
+  var MAX_FOLLOW = 3;
+
 
   var state = loadState();
   var loginStep = 'phone';   // 'phone' or 'otp'
@@ -616,7 +645,8 @@ var SEED_REPORTS = [
         phone: null,
         pseudonym: s.pseudonym,
         verify: { status: s.status, method: s.method, submittedAt: Date.now() },
-        mainUni: s.uni,
+        mainUni: null,
+        follow: [s.uni],
         extraUnis: [],
         blocked: [],
         createdAt: Date.now(),
@@ -668,6 +698,7 @@ var SEED_REPORTS = [
       pseudonym: makePseudonym(),
       verify: { status: 'none' },
       mainUni: null,
+      follow: [],
       extraUnis: [],
       blocked: [],
       createdAt: Date.now()
@@ -699,8 +730,18 @@ var SEED_REPORTS = [
     return UNIVERSITIES.filter(function (u) { return u.area === areaId; });
   }
 
+  // الجامعات اللي الطالب بيتابعها (لحد 3). قديم: الأساسية + التصفح
+  function follows(user) {
+    if (!user.follow) {
+      user.follow = [];
+      if (user.mainUni) user.follow.push(user.mainUni);
+      (user.extraUnis || []).forEach(function (id) { if (user.follow.indexOf(id) === -1) user.follow.push(id); });
+      user.follow = user.follow.slice(0, MAX_FOLLOW);
+    }
+    return user.follow;
+  }
   function isSelected(user, uniId) {
-    return user.mainUni === uniId || user.extraUnis.indexOf(uniId) !== -1;
+    return follows(user).indexOf(uniId) !== -1;
   }
 
   // أيام الفترة المؤقتة الباقية (للحساب المؤقت بس)
@@ -720,7 +761,7 @@ var SEED_REPORTS = [
   }
 
   function canPost(user, uniId) {
-    return canWrite(user) && user.mainUni === uniId;
+    return canWrite(user) && isSelected(user, uniId) && (!user.mainUni || user.mainUni === uniId);
   }
 
   function authorName(id) {
@@ -749,7 +790,7 @@ var SEED_REPORTS = [
 
   // بعد اختيار الجامعة الأساسية الحساب بيفتح الصفحات، والتوثيق اختياري وقت ما يحب
   function nextStep(user) {
-    if (!user.mainUni) return '/choose';
+    if (!follows(user).length) return '/choose';
     return '/unis';
   }
 
@@ -814,8 +855,8 @@ var SEED_REPORTS = [
     return ok;
   }
 
-  function copyAddress() {
-    var url = location.href;
+  function copyAddress(u) {
+    var url = u || location.href;
     var done = function (ok) {
       toast(ok ? 'اتنسخ لينك الصفحة. ابعته لأي حد.' : 'ما قدرناش ننسخ. انسخ اللينك من شريط العنوان.');
     };
@@ -826,21 +867,21 @@ var SEED_REPORTS = [
     }
   }
 
-  function shareContent(title, text) {
+  function shareContent(title, text, baseUrl) {
     var data = { title: title, text: text };
-    if (/^https?:$/.test(location.protocol)) data.url = location.href;
+    if (/^https?:$/.test(location.protocol)) data.url = baseUrl || location.href;
     if (typeof navigator.share === 'function') {
       try {
         navigator.share(data).catch(function (err) {
-          if (!err || err.name !== 'AbortError') copyAddress();
+          if (!err || err.name !== 'AbortError') copyAddress(data.url);
         });
         return;
       } catch (e) {
-        copyAddress();
+        copyAddress(data.url);
         return;
       }
     }
-    copyAddress();
+    copyAddress(data.url);
   }
 
   // رسالة المشاركة الجاهزة لجروبات الطلاب
@@ -848,18 +889,27 @@ var SEED_REPORTS = [
     return /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
   }
   function shareMessage() {
-    return 'طلبة الجامعات 🎓\nمكان لطلاب الجامعات تسأل فيه وتعرف الدراسة والسكن والأكل والموصلات والتجنيد، باسم مستعار ومن غير ما حد يعرفك.\n' +
-      'ادخل واختار جامعتك:';
+    return 'طلبة الجامعات 🎓\nمحتار في القبول أو التنسيق أو التحويل بين الجامعات؟ اسأل طلاب جامعات واعرف قبل ما تختار. بالاسم المستعار بس: اسمك ورقمك مش بيظهروا لحد، والمنشورات بتتراجع قبل ما تظهر. لطلاب الثانوية العامة وطلاب الجامعات وأولياء الأمور. (نسخة تجريبية)\nجرّب:';
+  }
+  function parentsMessage() {
+    return 'لأولياء الأمور وطلاب الثانوية العامة: مكان محترم لأسئلة القبول والتنسيق واختيار الجامعة والتحويل، يرد فيه طلاب جامعات. الاسم المستعار بس هو اللي بيظهر، والمنشورات بتتراجع قبل النشر. (نسخة تجريبية)\nالرابط:';
   }
   function waLink() {
     return 'https://wa.me/?text=' + encodeURIComponent(shareMessage() + ' ' + appUrl());
   }
-  function shareApp() { shareContent('طلبة الجامعات', shareMessage()); }
+  function copyText(t) {
+    var done = function (ok) { toast(ok ? 'اتنسخ النص. الصقه في الجروب.' : 'ما قدرناش ننسخ. انسخه يدوي.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { done(true); }, function () { done(copyFallback(t)); });
+    else done(copyFallback(t));
+  }
+  function shareApp() { shareContent('طلبة الجامعات', shareMessage(), appUrl()); }
   function shareCard() {
     return '<section class="card share-card"><h2>ساعد زمايلك يعرفوا التطبيق</h2>' +
       '<p class="muted">ابعته في جروب دفعتك أو كليتك. كل ما الناس تكتر الفايدة تزيد.</p>' +
       '<div class="actions"><button class="btn share block" type="button" data-act="share-app">🔗 شارك التطبيق</button>' +
-      '<button class="btn wa block" type="button" data-act="share-wa">واتساب</button></div></section>';
+      '<button class="btn wa block" type="button" data-act="share-wa">واتساب</button>' +
+      '<button class="btn secondary block" type="button" data-act="copy-fb">انسخ نص جاهز لجروب فيسبوك</button>' +
+      '<button class="btn secondary block" type="button" data-act="copy-parents">انسخ نص لأولياء الأمور</button></div></section>';
   }
 
   // ---------- الوضع الفاتح والداكن ----------
@@ -1020,17 +1070,16 @@ var SEED_REPORTS = [
   }
 
   function viewChoose(user) {
-    var html = '<h1>اختار جامعتك</h1>' +
-      '<p class="hint">اختار جامعتك الأساسية عشان تقدر تكتب، والباقي تصفح بس</p>' +
-      '<p class="muted">الجامعة الأساسية هي اللي هتكتب فيها. ممكن تختار جامعات تانية تتصفحها بس. تقدر تغيّرهم بعدين.</p>' +
+    var cur = follows(user);
+    var html = '<h1>اختار الجامعات اللي بتفكر فيها</h1>' +
+      '<p class="hint">تقدر تتابع لحد ' + MAX_FOLLOW + ' جامعات في نفس الوقت وتسأل وتقارن بينهم</p>' +
+      '<p class="muted">لما تتقبل وتقرر، علّم جامعتك النهائية من صفحة حسابي.</p>' +
       '<form data-form="choose" novalidate>';
     AREAS.forEach(function (area) {
       html += '<h2 class="area-title">' + esc(area.name) + '</h2><ul class="list">';
       unisInArea(area.id).forEach(function (uni) {
-        html += '<li class="choice"><span class="choice-name">' + esc(uni.name) + '</span>' +
-          '<label><input type="radio" name="main" value="' + uni.id + '"' + (user.mainUni === uni.id ? ' checked' : '') + '> أساسية</label>' +
-          '<label><input type="checkbox" name="extra" value="' + uni.id + '"' +
-            (user.extraUnis.indexOf(uni.id) !== -1 ? ' checked' : '') + '> للتصفح بس</label></li>';
+        html += '<li class="choice"><label class="choice-all"><input type="checkbox" name="follow" value="' + uni.id + '"' +
+          (cur.indexOf(uni.id) !== -1 ? ' checked' : '') + '> <span class="choice-name">' + esc(uni.name) + '</span></label></li>';
       });
       html += '</ul>';
     });
@@ -1038,14 +1087,28 @@ var SEED_REPORTS = [
       '<button class="btn primary block" type="submit">احفظ وكمل</button></form>';
   }
 
+  function chipsBar(user, active) {
+    var f = follows(user);
+    if (!f.length) return '';
+    var h = '<nav class="chips" aria-label="جامعاتي">';
+    f.forEach(function (id) {
+      h += '<a class="chip' + (active === id ? ' on' : '') + '" href="#/uni/' + id + '">' + esc(uniName(id)) + '</a>';
+    });
+    if (f.length > 1) h += '<a class="chip cmp' + (active === 'compare' ? ' on' : '') + '" href="#/compare">⚖ قارن</a>';
+    return h + '</nav>';
+  }
+
   function viewUnis(user) {
-    var html = banner(user) + '<h1>الجامعات</h1>' +
-      '<p class="muted">الجامعة الأساسية هي اللي هتكتب فيها. الجامعات التانية للتصفح بس.</p>';
+    var html = banner(user) + chipsBar(user, '') +
+      '<section class="hero"><h1>اسأل واعرف قبل ما تختار</h1>' +
+      '<p>للثانوية العامة وطلاب الجامعات وأولياء الأمور: اسأل عن القبول والتنسيق والتحويل والدراسة. الاسم المستعار بس هو اللي بيظهر، والمنشورات بتتراجع.</p></section>' +
+      '<h2>الجامعات</h2>' +
+      '<p class="muted">تابع لحد ' + MAX_FOLLOW + ' جامعات وقارن بينهم.</p>';
     AREAS.forEach(function (area) {
       html += '<h2 class="area-title">' + esc(area.name) + '</h2><ul class="list">';
       unisInArea(area.id).forEach(function (uni) {
-        var tag = user.mainUni === uni.id ? '<span class="tag main">أساسية</span>'
-          : (user.extraUnis.indexOf(uni.id) !== -1 ? '<span class="tag">للتصفح</span>' : '<span class="tag">مش مختارة</span>');
+        var tag = user.mainUni === uni.id ? '<span class="tag main">جامعتي</span>'
+          : (isSelected(user, uni.id) ? '<span class="tag main">بتتابعها</span>' : '<span class="tag">مش متابعة</span>');
         var label = '<span>' + esc(uni.name) + '</span>' + tag;
         if (isSelected(user, uni.id)) {
           html += '<li><a class="row-link" href="#/uni/' + uni.id + '">' + label + '</a></li>';
@@ -1055,15 +1118,47 @@ var SEED_REPORTS = [
       });
       html += '</ul>';
     });
-    return html + shareCard() + '<button class="btn secondary block" type="button" data-act="go-choose">غيّر اختياراتك</button>';
+    return html + shareCard() + '<button class="btn secondary block" type="button" data-act="go-choose">غيّر الجامعات اللي بتتابعها</button>';
+  }
+
+  // مقارنة: نفس القسم في الجامعات المتابَعة جنب بعض + سؤال واحد لكلهم
+  function viewCompare(user) {
+    var f = follows(user);
+    var topicId = routeParts()[1] || 'admission';
+    var html = banner(user) + chipsBar(user, 'compare') + '<h1>قارن بين جامعاتك</h1>';
+    if (f.length < 2) {
+      return html + '<p class="muted">تابع جامعتين على الأقل عشان تقارن.</p>' +
+        '<button class="btn primary block" type="button" data-act="go-choose">اختار الجامعات</button>';
+    }
+    html += '<label for="cmp-topic">القسم</label><select id="cmp-topic" data-change="cmp-topic">' +
+      TOPICS.map(function (t) { return '<option value="' + t.id + '"' + (t.id === topicId ? ' selected' : '') + '>' + esc(t.name) + '</option>'; }).join('') +
+      '</select><div class="cmp-grid" style="grid-template-columns:repeat(' + f.length + ',1fr)">';
+    f.forEach(function (id) {
+      var posts = threadPosts(user, id, topicId);
+      html += '<section class="cmp-col"><h3>' + esc(uniName(id)) + '</h3><p class="muted">منشورات: ' + posts.length + '</p>';
+      posts.slice(-2).forEach(function (p) { html += '<p class="cmp-post">' + esc(clipText(p.text, 90)) + '</p>'; });
+      if (!posts.length) html += '<p class="muted">لسه مفيش.</p>';
+      html += '<a class="btn secondary small" href="#/uni/' + id + '/' + topicId + '">افتح</a></section>';
+    });
+    html += '</div>';
+    var writable = f.filter(function (id) { return canPost(user, id); });
+    if (writable.length) {
+      html += '<form class="card" data-form="compare-ask"><label for="cq">اسأل سؤال مقارنة (هيتبعت في كل جامعة)</label>' +
+        '<textarea id="cq" name="text" rows="3" maxlength="400" required placeholder="مثال: إيه الفرق في المصاريف والمواصلات بينكم؟"></textarea>' +
+        '<input type="hidden" name="topic" value="' + esc(topicId) + '"><p class="error" role="alert"></p>' +
+        '<button class="btn primary block" type="submit">ابعت للمراجعة</button></form>';
+    } else {
+      html += '<div class="notice lock">' + lockedWhy(user, f[0]) + '</div>';
+    }
+    return html;
   }
 
   function viewTopics(user, uniId) {
     var uni = uniById(uniId);
     if (!uni || !isSelected(user, uniId)) return notAllowed();
-    var html = crumbs([{ href: '#/unis', text: 'الجامعات' }, { text: uni.name }]) +
+    var html = chipsBar(user, uniId) + crumbs([{ href: '#/unis', text: 'الجامعات' }, { text: uni.name }]) +
       '<h1>' + esc(uni.name) + '</h1>' +
-      '<p class="muted">' + (user.mainUni === uniId ? 'دي جامعتك الأساسية.' : 'جامعة للتصفح بس.') + '</p>' +
+      '<p class="muted">' + (user.mainUni === uniId ? 'دي جامعتك النهائية.' : 'جامعة بتتابعها.') + '</p>' +
       '<ul class="list">';
     TOPICS.forEach(function (t) {
       var n = threadPosts(user, uniId, t.id).length;
@@ -1075,8 +1170,8 @@ var SEED_REPORTS = [
 
   // ليه الكتابة مقفولة هنا (في الموضوع نفسه)
   function lockedWhy(user, uniId) {
-    if (user.mainUni !== uniId) {
-      return 'الجامعة دي للتصفح بس. الكلام بيتكتب في جامعتك الأساسية.';
+    if (user.mainUni && user.mainUni !== uniId) {
+      return 'إنت اخترت جامعتك النهائية (' + esc(uniName(user.mainUni)) + ')، فالكتابة هناك. هنا تقدر تقرا بس.';
     }
     var s = user.verify.status;
     if (s === 'pending') return 'حسابك لسه مستني مراجعة الإدارة. الكتابة هتتفتح بعد الموافقة.';
@@ -1121,7 +1216,7 @@ var SEED_REPORTS = [
     var topic = topicById(topicId);
     if (!uni || !topic || !isSelected(user, uniId)) return notAllowed();
     var posts = threadPosts(user, uniId, topicId);
-    var html = crumbs([
+    var html = chipsBar(user, uniId) + crumbs([
       { href: '#/unis', text: 'الجامعات' },
       { href: '#/uni/' + uniId, text: uni.name },
       { text: topic.name }
@@ -1136,8 +1231,11 @@ var SEED_REPORTS = [
   }
 
   function viewMe(user) {
-    var main = user.mainUni ? uniName(user.mainUni) : 'مش مختارة';
-    var extras = user.extraUnis.map(uniName).join('، ') || 'مفيش';
+    var main = user.mainUni ? uniName(user.mainUni) : 'لسه محتار';
+    var extras = follows(user).map(uniName).join('، ') || 'مفيش';
+    var finalOpts = '<option value="">لسه محتار</option>' + follows(user).map(function (id) {
+      return '<option value="' + esc(id) + '"' + (user.mainUni === id ? ' selected' : '') + '>' + esc(uniName(id)) + '</option>';
+    }).join('');
     var blocked = user.blocked.map(function (id) {
       return '<li><div class="row-link"><span>' + esc(authorName(id)) + '</span>' +
         '<button class="btn secondary small" type="button" data-act="unblock" data-uid="' + esc(id) + '">فك الحظر</button></div></li>';
@@ -1153,8 +1251,10 @@ var SEED_REPORTS = [
         '<p>الاسم المستعار: <strong>' + esc(user.pseudonym) + '</strong></p>' +
         '<button class="btn secondary small" type="button" data-act="regen">غيّر الاسم المستعار</button>' +
         '<p>التوثيق: ' + verifyLine + '</p>' +
-        '<p>الجامعة الأساسية: ' + esc(main) + '</p>' +
-        '<p>جامعات للتصفح: ' + esc(extras) + '</p>' +
+        '<p>جامعتي النهائية: <strong>' + esc(main) + '</strong></p>' +
+        '<label for="final-uni">اتقبلت وقررت؟ اختار جامعتك</label>' +
+        '<select id="final-uni" data-change="final-uni">' + finalOpts + '</select>' +
+        '<p>الجامعات اللي بتتابعها: ' + esc(extras) + '</p>' +
         '<button class="btn secondary block" type="button" data-act="go-choose">غيّر الجامعات</button>' +
         demoExpire +
         '<p class="muted">رقم موبايلك محفوظ على جهازك بس، ومش بيظهر لأي حد.</p>' +
@@ -1230,7 +1330,7 @@ var SEED_REPORTS = [
       if (view !== 'login') target = '/login';
     } else if (view === 'login' || view === '') {
       target = nextStep(user);
-    } else if (!user.mainUni && (view === 'unis' || view === 'uni')) {
+    } else if (!follows(user).length && (view === 'unis' || view === 'uni' || view === 'compare')) {
       target = '/choose';
     }
     if (target) {
@@ -1247,6 +1347,7 @@ var SEED_REPORTS = [
       case 'choose': html = viewChoose(user); break;
       case 'unis': html = viewUnis(user); break;
       case 'uni': html = parts.length > 2 ? viewThread(user, parts[1], parts[2]) : viewTopics(user, parts[1]); break;
+      case 'compare': html = viewCompare(user); break;
       case 'me': html = viewMe(user); break;
       case 'admin': html = viewAdmin(); break;
       default: html = notFound();
@@ -1388,6 +1489,8 @@ var SEED_REPORTS = [
       saveState(); toast('اترفض المنشور.'); render();
     },
     'share-app': function () { shareApp(); },
+    'copy-fb': function () { copyText(shareMessage() + ' ' + appUrl()); },
+    'copy-parents': function () { copyText(parentsMessage() + ' ' + appUrl()); },
     'share-wa': function () { window.open(waLink(), '_blank', 'noopener'); },
     'del-post': function (el) {
       var id = el.getAttribute('data-id');
@@ -1405,6 +1508,14 @@ var SEED_REPORTS = [
       render();
     }
   };
+
+  document.addEventListener('change', function (e) {
+    var t = e.target; var k = t && t.getAttribute && t.getAttribute('data-change');
+    if (!k) return;
+    var u = currentUser();
+    if (k === 'final-uni' && u) { u.mainUni = t.value || null; saveState(); toast(u.mainUni ? 'اتحفظت جامعتك النهائية.' : 'تمام، لسه محتار.'); render(); }
+    if (k === 'cmp-topic') { go('/compare/' + t.value); }
+  });
 
   // ---------- الفورمات (data-form) ----------
 
@@ -1475,17 +1586,31 @@ var SEED_REPORTS = [
     },
 
     choose: function (form) {
-      var main = form.querySelector('input[name="main"]:checked');
-      if (!main) return setError(form, 'اختار جامعتك الأساسية الأول.');
-      var extras = Array.prototype.slice.call(form.querySelectorAll('input[name="extra"]:checked'))
-        .map(function (el) { return el.value; })
-        .filter(function (id) { return id !== main.value; });
+      var picks = Array.prototype.slice.call(form.querySelectorAll('input[name="follow"]:checked')).map(function (el) { return el.value; });
+      if (!picks.length) return setError(form, 'اختار جامعة واحدة على الأقل.');
+      if (picks.length > MAX_FOLLOW) return setError(form, 'تقدر تتابع لحد ' + MAX_FOLLOW + ' جامعات بس.');
       var u = currentUser();
-      u.mainUni = main.value;
-      u.extraUnis = extras;
+      u.follow = picks;
+      if (u.mainUni && picks.indexOf(u.mainUni) === -1) u.mainUni = null;
       saveState();
       toast('اتحفظت اختياراتك.');
       go('/unis');
+    },
+
+    'compare-ask': function (form) {
+      var text = fieldValue(form, 'text').trim();
+      var topic = fieldValue(form, 'topic') || 'admission';
+      var u = currentUser();
+      if (!text) return setError(form, 'اكتب سؤالك الأول.');
+      var ids = follows(u).filter(function (id) { return canPost(u, id); });
+      if (!ids.length) return setError(form, 'الكتابة مقفولة دلوقتي.');
+      var names = follows(u).map(uniName).join(' / ');
+      ids.forEach(function (id) {
+        state.posts.push({ id: randomId('p'), uni: id, topic: topic, authorId: u.id, text: 'سؤال مقارنة (' + names + '): ' + text, createdAt: Date.now(), status: 'pending' });
+      });
+      saveState();
+      toast('اتبعت للمراجعة في ' + ids.length + ' جامعات.');
+      render();
     },
 
     post: function (form) {
