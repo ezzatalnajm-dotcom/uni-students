@@ -12,9 +12,9 @@
    أو لو المستخدم ضغط زرار الوضع في الشريط العلوي (data-theme على الصفحة). */
 :root {
   color-scheme: light;
-  --green: #1e3a8a;
-  --green-dark: #172554;
-  --green-strong: #172554;
+  --green: #0f2557;
+  --green-dark: #0f2557;
+  --green-strong: #0a1a40;
   --bg: #f3f6fc;
   --card: #ffffff;
   --text: #0f1c3a;
@@ -32,7 +32,7 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --green: #3b66d6; --green-dark: #bcd0ff; --green-strong: #1e3a8a;
+  --green: #ff8a5c; --green-dark: #ffc3a8; --green-strong: #ff7a45;
   --bg: #0b1426; --card: #121d36;
   --text: #e8eefc; --muted: #a9b7d6; --line: #27375c; --info: #182643;
   --warn: #3a3112; --warn-text: #f1d48a; --lock: #3d1d1b; --lock-text: #ffc9c4;
@@ -42,7 +42,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --green: #3b66d6; --green-dark: #bcd0ff; --green-strong: #1e3a8a;
+    --green: #ff8a5c; --green-dark: #ffc3a8; --green-strong: #ff7a45;
     --bg: #0b1426; --card: #121d36;
     --text: #e8eefc; --muted: #a9b7d6; --line: #27375c; --info: #182643;
     --warn: #3a3112; --warn-text: #f1d48a; --lock: #3d1d1b; --lock-text: #ffc9c4;
@@ -161,7 +161,7 @@ textarea {
   width: 100%;
   font: inherit;
   padding: 12px;
-  border: 1px solid #9aa9a3;
+  border: 1px solid #aab4cc;
   border-radius: 10px;
   background: var(--card);
   color: var(--text);
@@ -190,8 +190,8 @@ textarea { resize: vertical; min-height: 96px; }
   transition: background 0.2s, transform 0.15s;
 }
 .btn:active { transform: scale(0.98); }
-.btn.primary { background: var(--green); color: #fff; }
-.btn.primary:hover { background: var(--green-strong); }
+.btn.primary { background: #ff8a5c; color: #0b1426; font-weight: 700; }
+.btn.primary:hover { background: #ff7a45; }
 .btn.secondary { background: var(--card); color: var(--green-dark); border-color: var(--green); }
 .btn.secondary:hover { background: var(--info); }
 .btn.danger { background: var(--card); color: var(--danger); border-color: var(--danger); }
@@ -307,7 +307,7 @@ a.row-link:hover { background: var(--info); }
   left: 50%;
   transform: translate(-50%, 120px);
   opacity: 0;
-  background: #1d2521;
+  background: #0b1426;
   color: #fff;
   padding: 12px 18px;
   border-radius: 10px;
@@ -341,11 +341,11 @@ a.row-link:hover { background: var(--info); }
 .tag.rej { background: var(--lock); color: var(--lock-text); }
 
 /* شكل أحدث للشباب */
-.topbar { background: linear-gradient(135deg, #0f2557, #1e3a8a); }
-.card, .post, .row-link { border-radius: 18px; box-shadow: 0 2px 10px rgba(79,70,229,.08); }
+.topbar { background: linear-gradient(135deg, #0a1a40, #0f2557); }
+.card, .post, .row-link { border-radius: 18px; box-shadow: 0 2px 10px rgba(11,20,38,.10); }
 .btn { border-radius: 14px; }
 h1 { font-size: 1.55rem; line-height: 1.35; }
-.hero { background: linear-gradient(135deg, #0f2557, #1e3a8a); color: #fff; border-radius: 22px; padding: 20px 18px; margin: 14px 0; }
+.hero { background: linear-gradient(135deg, #0a1a40, #0f2557); color: #fff; border-radius: 22px; padding: 20px 18px; margin: 14px 0; }
 .hero h1 { color: #fff; margin: 0 0 6px; font-size: 1.7rem; }
 .hero p { margin: 0; opacity: .92; }
 .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 4px 0 10px; }
@@ -362,10 +362,15 @@ select { width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(
 .area-pick { display: grid; gap: 12px; margin: 14px 0; }
 
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 14px; }
-.tile { display: flex; flex-direction: column; gap: 4px; justify-content: center; text-align: center; min-height: 72px; padding: 10px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); color: var(--text); text-decoration: none; box-shadow: 0 2px 10px rgba(79,70,229,.08); }
+.tile { display: flex; flex-direction: column; gap: 4px; justify-content: center; text-align: center; min-height: 72px; padding: 10px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); color: var(--text); text-decoration: none; box-shadow: 0 2px 10px rgba(11,20,38,.10); }
 .tile small { color: var(--muted); }
-.tile:last-child { grid-column: 1 / -1; background: linear-gradient(135deg, #0f2557, #1e3a8a); color: #fff; border: 0; }
+.tile:last-child { grid-column: 1 / -1; background: linear-gradient(135deg, #0a1a40, #0f2557); color: #fff; border: 0; }
 .tile:last-child small { color: #fff; opacity: .9; }
+
+/* navy + orange only */
+.chip.on, .tag.main { background: var(--green); color: #fff; border-color: var(--green); }
+:root[data-theme="dark"] .chip.on, :root[data-theme="dark"] .tag.main { color: #0b1426; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chip.on, :root:not([data-theme="light"]) .tag.main { color: #0b1426; } }
 
 input[type="password"],input[type="number"],select{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text)}
 input[type="text"],input[type="password"]{min-height:46px}
@@ -584,7 +589,7 @@ var REASONS = {
   }
   function shareCard() {
     return '<section class="card share-card"><h2>ساعد زمايلك يعرفوا التطبيق</h2><p class="muted">ابعته في جروب دفعتك أو كليتك. كل ما الناس تكتر الفايدة تزيد.</p>' +
-      '<div class="actions"><button class="btn share block" type="button" data-act="share-app">🔗 شارك التطبيق</button>' +
+      '<div class="actions"><button class="btn share block" type="button" data-act="share-app">شارك التطبيق</button>' +
       '<button class="btn wa block" type="button" data-act="share-wa">واتساب</button>' +
       '<button class="btn secondary block" type="button" data-act="copy-fb">انسخ نص جاهز لجروب فيسبوك</button></div></section>';
   }
@@ -634,9 +639,9 @@ var REASONS = {
     var su = mode === 'signup';
     page('<section class="hero"><h1>اسأل واعرف قبل ما تختار</h1><p>للثانوية العامة وطلاب الجامعات وأولياء الأمور. باسم مستعار بس.</p></section>' +
       '<section class="card"><h2>' + (su ? 'حساب جديد' : 'دخول') + '</h2><form id="lf" novalidate>' +
-      '<label>' + (su ? 'اسمك المستعار (اتختارلك اسم، عدّله لو حابب)' : 'الاسم المستعار') + '<input type="text" id="nick" autocomplete="username" maxlength="24" autocapitalize="off"' + (su ? ' value="' + esc(genNick()) + '"' : '') + '></label>' + (su ? '<button class="btn link small" type="button" id="rn">🎲 اسم تاني</button>' : '') +
-      '<label>كلمة السر (6 حروف على الأقل)<input type="password" id="pw" autocomplete="' + (su ? 'new-password' : 'current-password') + '"></label>' +
-      (su ? '<p class="muted small-note">اختياري (بيحمي الرسايل الخاصة):</p>' + chipRadios('sg', [['', 'من غير'], ['male', 'ذكر'], ['female', 'أنثى']]) + chipRadios('sa', [['', 'من غير'], ['minor', 'تحت 18'], ['adult', '18 أو أكتر']]) : '') +
+      '<label>' + (su ? 'اسمك المستعار (اتختارلك اسم، عدّله لو حابب)' : 'الاسم المستعار') + '<input type="text" id="nick" autocomplete="username" maxlength="24" autocapitalize="off"' + (su ? ' value="' + esc(genNick()) + '"' : '') + '></label>' + (su ? '<button class="btn link small" type="button" id="rn">غيّر الاسم</button>' : '') +
+      '<label>كلمة السر (6 رموز على الأقل: حروف أو أرقام أو رموز أو مسافات)<input type="password" id="pw" autocomplete="' + (su ? 'new-password' : 'current-password') + '"></label>' +
+      (su ? '<p class="muted small-note">اختياري (بيحمي الرسايل الخاصة):</p>' + chipRadios('sg', [['', 'من غير'], ['male', 'ذكر'], ['female', 'أنثى']]) : '') +
       '<p class="error" id="lerr" role="alert"></p>' +
       '<button class="btn primary block" type="submit">' + (su ? 'إنشاء الحساب' : 'دخول') + '</button></form>' +
       '<p class="muted small-note">من غير إيميل ولا رقم تليفون. هتاخد <strong>كود استرجاع</strong> بعد التسجيل، احفظه.</p>' + (su ? '' : '<button class="btn link block" type="button" data-act="forgot">نسيت كلمة السر؟</button>') +
@@ -648,7 +653,7 @@ var REASONS = {
       var n = $('nick').value.trim(), p = $('pw').value, er = $('lerr'); er.textContent = '';
       if (n.length < 3 || n.length > 24 || !/^[\p{L}\p{N}_.\-]+$/u.test(n)) { er.textContent = 'الاسم المستعار 3 إلى 24 حرف: حروف وأرقام و _ - . بس.'; return; }
       if (hasContact(n)) { er.textContent = 'الاسم مينفعش يكون رقم تليفون أو إيميل.'; return; }
-      if (p.length < 6) { er.textContent = 'كلمة السر 6 حروف على الأقل.'; return; }
+      if (p.length < 6) { er.textContent = 'كلمة السر 6 رموز على الأقل.'; return; }
       try {
         var email = await emailFor(n), j;
         if (su) {
@@ -660,15 +665,15 @@ var REASONS = {
         saveSess({ access_token: j.access_token, refresh_token: j.refresh_token, user_id: j.user.id });
         await loadMe();
         if (su) {
-          var up = {}, g = radioVal('sg'), ag = radioVal('sa');
-          if (g) up.gender = g; if (ag) up.adult = ag === 'adult';
+          var up = {}, g = radioVal('sg');
+          if (g) up.gender = g;
           if (Object.keys(up).length) { await api('PATCH', 'profiles?id=eq.' + S.sess.user_id, up); await loadMe(); }
           var code = await issueCode();
           setNav(); return showCode(code, function () { location.hash = '#/unis'; route(); });
         }
         setNav(); location.hash = '#/unis'; route();
       } catch (e) {
-        er.textContent = su && /already|registered/i.test(e.message) ? 'الاسم ده واخده حد. جرب اسم تاني (🎲).' : friendly(e);
+        er.textContent = su && /already|registered/i.test(e.message) ? 'الاسم ده واخده حد. جرب اسم تاني (غيّر الاسم).' : friendly(e);
       }
     });
   }
@@ -677,13 +682,13 @@ var REASONS = {
   function viewForgot() {
     page('<section class="card"><h2>نسيت كلمة السر</h2><p class="muted">اكتب اسمك المستعار وكود الاسترجاع اللي خدته وقت التسجيل، وكلمة سر جديدة.</p><form id="ff" novalidate>' +
       '<label>الاسم المستعار<input type="text" id="fn" autocapitalize="off"></label><label>كود الاسترجاع<input type="text" id="fc" dir="ltr" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX"></label>' +
-      '<label>كلمة سر جديدة (6 حروف على الأقل)<input type="password" id="fp" autocomplete="new-password"></label><p class="error" id="fe" role="alert"></p>' +
+      '<label>كلمة سر جديدة (6 رموز على الأقل: أي حروف أو أرقام أو رموز)<input type="password" id="fp" autocomplete="new-password"></label><p class="error" id="fe" role="alert"></p>' +
       '<button class="btn primary block" type="submit">استرجاع الحساب</button></form><p class="muted small-note">لو ضاع الكود ونسيت كلمة السر مفيش طريقة تانية، وهتحتاج حساب جديد.</p>' +
       '<button class="btn secondary block" type="button" data-act="to-login">رجوع</button></section>');
     $('ff').addEventListener('submit', async function (ev) {
       ev.preventDefault(); var n = $('fn').value.trim(), c = $('fc').value.trim(), p = $('fp').value, er = $('fe'); er.textContent = '';
       if (!n || c.replace(/[^A-Za-z0-9]/g, '').length < 16) { er.textContent = 'اكتب الاسم والكود كامل.'; return; }
-      if (p.length < 6) { er.textContent = 'كلمة السر 6 حروف على الأقل.'; return; }
+      if (p.length < 6) { er.textContent = 'كلمة السر 6 رموز على الأقل.'; return; }
       try {
         var ok = await raw('POST', '/rest/v1/rpc/recover_password', { nick: n, code: c, newpw: p });
         if (ok !== true) { er.textContent = 'الاسم أو الكود غلط (أو محاولات كتير، جرب بعد ساعة).'; return; }
@@ -750,7 +755,7 @@ var REASONS = {
         h += '<div class="card" style="margin:6px 0 6px 0"><div class="post-head"><strong>' + esc(nm[r.author] || '...') + '</strong> <span class="muted">' + ago(r.created_at) + '</span>' + hiddenTag(r) + '</div><p class="post-text">' + esc(r.body) + '</p><div class="post-actions">' + reportBtn('reply', r.id, r.body) + (r.author === S.me.id ? '<button class="btn link small" type="button" data-act="del" data-t="replies" data-id="' + r.id + '">امسح</button>' : '') + '</div></div>';
       });
       h += '<form class="rf" data-post="' + p.id + '" novalidate><input type="text" maxlength="300" placeholder="اكتب ردك..." aria-label="رد"><button class="btn secondary small" type="submit">رد</button></form>';
-      h += '<div class="post-actions"><button class="btn share small" type="button" data-act="share-post" data-id="' + p.id + '" data-u="' + esc(uid) + '" data-t="' + esc(tid) + '">🔗 شارك</button>' + reportBtn('post', p.id, p.body) + (p.author === S.me.id ? '<button class="btn link small" type="button" data-act="del" data-t="posts" data-id="' + p.id + '">امسح</button>' : '') + '</div></article>';
+      h += '<div class="post-actions"><button class="btn share small" type="button" data-act="share-post" data-id="' + p.id + '" data-u="' + esc(uid) + '" data-t="' + esc(tid) + '">شارك</button>' + reportBtn('post', p.id, p.body) + (p.author === S.me.id ? '<button class="btn link small" type="button" data-act="del" data-t="posts" data-id="' + p.id + '">امسح</button>' : '') + '</div></article>';
     });
     page(h);
     var refilter = function () { location.hash = '#/u/' + uid + '/' + tid + '/' + ($('fc').value || '-') + '/' + ($('fy').value || '-'); };
@@ -869,7 +874,7 @@ var REASONS = {
     var ts = await api('GET', 'dm_threads?select=*&order=created_at.desc&limit=60');
     var nm = await names(ts.map(function (t) { return t.a === S.me.id ? t.b : t.a; }));
     var inc = ts.filter(function (t) { return t.b === S.me.id && t.status === 'requested'; }), acc = ts.filter(function (t) { return t.status === 'accepted'; }), out = ts.filter(function (t) { return t.a === S.me.id && t.status === 'requested'; });
-    var h = back('#/unis', 'الجامعات') + '<h1>رسايل الطلبة</h1><p class="muted">أي حد يبعتلك طلب الأول، ولازم توافق قبل أي رسايل. تقدر تحظر أي حد. مفيش دليل أسماء: الطلب بيبدأ من إعلان سكن. الحسابات تحت 18 أو من غير سن معلن بتستقبل طلبات من نفس النوع المعلن بس (أو من نفس الجامعة والسنة لو النوع مش معلن).</p>';
+    var h = back('#/unis', 'الجامعات') + '<h1>رسايل الطلبة</h1><p class="muted">أي حد يبعتلك طلب الأول، ولازم توافق قبل أي رسايل. تقدر تحظر أي حد. مفيش دليل أسماء: الطلب بيبدأ من إعلان سكن. الطلب بيتقبل بس بين نفس النوع المعلن، أو نفس الجامعة الأساسية ونفس السنة لو النوع مش معلن.</p>';
     h += '<section class="card"><h2>طلبات وصلتلك (' + inc.length + ')</h2>';
     inc.forEach(function (t) { h += '<div class="post"><strong>' + esc(nm[t.a] || '...') + '</strong><p class="post-text">' + esc(t.first_msg) + '</p><div class="actions"><button class="btn primary small" type="button" data-act="dmacc" data-id="' + t.id + '">موافق</button><button class="btn secondary small" type="button" data-act="dmdec" data-id="' + t.id + '">رفض</button></div></div>'; });
     if (!inc.length) h += '<p class="muted">مفيش.</p>';
@@ -903,19 +908,18 @@ var REASONS = {
 
   // ---------- حسابي ----------
   function viewMe() {
-    page(back('#/unis', 'الجامعات') + '<h1>حسابي</h1><section class="card"><p>الاسم المستعار: <strong>' + esc(S.me.nickname) + '</strong></p><p class="muted">السن: ' + (S.me.adult === true ? '18 أو أكتر' : 'تحت 18 أو غير معلن') + ' · النوع: ' + (S.me.gender === 'male' ? 'ذكر' : S.me.gender === 'female' ? 'أنثى' : 'غير معلن') + ' · السنة: ' + (S.me.year || 'غير معلنة') + '</p>' +
+    page(back('#/unis', 'الجامعات') + '<h1>حسابي</h1><section class="card"><p>الاسم المستعار: <strong>' + esc(S.me.nickname) + '</strong></p><p class="muted">النوع: ' + (S.me.gender === 'male' ? 'ذكر' : S.me.gender === 'female' ? 'أنثى' : 'غير معلن') + ' · السنة: ' + (S.me.year || 'غير معلنة') + '</p>' +
       '<label>النوع<select id="mg"><option value="">من غير</option><option value="male">ذكر</option><option value="female">أنثى</option></select></label>' +
-      '<label>السن<select id="ma"><option value="">غير معلن</option><option value="minor">تحت 18</option><option value="adult">18 أو أكتر</option></select></label>' +
       '<label>السنة الدراسية<select id="my"><option value="">غير معلنة</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>' +
       '<button class="btn secondary block" type="button" id="msv">احفظ</button><p class="muted small-note" id="rcs"></p><button class="btn secondary block" type="button" id="rcn">كود استرجاع جديد</button>' +
-      '<form id="pwf" novalidate><label>كلمة سر جديدة<input type="password" id="npw" autocomplete="new-password"></label><p class="error" id="pwe" role="alert"></p><button class="btn secondary block" type="submit">غيّر كلمة السر</button></form>' +
+      '<form id="pwf" novalidate><label>كلمة سر جديدة (6 رموز على الأقل)<input type="password" id="npw" autocomplete="new-password"></label><p class="error" id="pwe" role="alert"></p><button class="btn secondary block" type="submit">غيّر كلمة السر</button></form>' +
       '<button class="btn danger block" type="button" data-act="logout">خروج</button></section>');
-    $('mg').value = S.me.gender || ''; $('ma').value = S.me.adult === true ? 'adult' : (S.me.adult === false ? 'minor' : ''); $('my').value = S.me.year || '';
+    $('mg').value = S.me.gender || ''; $('my').value = S.me.year || '';
     api('POST', 'rpc/has_recovery', {}).then(function (h) { $('rcs').textContent = h === true ? 'كود الاسترجاع: متفعّل.' : 'كود الاسترجاع: مش متفعّل. اعمل واحد جديد.'; }).catch(function () {});
-    $('msv').addEventListener('click', async function () { try { await api('PATCH', 'profiles?id=eq.' + S.me.id, { gender: $('mg').value || null, adult: $('ma').value === '' ? null : $('ma').value === 'adult', year: $('my').value ? parseInt($('my').value, 10) : null }); await loadMe(); toast('اتحفظ.'); } catch (e) { toast(friendly(e)); } });
+    $('msv').addEventListener('click', async function () { try { await api('PATCH', 'profiles?id=eq.' + S.me.id, { gender: $('mg').value || null, year: $('my').value ? parseInt($('my').value, 10) : null }); await loadMe(); toast('اتحفظ.'); } catch (e) { toast(friendly(e)); } });
     $('rcn').addEventListener('click', async function () { if (!confirm('الكود القديم هيبطل. تكمل؟')) return; try { var c = await issueCode(); showCode(c, function () { location.hash = '#/me'; route(); }); } catch (e) { toast(friendly(e)); } });
     $('pwf').addEventListener('submit', async function (ev) {
-      ev.preventDefault(); var p = $('npw').value; if (p.length < 6) { $('pwe').textContent = 'كلمة السر 6 حروف على الأقل.'; return; }
+      ev.preventDefault(); var p = $('npw').value; if (p.length < 6) { $('pwe').textContent = 'كلمة السر 6 رموز على الأقل.'; return; }
       try { await raw('PUT', '/auth/v1/user', { password: p }, null, S.sess.access_token); toast('اتغيرت كلمة السر.'); $('npw').value = ''; } catch (e) { $('pwe').textContent = friendly(e); }
     });
   }
@@ -953,7 +957,7 @@ var REASONS = {
       '<li><strong>البلاغات:</strong> أي محتوى تقدر تبلغ عنه. لما 3 ناس مختلفين يبلغوا عن حاجة بتتخفى لوحدها، والإدارة بتراجع المبلغ عنه بعدين.</li>' +
       '<li><strong>حد للإرسال:</strong> فيه حد لعدد المنشورات والرسايل في الساعة، منعا للسبام.</li>' +
       '<li><strong>احترام:</strong> ممنوع الإساءة والتحرش والكلام في السياسة والدين.</li>' +
-      '<li><strong>أقل من 18 سنة:</strong> السكن والرسايل الخاصة متاحين من 16 سنة، والسن إقرار منك مش تحقق حقيقي. الحسابات تحت 18 أو من غير سن معلن مش بتستقبل طلبات رسايل إلا من نفس النوع المعلن (أو من نفس الجامعة والسنة لو النوع مش معلن). إعلانات السكن من غير أي وسيلة تواصل خارجية.</li>' +
+      '<li><strong>السن والسلامة:</strong> التطبيق مفتوح لكل الطلبة من 16 سنة ومفيش تحقق من السن. عشان كده الرسايل الخاصة محمية للكل بنفس القاعدة: طلب الرسالة بيتقبل بس لو الاتنين معلنين نفس النوع (ذكر مع ذكر، أنثى مع أنثى)، ولو النوع مش معلن عند أي واحد فيهم، بس لو نفس الجامعة الأساسية ونفس السنة الدراسية (حددهم من جامعاتي وحسابي). إعلانات السكن من غير أي وسيلة تواصل خارجية.</li>' +
       '<li><strong>كود الاسترجاع:</strong> بيظهر مرة واحدة وقت التسجيل. احفظه في مكان آمن. لو نسيت كلمة السر وضاع الكود مفيش طريقة للاسترجاع وهتحتاج حساب جديد. تقدر تعمل كود جديد من حسابي.</li>' +
       '<li><strong>الرسايل الخاصة:</strong> بالموافقة بس، وتقدر تحظر أي حد.</li>' +
       '<li><strong>النوع (ذكر أو أنثى):</strong> بيظهر في إعلانات السكن بس، وبإختيار صاحب الإعلان.</li>' +
@@ -997,7 +1001,7 @@ var REASONS = {
       if (a === 'leave') { await api('DELETE', 'group_members?group_id=eq.' + id + '&user_id=eq.' + S.me.id); return viewGroups(el.getAttribute('data-u')); }
       if (a === 'dmreq') {
         var m = prompt('اكتب رسالة قصيرة للطلب (من غير أرقام أو لينكات):', 'أهلا! حابب نتعرف.'); if (m === null) return;
-        var r; try { r = await api('POST', 'dm_threads', { b: id, first_msg: m.trim() || 'أهلا!' }, 'return=representation'); } catch (e2) { return toast(/row-level|permission|42501/.test(e2.message) ? 'مش متاح تبعت طلب للشخص ده (قواعد الحماية: نفس النوع المعلن، أو نفس الجامعة والسنة).' : friendly(e2)); }
+        var r; try { r = await api('POST', 'dm_threads', { b: id, first_msg: m.trim() || 'أهلا!' }, 'return=representation'); } catch (e2) { return toast(/row-level|permission|42501/.test(e2.message) ? 'مش متاح تبعت طلب للشخص ده (قواعد الحماية: نفس النوع المعلن، أو نفس الجامعة الأساسية والسنة).' : friendly(e2)); }
         return toast(r[0].hidden ? 'الطلب ما اتبعتش: فيه رقم تليفون أو إيميل أو لينك، أو محتوى ممنوع (دين، سياسة، طلب تبرعات).' : 'اتبعت الطلب. لما يوافق هتقدر تتراسلوا.');
       }
       if (a === 'dmacc' || a === 'dmdec') { await api('PATCH', 'dm_threads?id=eq.' + id, { status: a === 'dmacc' ? 'accepted' : 'declined' }); return viewChats(); }
