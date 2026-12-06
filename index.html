@@ -892,14 +892,54 @@ var SEED_REPORTS = [
     return 'لأولياء الأمور وطلاب الثانوية العامة: مكان محترم لأسئلة القبول والتنسيق واختيار الجامعة والتحويل، يرد فيه طلاب جامعات. الاسم المستعار بس هو اللي بيظهر، والمنشورات بتتراجع قبل النشر. (نسخة تجريبية)\nالرابط:';
   }
   function waLink() {
-    return 'https://wa.me/?text=' + encodeURIComponent(shareMessage() + ' ' + appUrl());
+    return 'https://wa.me/?text=' + encodeURIComponent(shareMessage() + ' ' + appUrl() + (videoPageUrl() ? '\nشوف الفيديو: ' + videoPageUrl() : ''));
   }
   function copyText(t) {
     var done = function (ok) { toast(ok ? 'اتنسخ النص. الصقه في الجروب.' : 'ما قدرناش ننسخ. انسخه يدوي.'); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { done(true); }, function () { done(copyFallback(t)); });
     else done(copyFallback(t));
   }
-  function shareApp() { shareContent('طلبة الجامعات', shareMessage(), appUrl()); }
+  // الفيديو التعريفي: بيتحمل في الخلفية من ملفات الموقع، ولو الموبايل يدعم مشاركة الملفات بيتبعت مع الرابط
+  var VIDEO_CHUNKS = 5;
+  var videoFile = null;
+  var videoLoading = false;
+  function videoPageUrl() { return appUrl() ? appUrl() + 'video.html' : ''; }
+  function prefetchVideo() {
+    if (videoFile || videoLoading || !/^https?:$/.test(location.protocol)) return;
+    videoLoading = true;
+    var base = appUrl(), parts = [];
+    var next = function (i) {
+      if (i > VIDEO_CHUNKS) {
+        try {
+          var bin = atob(parts.join('')), u = new Uint8Array(bin.length);
+          for (var k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k);
+          videoFile = new File([u], 'tolbat-el-gamaat.mp4', { type: 'video/mp4' });
+        } catch (e) { videoFile = null; }
+        videoLoading = false;
+        return;
+      }
+      fetch(base + 'vid-' + i + '.txt').then(function (r) { if (!r.ok) throw new Error('x'); return r.text(); })
+        .then(function (t) { parts.push(t); next(i + 1); })
+        .catch(function () { videoLoading = false; });
+    };
+    next(1);
+  }
+  function shareApp() {
+    var text = shareMessage() + ' ' + appUrl();
+    var vlink = videoPageUrl();
+    if (videoFile && navigator.canShare && navigator.share) {
+      try {
+        if (navigator.canShare({ files: [videoFile] })) {
+          navigator.share({ files: [videoFile], title: 'طلبة الجامعات', text: text }).catch(function (err) {
+            if (!err || err.name !== 'AbortError') shareContent('طلبة الجامعات', shareMessage() + '\nشوف الفيديو: ' + vlink, appUrl());
+          });
+          return;
+        }
+      } catch (e) { /* يكمل للنص */ }
+    }
+    prefetchVideo();
+    shareContent('طلبة الجامعات', shareMessage() + (vlink ? '\nشوف الفيديو: ' + vlink : ''), appUrl());
+  }
   function shareCard() {
     return '<section class="card share-card"><h2>ساعد زمايلك يعرفوا التطبيق</h2>' +
       '<p class="muted">ابعته في جروب دفعتك أو كليتك. كل ما الناس تكتر الفايدة تزيد.</p>' +
@@ -1350,6 +1390,7 @@ var SEED_REPORTS = [
       default: html = notFound();
     }
     $app.innerHTML = html;
+    if (user) prefetchVideo();
   }
 
   // ---------- الضغطات (data-act) ----------
