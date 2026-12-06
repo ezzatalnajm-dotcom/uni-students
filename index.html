@@ -375,6 +375,12 @@ select { width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(
 
 .area-pick { display: grid; gap: 12px; margin: 14px 0; }
 
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 14px; }
+.tile { display: flex; flex-direction: column; gap: 4px; justify-content: center; text-align: center; min-height: 72px; padding: 10px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); color: var(--text); text-decoration: none; box-shadow: 0 2px 10px rgba(79,70,229,.08); }
+.tile small { color: var(--muted); }
+.tile:last-child { grid-column: 1 / -1; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; border: 0; }
+.tile:last-child small { color: #fff; opacity: .9; }
+
 </style>
 </head>
 <body>
@@ -455,11 +461,14 @@ select { width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(
 // المناطق اللي الجامعات بتتجمع تحتها
 // المناطق: غرب الجيزة وشرق القاهرة بس
 var AREAS = [
+  { id: 'giza-cu', name: 'جامعة القاهرة (الجيزة)' },
   { id: 'oct6', name: 'غرب الجيزة (6 أكتوبر والشيخ زايد)' },
-  { id: 'east', name: 'شرق القاهرة (التجمع وبدر والشروق)' }
+  { id: 'east', name: 'شرق القاهرة (التجمع وبدر والشروق وعين شمس ومدينة نصر)' },
+  { id: 'helwan', name: 'حلوان' }
 ];
 
 var UNIVERSITIES = [
+  { id: 'u-giza-cu', area: 'giza-cu', name: 'جامعة القاهرة (الجيزة)' },
   { id: 'u-oct-1', area: 'oct6', name: 'Must (جامعة مصر للعلوم والتكنولوجيا)' },
   { id: 'u-oct-2', area: 'oct6', name: 'MSA (جامعة أكتوبر للعلوم الحديثة والآداب)' },
   { id: 'u-oct-3', area: 'oct6', name: 'جامعة نيو جيزة' },
@@ -480,7 +489,12 @@ var UNIVERSITIES = [
   { id: 'u-east-9', area: 'east', name: 'جامعة مصر الدولية (MIU)' },
   { id: 'u-east-10', area: 'east', name: 'الكلية الكندية الدولية (CIC)' },
   { id: 'u-east-11', area: 'east', name: 'جامعة المدينة بالقاهرة (CUC)' },
-  { id: 'u-east-12', area: 'east', name: 'جامعة العبور للعلوم والتكنولوجيا' }
+  { id: 'u-east-12', area: 'east', name: 'جامعة العبور للعلوم والتكنولوجيا' },
+  { id: 'u-east-asu', area: 'east', name: 'جامعة عين شمس' },
+  { id: 'u-east-azhar', area: 'east', name: 'جامعة الأزهر' },
+  { id: 'u-east-hel', area: 'helwan', name: 'جامعة حلوان' },
+  { id: 'u-east-helnu', area: 'helwan', name: 'جامعة حلوان الأهلية' },
+  { id: 'u-east-bnu', area: 'east', name: 'جامعة بنها الأهلية (العبور)' }
 ];
 
 // المواضيع داخل كل جامعة
@@ -1170,7 +1184,7 @@ var SEED_REPORTS = [
   }
 
   function viewUnis(user) {
-    var html = banner(user) + chipsBar(user, '') +
+    var html = banner(user) + HOME_TILES + chipsBar(user, '') +
       '<section class="hero"><h1>اسأل واعرف قبل ما تختار</h1>' +
       '<p>للثانوية العامة وطلاب الجامعات وأولياء الأمور: اسأل عن القبول والتنسيق والتحويل والدراسة. الاسم المستعار بس هو اللي بيظهر، والمنشورات بتتراجع.</p></section>' +
       '<h2>الجامعات</h2>' +
@@ -1342,7 +1356,7 @@ var SEED_REPORTS = [
       '</section>';
   }
 
-  function viewAdmin() {
+  var viewAdmin = function () {
     var users = Object.keys(state.users).map(function (k) { return state.users[k]; });
     var pending = users.filter(function (u) { return u.verify.status === 'pending'; });
     var openReports = state.reports.filter(function (r) { return r.status === 'open'; });
@@ -1421,6 +1435,12 @@ var SEED_REPORTS = [
       case 'compare': html = viewCompare(user); break;
       case 'me': html = viewMe(user); break;
       case 'admin': html = viewAdmin(); break;
+      case 'about': html = viewAbout(); break;
+      case 'groups': html = viewGroups(user, parts[1]); break;
+      case 'group': html = viewGroup(user, parts[1]); break;
+      case 'housing': html = viewHousing(user); break;
+      case 'chats': html = viewChats(user); break;
+      case 'chat': html = viewChat(user, parts[1]); break;
       default: html = notFound();
     }
     $app.innerHTML = html;
@@ -1766,6 +1786,383 @@ var SEED_REPORTS = [
     window.scrollTo(0, 0);
     render();
   });
+
+  // ---------- إضافات تجريبية: مجموعات مذاكرة، سكن، رسايل، فايدة وشروط ----------
+  // DEMO: كل ده على جهازك بس. مفيش سيرفر، فمفيش رسالة بتوصل لحد حقيقي.
+
+  var houseFilter = '';
+
+  function ext() {
+    if (!state.ext) {
+      var now = Date.now();
+      state.ext = {
+        groups: [
+          { id: 'g-1', uni: 'u-oct-1', name: 'مذاكرة الهندسة: سنة أولى', subject: 'رياضة وفيزياء', creator: 'seed-1', status: 'approved', members: ['seed-1', 'seed-3'], createdAt: now - 8 * 3600000 },
+          { id: 'g-2', uni: 'u-oct-2', name: 'مجموعة طلبة MSA: هندسة', subject: 'مراجعة امتحانات', creator: 'seed-4', status: 'approved', members: ['seed-4'], createdAt: now - 6 * 3600000 }
+        ],
+        gposts: [
+          { id: 'gp-1', groupId: 'g-1', authorId: 'seed-1', text: 'حد يحب نذاكر الرياضة سوا يوم الخميس؟', createdAt: now - 3 * 3600000 }
+        ],
+        housing: [
+          { id: 'h-1', kind: 'offer', area: 'oct6', budget: '2500', gender: 'male', text: 'سرير في أوضة مشتركة قريبة من الجامعة، الشقة هادية.', authorId: 'seed-1', status: 'approved', createdAt: now - 10 * 3600000 },
+          { id: 'h-2', kind: 'seek', area: 'east', budget: '3000', gender: '', text: 'بدور على شريك سكن، طالب سنة تانية، ميعاد هادي للمذاكرة.', authorId: 'seed-4', status: 'approved', createdAt: now - 7 * 3600000 }
+        ],
+        chats: [],
+        reports: []
+      };
+    }
+    return state.ext;
+  }
+
+  function hasContact(text) {
+    var t = normDigits(text);
+    return /[^\s@]+@[^\s@]+\.[^\s@]+/.test(t) || /\+?\d(?:[\s\-().]?\d){7,}/.test(t) ||
+      /https?:\/\/|www\.|wa\.me|t\.me/i.test(t);
+  }
+  var CONTACT_MSG = 'ممنوع أرقام تليفون أو إيميلات أو لينكات هنا. شيلها وجرب تاني.';
+
+  function byId(list, id) { return list.filter(function (x) { return x.id === id; })[0] || null; }
+  function adultState(u) { return u.adult === true ? 'yes' : (u.adult === false ? 'no' : 'unknown'); }
+
+  // بوابة 18+ للسكن والرسايل الخاصة (تأكيد بسيط تجريبي، مش تحقق حقيقي)
+  function adultGate(u) {
+    var st = adultState(u);
+    if (st === 'yes') return '';
+    if (st === 'no') {
+      return '<div class="notice lock"><strong>القسم ده لـ18 سنة أو أكتر.</strong> مجموعات المذاكرة والأسئلة في الجامعات متاحة ليك.</div>';
+    }
+    return '<div class="notice lock"><strong>القسم ده لـ18 سنة أو أكتر.</strong> اختار سنك (تأكيد بسيط في النسخة التجريبية، مش تحقق حقيقي):' +
+      '<div class="actions"><button class="btn primary small" type="button" data-act="adult-yes">أنا 18 سنة أو أكتر</button>' +
+      '<button class="btn secondary small" type="button" data-act="adult-no">أنا أقل من 18</button></div></div>';
+  }
+  function adultOk(u) { return adultState(u) === 'yes'; }
+
+  function backHome() { return crumbs([{ href: '#/unis', text: 'الرئيسية' }]); }
+
+  // ---- مجموعات المذاكرة ----
+  function groupVisible(g, u) { return g.status === 'approved' || g.creator === u.id; }
+
+  function viewGroups(user, uniId) {
+    var f = follows(user);
+    var list = ext().groups.filter(function (g) {
+      return f.indexOf(g.uni) !== -1 && groupVisible(g, user) && (!uniId || g.uni === uniId);
+    });
+    var html = backHome() + '<h1>مجموعات المذاكرة</h1>' +
+      '<div class="notice demo">تجريبي: المجموعات على جهازك بس. المجموعة الجديدة بتستنى موافقة الإدارة، ورسايل جوه المجموعة مش بتتراجع قبل ما تظهر وفيها زرار إبلاغ.</div>' +
+      '<nav class="chips" aria-label="فلتر">' +
+      '<a class="chip' + (!uniId ? ' on' : '') + '" href="#/groups">كل جامعاتي</a>';
+    f.forEach(function (id) {
+      html += '<a class="chip' + (uniId === id ? ' on' : '') + '" href="#/groups/' + id + '">' + esc(uniName(id)) + '</a>';
+    });
+    html += '</nav><ul class="list">';
+    list.forEach(function (g) {
+      html += '<li><a class="row-link" href="#/group/' + esc(g.id) + '"><span>' + esc(g.name) + '<br><small class="muted">' +
+        esc(uniName(g.uni)) + ' - ' + esc(g.subject) + '</small></span>' +
+        (g.status === 'pending' ? '<span class="tag pend">مستنية موافقة</span>' : '<span class="tag">' + g.members.length + ' عضو</span>') + '</a></li>';
+    });
+    html += '</ul>';
+    if (!list.length) html += '<p class="muted">مفيش مجموعات لسه. اعمل أول واحدة.</p>';
+    if (canWrite(user)) {
+      html += '<h2>اعمل مجموعة</h2><form data-form="group-new" class="card" novalidate>' +
+        '<label for="g-uni">الجامعة</label><select id="g-uni" name="uni">' +
+        f.map(function (id) { return '<option value="' + esc(id) + '"' + (uniId === id ? ' selected' : '') + '>' + esc(uniName(id)) + '</option>'; }).join('') +
+        '</select><label for="g-name">اسم المجموعة (كلية أو مادة)</label><input id="g-name" name="name" maxlength="50" required>' +
+        '<label for="g-sub">المادة أو الموضوع</label><input id="g-sub" name="subject" maxlength="60" required>' +
+        '<p class="error" role="alert"></p><button class="btn primary block" type="submit">ابعت للمراجعة</button></form>';
+    } else {
+      html += '<p class="muted">فتح مجموعة جديدة محتاج حساب مفتوح للكتابة.</p>';
+    }
+    return html;
+  }
+
+  function viewGroup(user, id) {
+    var g = byId(ext().groups, id);
+    if (!g || !groupVisible(g, user)) return notFound();
+    var member = g.members.indexOf(user.id) !== -1;
+    var html = crumbs([{ href: '#/unis', text: 'الرئيسية' }, { href: '#/groups', text: 'مجموعات المذاكرة' }, { text: g.name }]) +
+      '<h1>' + esc(g.name) + '</h1><p class="muted">' + esc(uniName(g.uni)) + ' - ' + esc(g.subject) + ' - ' + g.members.length + ' عضو</p>' +
+      (g.status === 'pending' ? '<div class="notice lock">المجموعة مستنية موافقة الإدارة.</div>' : '') +
+      '<div class="notice demo">تجريبي: على جهازك بس.</div>';
+    if (g.status === 'approved' && canWrite(user)) {
+      html += '<button class="btn ' + (member ? 'secondary' : 'primary') + ' block" type="button" data-act="group-toggle" data-id="' + esc(g.id) + '">' +
+        (member ? 'اخرج من المجموعة' : 'انضم للمجموعة') + '</button>';
+    }
+    html += '<h2>الرسايل</h2>';
+    var posts = ext().gposts.filter(function (p) { return p.groupId === g.id && user.blocked.indexOf(p.authorId) === -1; });
+    if (!posts.length) html += '<p class="muted">مفيش رسايل لسه.</p>';
+    posts.forEach(function (p) {
+      html += '<article class="card"><p class="muted">' + esc(authorName(p.authorId)) + ' - ' + esc(fmtDate(p.createdAt)) + '</p><p>' + esc(p.text) + '</p>' +
+        (p.authorId !== user.id ? '<button class="btn secondary small" type="button" data-act="x-report" data-kind="gpost" data-id="' + esc(p.id) + '">بلّغ</button>' : '') + '</article>';
+    });
+    if (member && g.status === 'approved') {
+      html += '<form data-form="group-post" class="card" novalidate><input type="hidden" name="gid" value="' + esc(g.id) + '">' +
+        '<label for="gp-t">اكتب للمجموعة</label><textarea id="gp-t" name="text" rows="3" maxlength="400" required></textarea>' +
+        '<p class="error" role="alert"></p><button class="btn primary block" type="submit">ابعت</button></form>';
+    } else if (g.status === 'approved') {
+      html += '<p class="muted">انضم عشان تكتب.</p>';
+    }
+    return html;
+  }
+
+  // ---- السكن وشركاء السكن ----
+  var KIND_LABEL = { offer: 'عندي سكن', seek: 'بدور على سكن أو شريك' };
+  var GENDER_LABEL = { male: 'ذكر', female: 'أنثى' };
+
+  function areaLabel(id) { var a = AREAS.filter(function (x) { return x.id === id; })[0]; return a ? a.name : ''; }
+
+  function viewHousing(user) {
+    var html = backHome() + '<h1>سكن وشركاء سكن</h1>' +
+      '<div class="notice demo">تجريبي: على جهازك بس. الإعلان الجديد بيتراجع قبل ما يظهر. النوع بيظهر هنا بس، وبإختيارك. ممنوع أرقام وإيميلات، والتواصل بيكون بطلب رسالة جوه التطبيق (تجريبي برضه).</div>' +
+      adultGate(user);
+    if (!adultOk(user)) return html;
+    html += '<label for="hf">اعرض إعلانات:</label><select id="hf" data-hfilter="1">' +
+      '<option value=""' + (!houseFilter ? ' selected' : '') + '>الكل</option>' +
+      '<option value="male"' + (houseFilter === 'male' ? ' selected' : '') + '>ذكر بس</option>' +
+      '<option value="female"' + (houseFilter === 'female' ? ' selected' : '') + '>أنثى بس</option></select>';
+    var list = ext().housing.filter(function (h) {
+      return (h.status === 'approved' || h.authorId === user.id) && user.blocked.indexOf(h.authorId) === -1 && (!houseFilter || h.gender === houseFilter);
+    });
+    if (!list.length) html += '<p class="muted">مفيش إعلانات بالفلتر ده.</p>';
+    list.forEach(function (h) {
+      html += '<article class="card"><p><span class="tag main">' + esc(KIND_LABEL[h.kind] || '') + '</span> ' +
+        (h.status === 'pending' ? '<span class="tag pend">مستني موافقة</span> ' : '') +
+        (h.gender ? '<span class="tag">' + esc(GENDER_LABEL[h.gender]) + '</span> ' : '') + '</p>' +
+        '<p class="muted">' + esc(areaLabel(h.area)) + (h.budget ? ' - ميزانية ' + esc(h.budget) + ' جنيه' : '') + ' - ' + esc(authorName(h.authorId)) + '</p>' +
+        '<p>' + esc(h.text) + '</p><div class="actions">' +
+        (h.authorId !== user.id && h.status === 'approved' ? '<button class="btn primary small" type="button" data-act="dm-start" data-uid="' + esc(h.authorId) + '">ابعت طلب رسالة</button>' +
+          '<button class="btn secondary small" type="button" data-act="x-report" data-kind="housing" data-id="' + esc(h.id) + '">بلّغ</button>' : '') +
+        '</div></article>';
+    });
+    if (canWrite(user)) {
+      html += '<h2>انشر إعلان</h2><form data-form="house-new" class="card" novalidate>' +
+        '<label for="h-kind">نوع الإعلان</label><select id="h-kind" name="kind"><option value="offer">عندي سكن</option><option value="seek">بدور على سكن أو شريك</option></select>' +
+        '<label for="h-area">المنطقة</label><select id="h-area" name="area">' +
+        AREAS.map(function (a) { return '<option value="' + a.id + '">' + esc(a.name) + '</option>'; }).join('') + '</select>' +
+        '<label for="h-bud">الميزانية بالجنيه (اختياري)</label><input id="h-bud" name="budget" inputmode="numeric" maxlength="8">' +
+        '<label for="h-gen">اظهر النوع في الإعلان؟ (اختياري)</label><select id="h-gen" name="gender"><option value="">لا، مش هظهره</option><option value="male">ذكر</option><option value="female">أنثى</option></select>' +
+        '<label for="h-txt">التفاصيل (من غير أرقام أو عناوين دقيقة)</label><textarea id="h-txt" name="text" rows="3" maxlength="300" required></textarea>' +
+        '<p class="error" role="alert"></p><button class="btn primary block" type="submit">ابعت للمراجعة</button></form>';
+    }
+    return html;
+  }
+
+  // ---- الرسايل (طلب الأول) ----
+  function myChats(u) { return ext().chats.filter(function (c) { return c.a === u.id; }); }
+
+  function viewChats(user) {
+    var html = backHome() + '<h1>رسايل بين الطلبة</h1>' +
+      '<div class="notice demo"><strong>تجريبي على جهاز واحد.</strong> مفيش سيرفر، فمفيش رسالة بتوصل لشخص حقيقي، والرد مش حقيقي. الرسايل الحقيقية بتيجي بعد ما نعمل السيرفر. فكرة الطلب: محدش يكلمك إلا بعد ما تقبل.</div>' +
+      adultGate(user);
+    if (!adultOk(user)) return html;
+    var cs = myChats(user);
+    html += '<h2>محادثاتي</h2>';
+    if (!cs.length) html += '<p class="muted">لسه مفيش. ابعت طلب لحد من تحت.</p>';
+    else {
+      html += '<ul class="list">';
+      cs.forEach(function (c) {
+        html += '<li><a class="row-link" href="#/chat/' + esc(c.id) + '"><span>' + esc(authorName(c.b)) + '</span>' +
+          '<span class="tag ' + (c.status === 'accepted' ? 'main' : 'pend') + '">' + (c.status === 'accepted' ? 'مقبول' : 'مستني القبول') + '</span></a></li>';
+      });
+      html += '</ul>';
+    }
+    html += '<h2>اتعرف على طلبة (أسماء تجريبية)</h2><ul class="list">';
+    Object.keys(state.users).map(function (k) { return state.users[k]; }).filter(function (x) {
+      return x.seed && x.verify.status === 'approved' && x.id !== user.id && user.blocked.indexOf(x.id) === -1;
+    }).forEach(function (x) {
+      html += '<li><div class="row-link"><span>' + esc(x.pseudonym) + '</span>' +
+        '<button class="btn primary small" type="button" data-act="dm-start" data-uid="' + esc(x.id) + '">ابعت طلب</button></div></li>';
+    });
+    return html + '</ul>';
+  }
+
+  function viewChat(user, id) {
+    var c = byId(ext().chats, id);
+    if (!c || c.a !== user.id) return notFound();
+    if (!adultOk(user)) return backHome() + adultGate(user);
+    var html = crumbs([{ href: '#/unis', text: 'الرئيسية' }, { href: '#/chats', text: 'الرسايل' }, { text: authorName(c.b) }]) +
+      '<h1>' + esc(authorName(c.b)) + '</h1><div class="notice demo">تجريبي: الرسايل محفوظة على جهازك بس ومش بتوصل لحد.</div>';
+    c.msgs.forEach(function (m) {
+      html += '<article class="card"><p class="muted">' + esc(m.from === user.id ? 'أنا' : authorName(m.from)) + ' - ' + esc(fmtDate(m.at)) + '</p><p>' + esc(m.text) + '</p></article>';
+    });
+    if (c.status === 'requested') {
+      html += '<p class="muted">الطلب مستني قبول الطرف التاني. محدش يقدر يكمل لحد ما يقبل.</p>' +
+        '<button class="btn secondary block" type="button" data-act="dm-accept" data-id="' + esc(c.id) + '">(تجريبي) خلّي الطرف التاني يقبل</button>';
+    } else {
+      html += '<form data-form="chat-send" class="card" novalidate><input type="hidden" name="cid" value="' + esc(c.id) + '">' +
+        '<label for="cm">رسالتك</label><textarea id="cm" name="text" rows="2" maxlength="300" required></textarea>' +
+        '<p class="error" role="alert"></p><button class="btn primary block" type="submit">ابعت</button></form>';
+    }
+    return html + '<div class="actions"><button class="btn secondary small" type="button" data-act="x-report" data-kind="chat" data-id="' + esc(c.id) + '">بلّغ</button>' +
+      '<button class="btn danger small" type="button" data-act="dm-block" data-id="' + esc(c.id) + '">احظر وامسح المحادثة</button></div>';
+  }
+
+  // ---- فايدة التطبيق وشروطه ----
+  function viewAbout() {
+    return backHome() + '<h1>فايدة التطبيق وشروطه</h1>' +
+      '<section class="card"><h2>التطبيق ده لإيه؟</h2>' +
+      '<p>مكان لطلبة الثانوية العامة وطلبة الجامعات وأولياء الأمور، تسأل فيه وتعرف قبل ما تختار جامعتك أو تحوّل.</p>' +
+      '<h3>هتستفيد إيه</h3><ul>' +
+      '<li>أسئلة القبول والتنسيق والتحويل والدراسة والسكن والأكل والمواصلات لكل جامعة.</li>' +
+      '<li>تتابع لحد 6 جامعات وتقارن بينهم وتسأل سؤال واحد للكل.</li>' +
+      '<li>مجموعات مذاكرة لكل جامعة.</li>' +
+      '<li>سكن وشركاء سكن.</li>' +
+      '<li>رسايل بين الطلبة بنظام الطلب الأول، عشان تتعرف على ناس جديدة.</li></ul></section>' +
+      '<section class="card"><h2>إيه الموجود فعلا دلوقتي؟</h2>' +
+      '<p>ده نسخة تجريبية. الدخول وهمي، والبيانات محفوظة على جهازك بس، والمحتوى الحالي أمثلة. مفيش سيرفر لسه، فالسكن والمجموعات والرسايل شغالة كتجربة على جهازك وبس. الرسايل الحقيقية والتواصل بين الأجهزة بيتعملوا بعد السيرفر.</p></section>' +
+      '<section class="card"><h2>شروط الاستخدام</h2><ul>' +
+      '<li><strong>اسم مستعار بس:</strong> اللي بيظهر للناس هو اسمك المستعار.</li>' +
+      '<li><strong>احترام:</strong> ممنوع الإساءة والتحرش والكلام في السياسة والدين.</li>' +
+      '<li><strong>ممنوع أرقام التليفون والإيميلات واللينكات</strong> في السكن والمجموعات والرسايل، والتطبيق بيمنعها تلقائيا هناك. العناوين الدقيقة ممنوعة برضه، والإدارة بتراجعها.</li>' +
+      '<li><strong>مراجعة الإدارة:</strong> المنشورات الجديدة وإعلانات السكن والمجموعات الجديدة بتتراجع قبل ما تظهر. رسايل جوه المجموعات والمحادثات مش بتتراجع قبل ما تظهر، وفيها زرار إبلاغ بيوصل للإدارة.</li>' +
+      '<li><strong>البلاغات:</strong> أي منشور أو إعلان أو رسالة تقدر تبلغ عنه، وتحظر أي شخص.</li>' +
+      '<li><strong>أقل من 18 سنة:</strong> السكن والرسايل الخاصة لـ18 سنة أو أكتر بس. الأسئلة والمجموعات متاحة للكل. التأكيد في النسخة التجريبية اختيار بسيط، مش تحقق حقيقي من السن.</li>' +
+      '<li><strong>النوع (ذكر أو أنثى):</strong> بيظهر في إعلانات السكن بس، وبإختيار صاحب الإعلان.</li></ul></section>' +
+      '<a class="btn primary block" href="#/unis">رجوع للرئيسية</a>';
+  }
+
+  var HOME_TILES = '<div class="tiles">' +
+    '<a class="tile" href="#/groups"><strong>مجموعات المذاكرة</strong><small>تجريبي</small></a>' +
+    '<a class="tile" href="#/housing"><strong>سكن وشركاء</strong><small>تجريبي، 18+</small></a>' +
+    '<a class="tile" href="#/chats"><strong>رسايل الطلبة</strong><small>تجريبي، 18+</small></a>' +
+    '<a class="tile" href="#/about"><strong>فايدة التطبيق وشروطه</strong><small>اقرا الأول</small></a></div>';
+
+  // ---- أفعال ونماذج ----
+  function xList(kind) {
+    return kind === 'gpost' ? ext().gposts : kind === 'housing' ? ext().housing : kind === 'group' ? ext().groups : ext().chats;
+  }
+  function removeFrom(list, id) { var i = list.map(function (x) { return x.id; }).indexOf(id); if (i !== -1) list.splice(i, 1); }
+
+  ACTIONS['adult-yes'] = function () { var u = currentUser(); u.adult = true; saveState(); render(); };
+  ACTIONS['adult-no'] = function () { var u = currentUser(); u.adult = false; saveState(); render(); };
+  ACTIONS['group-toggle'] = function (el) {
+    var u = currentUser(), g = byId(ext().groups, el.getAttribute('data-id'));
+    if (!g || !canWrite(u)) return;
+    var i = g.members.indexOf(u.id);
+    if (i === -1) g.members.push(u.id); else g.members.splice(i, 1);
+    saveState(); render();
+  };
+  ACTIONS['dm-start'] = function (el) {
+    var u = currentUser(), uid = el.getAttribute('data-uid');
+    if (!adultOk(u)) { go('/chats'); return; }
+    if (!canWrite(u)) { toast('الرسايل محتاجة حساب مفتوح للكتابة.'); return; }
+    var c = ext().chats.filter(function (x) { return x.a === u.id && x.b === uid; })[0];
+    if (!c) {
+      c = { id: randomId('c'), a: u.id, b: uid, status: 'requested', msgs: [{ from: u.id, text: 'أهلا! حابب نتعرف.', at: Date.now() }] };
+      ext().chats.push(c);
+      saveState();
+      toast('اتبعت الطلب (تجريبي، مش بيوصل لحد حقيقي).');
+    }
+    go('/chat/' + c.id);
+  };
+  ACTIONS['dm-accept'] = function (el) {
+    var c = byId(ext().chats, el.getAttribute('data-id'));
+    if (c) { c.status = 'accepted'; saveState(); toast('(تجريبي) الطلب اتقبل.'); render(); }
+  };
+  ACTIONS['dm-block'] = function (el) {
+    var u = currentUser(), c = byId(ext().chats, el.getAttribute('data-id'));
+    if (!c) return;
+    if (u.blocked.indexOf(c.b) === -1) u.blocked.push(c.b);
+    removeFrom(ext().chats, c.id);
+    saveState(); toast('اتحظر والمحادثة اتمسحت.'); go('/chats');
+  };
+  ACTIONS['x-report'] = function (el) {
+    var u = currentUser(), kind = el.getAttribute('data-kind'), id = el.getAttribute('data-id');
+    ext().reports.push({ id: randomId('xr'), kind: kind, refId: id, reporter: u.id, status: 'open', createdAt: Date.now() });
+    saveState(); toast('اتبعت البلاغ للإدارة (تجريبي).');
+  };
+  ACTIONS['x-approve'] = function (el) {
+    var it = byId(xList(el.getAttribute('data-kind')), el.getAttribute('data-id'));
+    if (it) { it.status = 'approved'; saveState(); render(); }
+  };
+  ACTIONS['x-reject'] = function (el) {
+    removeFrom(xList(el.getAttribute('data-kind')), el.getAttribute('data-id'));
+    saveState(); render();
+  };
+  ACTIONS['x-dismiss'] = function (el) {
+    var r = byId(ext().reports, el.getAttribute('data-id'));
+    if (r) { r.status = 'closed'; saveState(); render(); }
+  };
+  ACTIONS['x-delete'] = function (el) {
+    var r = byId(ext().reports, el.getAttribute('data-id'));
+    if (!r) return;
+    removeFrom(xList(r.kind), r.refId);
+    r.status = 'closed'; saveState(); render();
+  };
+
+  FORMS['group-new'] = function (form) {
+    var u = currentUser(), name = fieldValue(form, 'name').trim(), subject = fieldValue(form, 'subject').trim(), uni = fieldValue(form, 'uni');
+    if (!canWrite(u)) return setError(form, 'محتاج حساب مفتوح للكتابة.');
+    if (!name || !subject) return setError(form, 'اكتب اسم المجموعة والمادة.');
+    if (hasContact(name + ' ' + subject)) return setError(form, CONTACT_MSG);
+    if (follows(u).indexOf(uni) === -1) return setError(form, 'اختار جامعة من اللي بتتابعها.');
+    ext().groups.push({ id: randomId('g'), uni: uni, name: name, subject: subject, creator: u.id, status: 'pending', members: [u.id], createdAt: Date.now() });
+    saveState(); toast('اتبعتت للمراجعة.'); render();
+  };
+  FORMS['group-post'] = function (form) {
+    var u = currentUser(), g = byId(ext().groups, fieldValue(form, 'gid')), text = fieldValue(form, 'text').trim();
+    if (!g || g.members.indexOf(u.id) === -1) return setError(form, 'انضم للمجموعة الأول.');
+    if (!text) return setError(form, 'اكتب رسالة.');
+    if (hasContact(text)) return setError(form, CONTACT_MSG);
+    ext().gposts.push({ id: randomId('gp'), groupId: g.id, authorId: u.id, text: text, createdAt: Date.now() });
+    saveState(); render();
+  };
+  FORMS['house-new'] = function (form) {
+    var u = currentUser(), text = fieldValue(form, 'text').trim(), budget = normDigits(fieldValue(form, 'budget'));
+    if (!adultOk(u) || !canWrite(u)) return setError(form, 'محتاج حساب مفتوح للكتابة وتأكيد 18+.');
+    if (!text) return setError(form, 'اكتب تفاصيل الإعلان.');
+    if (hasContact(text)) return setError(form, CONTACT_MSG);
+    if (budget && !/^\d{1,8}$/.test(budget)) return setError(form, 'الميزانية أرقام بس.');
+    ext().housing.push({ id: randomId('h'), kind: fieldValue(form, 'kind') === 'seek' ? 'seek' : 'offer', area: fieldValue(form, 'area'),
+      budget: budget, gender: ['male', 'female'].indexOf(fieldValue(form, 'gender')) !== -1 ? fieldValue(form, 'gender') : '',
+      text: text, authorId: u.id, status: 'pending', createdAt: Date.now() });
+    saveState(); toast('الإعلان اتبعت للمراجعة.'); render();
+  };
+  FORMS['chat-send'] = function (form) {
+    var u = currentUser(), c = byId(ext().chats, fieldValue(form, 'cid')), text = fieldValue(form, 'text').trim();
+    if (!c || c.a !== u.id || c.status !== 'accepted') return setError(form, 'الطلب لسه ما اتقبلش.');
+    if (!text) return setError(form, 'اكتب رسالة.');
+    if (hasContact(text)) return setError(form, CONTACT_MSG);
+    c.msgs.push({ from: u.id, text: text, at: Date.now() });
+    saveState(); render();
+  };
+
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t && t.getAttribute && t.getAttribute('data-hfilter')) { houseFilter = t.value; render(); }
+  });
+
+  // أقسام الإدارة الإضافية
+  var viewAdminBase = viewAdmin;
+  viewAdmin = function () {
+    var x = ext(), html = viewAdminBase();
+    var pg = x.groups.filter(function (g) { return g.status === 'pending'; });
+    var ph = x.housing.filter(function (h) { return h.status === 'pending'; });
+    html += '<h2>مجموعات مذاكرة مستنية (' + pg.length + ')</h2>';
+    if (!pg.length) html += '<p class="muted">مفيش.</p>';
+    pg.forEach(function (g) {
+      html += '<article class="card"><p><strong>' + esc(g.name) + '</strong> - ' + esc(uniName(g.uni)) + ' - ' + esc(g.subject) + '</p><div class="actions">' +
+        '<button class="btn primary small" type="button" data-act="x-approve" data-kind="group" data-id="' + esc(g.id) + '">وافق</button>' +
+        '<button class="btn danger small" type="button" data-act="x-reject" data-kind="group" data-id="' + esc(g.id) + '">ارفض</button></div></article>';
+    });
+    html += '<h2>إعلانات سكن مستنية (' + ph.length + ')</h2>';
+    if (!ph.length) html += '<p class="muted">مفيش.</p>';
+    ph.forEach(function (h) {
+      html += '<article class="card"><p class="muted">' + esc(KIND_LABEL[h.kind]) + ' - ' + esc(areaLabel(h.area)) + '</p><p><strong>' + esc(authorName(h.authorId)) + '</strong>: ' + esc(h.text) + '</p><div class="actions">' +
+        '<button class="btn primary small" type="button" data-act="x-approve" data-kind="housing" data-id="' + esc(h.id) + '">وافق</button>' +
+        '<button class="btn danger small" type="button" data-act="x-reject" data-kind="housing" data-id="' + esc(h.id) + '">ارفض</button></div></article>';
+    });
+    var xr = x.reports.filter(function (r) { return r.status === 'open'; });
+    html += '<h2>بلاغات المجموعات والسكن والرسايل (' + xr.length + ')</h2>';
+    if (!xr.length) html += '<p class="muted">مفيش.</p>';
+    xr.forEach(function (r) {
+      var it = byId(xList(r.kind), r.refId);
+      var txt = !it ? 'اتمسح قبل كده.' : (r.kind === 'chat' ? (it.msgs[it.msgs.length - 1] || {}).text : it.text || it.name);
+      html += '<article class="card"><p class="muted">' + esc({ gpost: 'رسالة مجموعة', housing: 'إعلان سكن', chat: 'محادثة' }[r.kind] || r.kind) + '</p><p>' + esc(txt || '') + '</p><div class="actions">' +
+        (it ? '<button class="btn danger small" type="button" data-act="x-delete" data-id="' + esc(r.id) + '">امسح</button>' : '') +
+        '<button class="btn secondary small" type="button" data-act="x-dismiss" data-id="' + esc(r.id) + '">تجاهل</button></div></article>';
+    });
+    return html;
+  };
 
   initTheme();
   saveState();
