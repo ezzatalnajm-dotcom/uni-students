@@ -602,20 +602,47 @@ var REASONS = {
   function reportBtn(kind, id, text) { return '<button class="btn link small" type="button" data-act="report" data-kind="' + kind + '" data-id="' + esc(id) + '" data-snap="' + esc(String(text).slice(0, 200)) + '">إبلاغ</button>'; }
   function hiddenTag(r) { return r.hidden ? ' <span class="tag rej">مخفي</span>' : ''; }
 
+
+  // ---------- اسم مستعار تلقائي وكود الاسترجاع ----------
+  var NK_A = ['شجاع','هادي','ذكي','نشيط','طموح','مرح','واثق','رايق','مبدع','متفائل','صبور','أصيل'];
+  var NK_B = ['صقر','نمر','نجم','فهد','بحر','قمر','ليث','نسر','غيم','شهاب','موج','سحاب'];
+  function randInt(n) { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+  function genNick() { return NK_B[randInt(NK_B.length)] + '_' + NK_A[randInt(NK_A.length)] + (10 + randInt(90)); }
+  function genCode() {
+    var al = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', o = '';
+    for (var i = 0; i < 16; i++) { o += al[randInt(al.length)]; if (i % 4 === 3 && i < 15) o += '-'; }
+    return o;
+  }
+  async function issueCode() { var c = genCode(); await api('POST', 'rpc/set_recovery', { code: c }); return c; }
+  function showCode(code, then) {
+    page('<section class="card"><h2>كود الاسترجاع بتاعك</h2><p class="notice lock">ده الكود الوحيد اللي يرجّع حسابك لو نسيت كلمة السر. بيظهر <strong>مرة واحدة بس</strong>. اكتبه أو صوّره وخليه في مكان آمن، ومتبعتوش لحد.</p>' +
+      '<p class="post-text" dir="ltr" style="font-size:1.5rem;letter-spacing:2px;text-align:center;user-select:all"><strong>' + esc(code) + '</strong></p>' +
+      '<button class="btn secondary block" type="button" id="cc">انسخ الكود</button>' +
+      '<label class="radio"><input type="checkbox" id="saved"> حفظت الكود في مكان آمن</label><button class="btn primary block" type="button" id="cd" disabled>كمّل</button></section>');
+    $('saved').addEventListener('change', function () { $('cd').disabled = !this.checked; });
+    $('cc').addEventListener('click', function () { copyText(code, 'اتنسخ الكود.'); });
+    $('cd').addEventListener('click', then);
+  }
+  function chipRadios(name, opts) {
+    return '<div class="chips">' + opts.map(function (o, i) { return '<label class="chip"><input type="radio" name="' + name + '" value="' + o[0] + '"' + (i === 0 ? ' checked' : '') + '> ' + o[1] + '</label>'; }).join('') + '</div>';
+  }
+  function radioVal(name) { var e = document.querySelector('input[name="' + name + '"]:checked'); return e ? e.value : ''; }
+
   // ---------- الدخول ----------
   function viewLogin(mode) {
     mode = mode || 'login';
     var su = mode === 'signup';
     page('<section class="hero"><h1>اسأل واعرف قبل ما تختار</h1><p>للثانوية العامة وطلاب الجامعات وأولياء الأمور. باسم مستعار بس.</p></section>' +
       '<section class="card"><h2>' + (su ? 'حساب جديد' : 'دخول') + '</h2><form id="lf" novalidate>' +
-      '<label>الاسم المستعار (3 إلى 24 حرف، من غير مسافات)<input type="text" id="nick" autocomplete="username" maxlength="24" autocapitalize="off"></label>' +
+      '<label>' + (su ? 'اسمك المستعار (اتختارلك اسم، عدّله لو حابب)' : 'الاسم المستعار') + '<input type="text" id="nick" autocomplete="username" maxlength="24" autocapitalize="off"' + (su ? ' value="' + esc(genNick()) + '"' : '') + '></label>' + (su ? '<button class="btn link small" type="button" id="rn">🎲 اسم تاني</button>' : '') +
       '<label>كلمة السر (6 حروف على الأقل)<input type="password" id="pw" autocomplete="' + (su ? 'new-password' : 'current-password') + '"></label>' +
-      (su ? '<label class="radio"><input type="checkbox" id="adult"> عمري 18 سنة أو أكتر (للسكن والرسايل الخاصة)</label>' : '') +
+      (su ? '<p class="muted small-note">اختياري (بيحمي الرسايل الخاصة):</p>' + chipRadios('sg', [['', 'من غير'], ['male', 'ذكر'], ['female', 'أنثى']]) + chipRadios('sa', [['', 'من غير'], ['minor', 'تحت 18'], ['adult', '18 أو أكتر']]) : '') +
       '<p class="error" id="lerr" role="alert"></p>' +
       '<button class="btn primary block" type="submit">' + (su ? 'إنشاء الحساب' : 'دخول') + '</button></form>' +
-      '<p class="muted small-note">من غير إيميل ولا رقم تليفون. <strong>مفيش استرجاع لكلمة السر بالإيميل</strong>، فاحفظها. لو نسيتها هتحتاج حساب جديد.</p>' +
+      '<p class="muted small-note">من غير إيميل ولا رقم تليفون. هتاخد <strong>كود استرجاع</strong> بعد التسجيل، احفظه.</p>' + (su ? '' : '<button class="btn link block" type="button" data-act="forgot">نسيت كلمة السر؟</button>') +
       '<button class="btn secondary block" type="button" data-act="' + (su ? 'to-login' : 'to-signup') + '">' + (su ? 'عندي حساب' : 'مستخدم جديد؟ سجل') + '</button></section>' +
       '<p class="muted"><a href="#/about">فايدة التطبيق وشروطه</a></p>');
+    if ($('rn')) $('rn').addEventListener('click', function () { $('nick').value = genNick(); });
     $('lf').addEventListener('submit', async function (ev) {
       ev.preventDefault();
       var n = $('nick').value.trim(), p = $('pw').value, er = $('lerr'); er.textContent = '';
@@ -632,11 +659,39 @@ var REASONS = {
         }
         saveSess({ access_token: j.access_token, refresh_token: j.refresh_token, user_id: j.user.id });
         await loadMe();
-        if (su && $('adult') && $('adult').checked) { await api('PATCH', 'profiles?id=eq.' + S.sess.user_id, { adult: true }); await loadMe(); }
+        if (su) {
+          var up = {}, g = radioVal('sg'), ag = radioVal('sa');
+          if (g) up.gender = g; if (ag) up.adult = ag === 'adult';
+          if (Object.keys(up).length) { await api('PATCH', 'profiles?id=eq.' + S.sess.user_id, up); await loadMe(); }
+          var code = await issueCode();
+          setNav(); return showCode(code, function () { location.hash = '#/unis'; route(); });
+        }
         setNav(); location.hash = '#/unis'; route();
       } catch (e) {
-        er.textContent = su && /already|registered/i.test(e.message) ? 'الاسم ده واخده حد. اختار اسم تاني.' : friendly(e);
+        er.textContent = su && /already|registered/i.test(e.message) ? 'الاسم ده واخده حد. جرب اسم تاني (🎲).' : friendly(e);
       }
+    });
+  }
+
+
+  function viewForgot() {
+    page('<section class="card"><h2>نسيت كلمة السر</h2><p class="muted">اكتب اسمك المستعار وكود الاسترجاع اللي خدته وقت التسجيل، وكلمة سر جديدة.</p><form id="ff" novalidate>' +
+      '<label>الاسم المستعار<input type="text" id="fn" autocapitalize="off"></label><label>كود الاسترجاع<input type="text" id="fc" dir="ltr" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX"></label>' +
+      '<label>كلمة سر جديدة (6 حروف على الأقل)<input type="password" id="fp" autocomplete="new-password"></label><p class="error" id="fe" role="alert"></p>' +
+      '<button class="btn primary block" type="submit">استرجاع الحساب</button></form><p class="muted small-note">لو ضاع الكود ونسيت كلمة السر مفيش طريقة تانية، وهتحتاج حساب جديد.</p>' +
+      '<button class="btn secondary block" type="button" data-act="to-login">رجوع</button></section>');
+    $('ff').addEventListener('submit', async function (ev) {
+      ev.preventDefault(); var n = $('fn').value.trim(), c = $('fc').value.trim(), p = $('fp').value, er = $('fe'); er.textContent = '';
+      if (!n || c.replace(/[^A-Za-z0-9]/g, '').length < 16) { er.textContent = 'اكتب الاسم والكود كامل.'; return; }
+      if (p.length < 6) { er.textContent = 'كلمة السر 6 حروف على الأقل.'; return; }
+      try {
+        var ok = await raw('POST', '/rest/v1/rpc/recover_password', { nick: n, code: c, newpw: p });
+        if (ok !== true) { er.textContent = 'الاسم أو الكود غلط (أو محاولات كتير، جرب بعد ساعة).'; return; }
+        var j = await raw('POST', '/auth/v1/token?grant_type=password', { email: await emailFor(n), password: p });
+        saveSess({ access_token: j.access_token, refresh_token: j.refresh_token, user_id: j.user.id });
+        await loadMe(); var nc = await issueCode(); setNav();
+        showCode(nc, function () { location.hash = '#/unis'; route(); });
+      } catch (e) { er.textContent = /rate|attempt|many/i.test(e.message) ? 'محاولات كتير. جرب بعد ساعة.' : friendly(e); }
     });
   }
 
@@ -655,8 +710,8 @@ var REASONS = {
       h += '<li><a class="row-link" href="#/u/' + esc(u.id) + '">' + esc(u.name) + '</a><div class="actions"><button class="btn small ' + (on ? 'secondary' : 'primary') + '" type="button" data-act="follow" data-id="' + esc(u.id) + '">' + (on ? 'إلغاء المتابعة' : 'تابع') + '</button>' + (on && u.id !== main ? '<button class="btn small secondary" type="button" data-act="setmain" data-id="' + esc(u.id) + '">خليها الأساسية</button>' : '') + '</div></li>';
     });
     h += '</ul></section>' + '<div class="tiles"><a class="tile" href="#/groups"><strong>مجموعات المذاكرة</strong><small>لكل جامعة</small></a>' +
-      '<a class="tile" href="#/housing"><strong>سكن وشركاء</strong><small>18+</small></a>' +
-      '<a class="tile" href="#/chats"><strong>رسايل الطلبة</strong><small>18+، بالموافقة</small></a>' +
+      '<a class="tile" href="#/housing"><strong>سكن وشركاء</strong><small>ذكور مع ذكور وإناث مع إناث</small></a>' +
+      '<a class="tile" href="#/chats"><strong>رسايل الطلبة</strong><small>بالموافقة</small></a>' +
       '<a class="tile" href="#/about"><strong>فايدة التطبيق وشروطه</strong><small>اقرا الأول</small></a></div>' + shareCard();
     page(h);
     $('areasel').addEventListener('change', function () { viewUnis(this.value); });
@@ -777,13 +832,15 @@ var REASONS = {
   }
 
   // ---------- السكن ----------
-  async function viewHousing(areaId) {
+  async function viewHousing(areaId, gf) {
+    gf = gf || '';
     areaId = areaId || (S.me.area && AREAS.some(function (a) { return a.id === S.me.area; }) ? S.me.area : AREAS[1].id);
-    if (!S.me.adult) return page(back('#/unis', 'الجامعات') + '<h1>سكن وشركاء</h1><p class="notice lock">السكن لـ18 سنة أو أكتر. التأكيد هنا إقرار منك، مش تحقق حقيقي من السن.</p><button class="btn primary block" type="button" data-act="adult">أنا 18 سنة أو أكتر</button>');
     loading();
     var rows = await api('GET', 'housing?area=eq.' + encodeURIComponent(areaId) + '&select=*&order=created_at.desc&limit=50');
+    if (gf) rows = rows.filter(function (r) { return r.gender === gf; });
     var nm = await names(rows.map(function (r) { return r.author; }));
-    var h = back('#/unis', 'الجامعات') + '<h1>سكن وشركاء</h1><select id="ha">' + AREAS.map(function (a) { return '<option value="' + a.id + '"' + (a.id === areaId ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select>';
+    var h = back('#/unis', 'الجامعات') + '<h1>سكن وشركاء</h1><select id="ha">' + AREAS.map(function (a) { return '<option value="' + a.id + '"' + (a.id === areaId ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select>' +
+      '<label>اعرض إعلانات<select id="hgf"><option value="">الكل</option><option value="male"' + (gf === 'male' ? ' selected' : '') + '>ذكور بس</option><option value="female"' + (gf === 'female' ? ' selected' : '') + '>إناث بس</option></select></label>';
     h += '<section class="card"><h2>انشر إعلان</h2><form id="hf" novalidate><label>النوع<select id="hk"><option value="seek">بدور على سكن أو شريك</option><option value="offer">عندي سكن أو سرير</option></select></label>' +
       '<label>الميزانية الشهرية بالجنيه (اختياري)<input type="text" inputmode="numeric" id="hb"></label>' +
       '<label>النوع (اختياري، بيظهر في الإعلان)<select id="hg"><option value="">من غير</option><option value="male">ذكر</option><option value="female">أنثى</option></select></label>' +
@@ -795,7 +852,8 @@ var REASONS = {
         (r.author === S.me.id ? '<button class="btn link small" type="button" data-act="del" data-t="housing" data-id="' + r.id + '">امسح</button>' : '<button class="btn primary small" type="button" data-act="dmreq" data-id="' + r.author + '">ابعت طلب رسالة</button>' + reportBtn('housing', r.id, r.body)) + '</div></article>';
     });
     page(h);
-    $('ha').addEventListener('change', function () { viewHousing(this.value).catch(showErr); });
+    $('ha').addEventListener('change', function () { viewHousing(this.value, gf).catch(showErr); });
+    $('hgf').addEventListener('change', function () { viewHousing(areaId, this.value).catch(showErr); });
     $('hf').addEventListener('submit', async function (ev) {
       ev.preventDefault(); var b = $('hbody').value.trim(), er = $('herr'); er.textContent = '';
       if (!b) { er.textContent = 'اكتب التفاصيل.'; return; }
@@ -807,12 +865,11 @@ var REASONS = {
 
   // ---------- الرسايل ----------
   async function viewChats() {
-    if (!S.me.adult) return page(back('#/unis', 'الجامعات') + '<h1>رسايل الطلبة</h1><p class="notice lock">الرسايل لـ18 سنة أو أكتر.</p><button class="btn primary block" type="button" data-act="adult">أنا 18 سنة أو أكتر</button>');
     loading();
     var ts = await api('GET', 'dm_threads?select=*&order=created_at.desc&limit=60');
     var nm = await names(ts.map(function (t) { return t.a === S.me.id ? t.b : t.a; }));
     var inc = ts.filter(function (t) { return t.b === S.me.id && t.status === 'requested'; }), acc = ts.filter(function (t) { return t.status === 'accepted'; }), out = ts.filter(function (t) { return t.a === S.me.id && t.status === 'requested'; });
-    var h = back('#/unis', 'الجامعات') + '<h1>رسايل الطلبة</h1><p class="muted">أي حد يبعتلك طلب الأول، ولازم توافق قبل أي رسايل. تقدر تحظر أي حد. مفيش دليل أسماء: الطلب بيبدأ من إعلان سكن.</p>';
+    var h = back('#/unis', 'الجامعات') + '<h1>رسايل الطلبة</h1><p class="muted">أي حد يبعتلك طلب الأول، ولازم توافق قبل أي رسايل. تقدر تحظر أي حد. مفيش دليل أسماء: الطلب بيبدأ من إعلان سكن. الحسابات تحت 18 أو من غير سن معلن بتستقبل طلبات من نفس النوع المعلن بس (أو من نفس الجامعة والسنة لو النوع مش معلن).</p>';
     h += '<section class="card"><h2>طلبات وصلتلك (' + inc.length + ')</h2>';
     inc.forEach(function (t) { h += '<div class="post"><strong>' + esc(nm[t.a] || '...') + '</strong><p class="post-text">' + esc(t.first_msg) + '</p><div class="actions"><button class="btn primary small" type="button" data-act="dmacc" data-id="' + t.id + '">موافق</button><button class="btn secondary small" type="button" data-act="dmdec" data-id="' + t.id + '">رفض</button></div></div>'; });
     if (!inc.length) h += '<p class="muted">مفيش.</p>';
@@ -846,10 +903,17 @@ var REASONS = {
 
   // ---------- حسابي ----------
   function viewMe() {
-    page(back('#/unis', 'الجامعات') + '<h1>حسابي</h1><section class="card"><p>الاسم المستعار: <strong>' + esc(S.me.nickname) + '</strong></p><p class="muted">18+: ' + (S.me.adult ? 'نعم (إقرار منك)' : 'لا') + '</p>' +
-      (S.me.adult ? '' : '<button class="btn secondary block" type="button" data-act="adult">أنا 18 سنة أو أكتر</button>') +
+    page(back('#/unis', 'الجامعات') + '<h1>حسابي</h1><section class="card"><p>الاسم المستعار: <strong>' + esc(S.me.nickname) + '</strong></p><p class="muted">السن: ' + (S.me.adult === true ? '18 أو أكتر' : 'تحت 18 أو غير معلن') + ' · النوع: ' + (S.me.gender === 'male' ? 'ذكر' : S.me.gender === 'female' ? 'أنثى' : 'غير معلن') + ' · السنة: ' + (S.me.year || 'غير معلنة') + '</p>' +
+      '<label>النوع<select id="mg"><option value="">من غير</option><option value="male">ذكر</option><option value="female">أنثى</option></select></label>' +
+      '<label>السن<select id="ma"><option value="">غير معلن</option><option value="minor">تحت 18</option><option value="adult">18 أو أكتر</option></select></label>' +
+      '<label>السنة الدراسية<select id="my"><option value="">غير معلنة</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>' +
+      '<button class="btn secondary block" type="button" id="msv">احفظ</button><p class="muted small-note" id="rcs"></p><button class="btn secondary block" type="button" id="rcn">كود استرجاع جديد</button>' +
       '<form id="pwf" novalidate><label>كلمة سر جديدة<input type="password" id="npw" autocomplete="new-password"></label><p class="error" id="pwe" role="alert"></p><button class="btn secondary block" type="submit">غيّر كلمة السر</button></form>' +
       '<button class="btn danger block" type="button" data-act="logout">خروج</button></section>');
+    $('mg').value = S.me.gender || ''; $('ma').value = S.me.adult === true ? 'adult' : (S.me.adult === false ? 'minor' : ''); $('my').value = S.me.year || '';
+    api('POST', 'rpc/has_recovery', {}).then(function (h) { $('rcs').textContent = h === true ? 'كود الاسترجاع: متفعّل.' : 'كود الاسترجاع: مش متفعّل. اعمل واحد جديد.'; }).catch(function () {});
+    $('msv').addEventListener('click', async function () { try { await api('PATCH', 'profiles?id=eq.' + S.me.id, { gender: $('mg').value || null, adult: $('ma').value === '' ? null : $('ma').value === 'adult', year: $('my').value ? parseInt($('my').value, 10) : null }); await loadMe(); toast('اتحفظ.'); } catch (e) { toast(friendly(e)); } });
+    $('rcn').addEventListener('click', async function () { if (!confirm('الكود القديم هيبطل. تكمل؟')) return; try { var c = await issueCode(); showCode(c, function () { location.hash = '#/me'; route(); }); } catch (e) { toast(friendly(e)); } });
     $('pwf').addEventListener('submit', async function (ev) {
       ev.preventDefault(); var p = $('npw').value; if (p.length < 6) { $('pwe').textContent = 'كلمة السر 6 حروف على الأقل.'; return; }
       try { await raw('PUT', '/auth/v1/user', { password: p }, null, S.sess.access_token); toast('اتغيرت كلمة السر.'); $('npw').value = ''; } catch (e) { $('pwe').textContent = friendly(e); }
@@ -889,7 +953,8 @@ var REASONS = {
       '<li><strong>البلاغات:</strong> أي محتوى تقدر تبلغ عنه. لما 3 ناس مختلفين يبلغوا عن حاجة بتتخفى لوحدها، والإدارة بتراجع المبلغ عنه بعدين.</li>' +
       '<li><strong>حد للإرسال:</strong> فيه حد لعدد المنشورات والرسايل في الساعة، منعا للسبام.</li>' +
       '<li><strong>احترام:</strong> ممنوع الإساءة والتحرش والكلام في السياسة والدين.</li>' +
-      '<li><strong>أقل من 18 سنة:</strong> السكن والرسايل الخاصة لـ18 سنة أو أكتر. التأكيد إقرار منك، مش تحقق حقيقي من السن.</li>' +
+      '<li><strong>أقل من 18 سنة:</strong> السكن والرسايل الخاصة متاحين من 16 سنة، والسن إقرار منك مش تحقق حقيقي. الحسابات تحت 18 أو من غير سن معلن مش بتستقبل طلبات رسايل إلا من نفس النوع المعلن (أو من نفس الجامعة والسنة لو النوع مش معلن). إعلانات السكن من غير أي وسيلة تواصل خارجية.</li>' +
+      '<li><strong>كود الاسترجاع:</strong> بيظهر مرة واحدة وقت التسجيل. احفظه في مكان آمن. لو نسيت كلمة السر وضاع الكود مفيش طريقة للاسترجاع وهتحتاج حساب جديد. تقدر تعمل كود جديد من حسابي.</li>' +
       '<li><strong>الرسايل الخاصة:</strong> بالموافقة بس، وتقدر تحظر أي حد.</li>' +
       '<li><strong>النوع (ذكر أو أنثى):</strong> بيظهر في إعلانات السكن بس، وبإختيار صاحب الإعلان.</li>' +
       '<li><strong>مفيش تحقق إن حد طالب فعلا.</strong> خد المعلومات بحذر وراجعها من الجامعة نفسها.</li></ul></section>' +
@@ -913,6 +978,7 @@ var REASONS = {
     var a = el.getAttribute('data-act'), id = el.getAttribute('data-id');
     if (a === 'to-signup') return viewLogin('signup');
     if (a === 'to-login') return viewLogin('login');
+    if (a === 'forgot') return viewForgot();
     if (a === 'share-app') return shareApp();
     if (a === 'share-wa') { prefetchVideo(); return window.open('https://wa.me/?text=' + encodeURIComponent(shareMessage() + ' ' + appUrl() + '\nشوف الفيديو: ' + videoPageUrl()), '_blank'); }
     if (a === 'copy-fb') return copyText(shareMessage() + ' ' + appUrl(), 'اتنسخ النص. الصقه في الجروب.');
@@ -925,14 +991,13 @@ var REASONS = {
         await saveFollow(f, S.me.main_uni); return viewUnis(uniById(id).area);
       }
       if (a === 'setmain') { await saveFollow(follow(), id); return viewUnis(uniById(id).area); }
-      if (a === 'adult') { await api('PATCH', 'profiles?id=eq.' + S.me.id, { adult: true }); await loadMe(); return route(); }
       if (a === 'report') return reportDialog(el.getAttribute('data-kind'), id, el.getAttribute('data-snap'));
       if (a === 'del') { if (!confirm('تمسح؟')) return; await api('DELETE', el.getAttribute('data-t') + '?id=eq.' + id); return route(); }
       if (a === 'join') { await api('POST', 'group_members', { group_id: id }); return viewGroups(el.getAttribute('data-u')); }
       if (a === 'leave') { await api('DELETE', 'group_members?group_id=eq.' + id + '&user_id=eq.' + S.me.id); return viewGroups(el.getAttribute('data-u')); }
       if (a === 'dmreq') {
         var m = prompt('اكتب رسالة قصيرة للطلب (من غير أرقام أو لينكات):', 'أهلا! حابب نتعرف.'); if (m === null) return;
-        var r = await api('POST', 'dm_threads', { b: id, first_msg: m.trim() || 'أهلا!' }, 'return=representation');
+        var r; try { r = await api('POST', 'dm_threads', { b: id, first_msg: m.trim() || 'أهلا!' }, 'return=representation'); } catch (e2) { return toast(/row-level|permission|42501/.test(e2.message) ? 'مش متاح تبعت طلب للشخص ده (قواعد الحماية: نفس النوع المعلن، أو نفس الجامعة والسنة).' : friendly(e2)); }
         return toast(r[0].hidden ? 'الطلب ما اتبعتش: فيه رقم تليفون أو إيميل أو لينك.' : 'اتبعت الطلب. لما يوافق هتقدر تتراسلوا.');
       }
       if (a === 'dmacc' || a === 'dmdec') { await api('PATCH', 'dm_threads?id=eq.' + id, { status: a === 'dmacc' ? 'accepted' : 'declined' }); return viewChats(); }
