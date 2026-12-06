@@ -443,6 +443,8 @@ var UNIVERSITIES = [
 
 // المواضيع داخل كل جامعة
 var TOPICS = [
+  { id: 'admission', name: 'القبول والتنسيق (استشارات)' },
+  { id: 'transfer', name: 'التحويل بين الجامعات والكليات (استشارات)' },
   { id: 'study', name: 'الدراسة' },
   { id: 'housing', name: 'السكن' },
   { id: 'food', name: 'الأكل' },
@@ -478,6 +480,7 @@ var SEED_USERS = [
 
 // منشورات وهمية (DEMO). ago = من كام ساعة
 var SEED_POSTS = [
+  { id: 'sp-0', uni: 'u-oct-1', topic: 'admission', author: 'seed-2', ago: 40, text: 'مجموعي كذا ومحتار بين كليتين. حد يشرح إزاي أقارن بينهم وإزاي أقدم؟' },
   { id: 'sp-1', uni: 'u-oct-1', topic: 'study', author: 'seed-1', ago: 30, text: 'حد عنده ملخص محاضرات الإحصاء؟ محتاجه قبل الامتحان بيومين.' },
   { id: 'sp-2', uni: 'u-oct-1', topic: 'study', author: 'seed-3', ago: 20, text: 'نصيحة: ركز على الأسئلة اللي اتكررت في الامتحانات اللي فاتت، ده وفر عليا وقت كتير.' },
   { id: 'sp-3', uni: 'u-oct-1', topic: 'housing', author: 'seed-2', ago: 26, text: 'في حد عارف شقة أوضتين قريبة من الجامعة بإيجار معقول؟ الميزانية متوسطة.' },
