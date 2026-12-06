@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فيديو طلبة الجامعات</title>
+<meta property="og:title" content="طلبة الجامعات: شوف الفيديو">
+<meta property="og:description" content="اسأل واعرف قبل ما تختار جامعتك. نسخة تجريبية.">
+<style>body{margin:0;background:#12111f;color:#fff;font-family:"Segoe UI",Tahoma,Arial,sans-serif;text-align:center;padding:16px}video{width:100%;max-width:420px;border-radius:18px;background:#000}a{display:inline-block;margin-top:16px;background:#ff8a5c;color:#1a1033;padding:12px 24px;border-radius:14px;text-decoration:none;font-weight:700}</style></head>
+<body><h1>طلبة الجامعات</h1><p id="st">بجهز الفيديو...</p>
+<video id="v" controls playsinline></video><br><a href="./">افتح التطبيق</a>
+<script>
+(async function(){try{var s='';for(var i=1;i<=5;i++){var r=await fetch('vid-'+i+'.txt');if(!r.ok)throw 0;s+=await r.text();}
+var bin=atob(s),u=new Uint8Array(bin.length);for(var k=0;k<bin.length;k++)u[k]=bin.charCodeAt(k);
+document.getElementById('v').src=URL.createObjectURL(new Blob([u],{type:'video/mp4'}));document.getElementById('st').textContent='';}
+catch(e){document.getElementById('st').textContent='ما قدرناش نحمّل الفيديو. جرب تاني.';}})();
+</script></body></html>
