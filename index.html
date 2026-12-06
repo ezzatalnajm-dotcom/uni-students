@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<!--
+  نسخة تجريبية (DEMO) لتطبيق طلبة الجامعات.
+  افتح الملف ده في المتصفح مباشرة. مفيش سيرفر ومفيش بيانات حقيقية.
+-->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>طلبة الجامعات - نسخة تجريبية</title>
+  <meta name="description" content="تطبيق تجريبي لطلبة الجامعات المصرية: جامعات ومواضيع ومنشورات باسم مستعار.">
+  <meta name="theme-color" content="#1f6f5c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  
+  <style>
+/* style.css - تصميم الموبايل الأول (mobile-first) لتطبيق طلبة الجامعات التجريبي */
+
+/* الوضع الفاتح هو الأساس. الوضع الداكن بيتطبق لو الموبايل داكن (لو المستخدم ماختارش)،
+   أو لو المستخدم ضغط زرار الوضع في الشريط العلوي (data-theme على الصفحة). */
+:root {
+  color-scheme: light;
+  --green: #1f6f5c;
+  --green-dark: #155244;
+  --green-strong: #155244;
+  --bg: #f4f7f6;
+  --card: #ffffff;
+  --text: #1d2521;
+  --muted: #56615c;
+  --line: #d6dfdb;
+  --info: #e6f2ee;
+  --warn: #fff3d1;
+  --warn-text: #6b4a00;
+  --lock: #fbe3e0;
+  --lock-text: #7a1d17;
+  --danger: #b3261e;
+  --radius: 12px;
+  --focus: #f1b82d;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --green: #2a7a66; --green-dark: #8fd3c0; --green-strong: #1f5f4f;
+  --bg: #101815; --card: #1a2420;
+  --text: #e6eeea; --muted: #a3b0aa; --line: #34423d; --info: #1c2e28;
+  --warn: #3a3112; --warn-text: #f1d48a; --lock: #3d1d1b; --lock-text: #ffc9c4;
+  --danger: #ff8a80; --focus: #f1b82d;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --green: #2a7a66; --green-dark: #8fd3c0; --green-strong: #1f5f4f;
+    --bg: #101815; --card: #1a2420;
+    --text: #e6eeea; --muted: #a3b0aa; --line: #34423d; --info: #1c2e28;
+    --warn: #3a3112; --warn-text: #f1d48a; --lock: #3d1d1b; --lock-text: #ffc9c4;
+    --danger: #ff8a80; --focus: #f1b82d;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Noto Sans Arabic", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.7;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* الشريط العلوي */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  background: var(--green);
+  color: #fff;
+}
+.brand { color: #fff; font-weight: 700; font-size: 1.1rem; text-decoration: none; }
+.top-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
+.topnav { display: flex; gap: 14px; }
+.topnav a { color: #fff; text-decoration: none; padding: 6px 4px; }
+.topnav a:hover { text-decoration: underline; }
+.theme-btn {
+  font: inherit;
+  font-size: 0.9rem;
+  color: #fff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 99px;
+  padding: 4px 12px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.theme-btn:hover { background: rgba(255, 255, 255, 0.12); }
+
+.demo-strip {
+  background: var(--warn);
+  color: var(--warn-text);
+  text-align: center;
+  font-size: 0.9rem;
+  padding: 6px 12px;
+}
+
+.container {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px;
+  flex: 1;
+}
+
+h1 { font-size: 1.5rem; line-height: 1.4; margin: 8px 0 6px; }
+h2 { font-size: 1.2rem; margin: 20px 0 8px; }
+h3 { font-size: 1.05rem; margin: 16px 0 4px; color: var(--green-dark); }
+.area-title { color: var(--green-dark); margin-top: 22px; }
+p { margin: 8px 0; }
+.muted { color: var(--muted); }
+.small-note { font-size: 0.9rem; }
+
+a { color: var(--green-dark); }
+
+/* الكروت والإشعارات */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin: 12px 0;
+}
+.notice {
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin: 12px 0;
+  font-size: 0.95rem;
+}
+.notice.demo { background: var(--warn); }
+.notice.privacy { background: var(--info); }
+.notice.lock { background: var(--lock); color: var(--lock-text); }
+.notice a { color: inherit; font-weight: 700; }
+.notice.lock a { text-decoration: underline; }
+.countdown { font-weight: 700; white-space: nowrap; }
+.hint {
+  background: var(--info);
+  color: var(--green-dark);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-weight: 600;
+}
+
+/* الفورمات */
+label { display: block; font-weight: 600; margin: 12px 0 6px; }
+input[type="text"],
+input[type="tel"],
+input[type="email"],
+input[type="file"],
+textarea {
+  width: 100%;
+  font: inherit;
+  padding: 12px;
+  border: 1px solid #9aa9a3;
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+}
+input[type="file"] { padding: 10px; }
+textarea { resize: vertical; min-height: 96px; }
+.big-input {
+  font-size: 1.6rem !important;
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+.choice-group { border: none; padding: 0; margin: 10px 0; }
+.choice-group legend { font-weight: 600; margin-bottom: 4px; }
+
+/* الأزرار */
+.btn {
+  font: inherit;
+  display: inline-block;
+  padding: 12px 18px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  transition: background 0.2s, transform 0.15s;
+}
+.btn:active { transform: scale(0.98); }
+.btn.primary { background: var(--green); color: #fff; }
+.btn.primary:hover { background: var(--green-strong); }
+.btn.secondary { background: var(--card); color: var(--green-dark); border-color: var(--green); }
+.btn.secondary:hover { background: var(--info); }
+.btn.danger { background: var(--card); color: var(--danger); border-color: var(--danger); }
+.btn.link { background: none; color: var(--green-dark); text-decoration: underline; }
+.btn.small { padding: 6px 12px; min-height: 36px; font-size: 0.9rem; margin-top: 6px; }
+.block { display: block; width: 100%; margin-top: 10px; }
+
+.error { color: var(--danger); min-height: 1.4em; margin: 6px 0; }
+
+/* القوايم والصفوف */
+.list { list-style: none; padding: 0; margin: 0; }
+.list li {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+}
+.row-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  min-height: 52px;
+  color: var(--text);
+  text-decoration: none;
+}
+a.row-link:hover { background: var(--info); }
+.row-link.disabled { color: var(--muted); }
+
+.tag {
+  font-size: 0.8rem;
+  background: var(--info);
+  color: var(--green-dark);
+  padding: 2px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.tag.main { background: var(--green); color: #fff; }
+.count { color: var(--muted); font-size: 0.9rem; white-space: nowrap; }
+
+.crumbs { font-size: 0.9rem; color: var(--muted); margin-top: 4px; }
+.crumbs a { color: var(--green-dark); }
+.title-row { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+
+/* المنشورات */
+.post {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin: 10px 0;
+}
+.post-head {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.post-head strong { color: var(--text); font-size: 1rem; }
+.post-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0; }
+.post-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* اختيار الجامعات */
+.choice { padding: 12px 14px; }
+.choice-name { display: block; font-weight: 600; margin-bottom: 4px; }
+.choice label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 0 14px;
+  font-weight: 400;
+  min-height: 40px;
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.install-row { margin-top: 14px; }
+
+/* النوافذ (الإبلاغ والتثبيت) */
+.dialog {
+  border: none;
+  border-radius: 16px;
+  padding: 0;
+  width: calc(100% - 32px);
+  max-width: 440px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background: var(--card);
+  color: var(--text);
+}
+.dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+.dialog-body { padding: 20px; }
+.dialog-body h2 { margin-top: 0; }
+.steps { padding-inline-start: 1.4em; margin: 6px 0; }
+.steps li { margin: 6px 0; }
+.reasons { border: none; padding: 0; margin: 0; }
+.reasons legend { font-weight: 600; margin-bottom: 6px; }
+.radio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+  min-height: 44px;
+  margin: 0;
+}
+
+/* رسالة صغيرة تطلع تحت */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translate(-50%, 120px);
+  opacity: 0;
+  background: #1d2521;
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 10px;
+  max-width: 90%;
+  transition: transform 0.3s, opacity 0.3s;
+  pointer-events: none;
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding: 16px;
+}
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+@media (min-width: 600px) {
+  body { font-size: 18px; }
+  .container { padding: 24px; }
+  h1 { font-size: 1.7rem; }
+}
+
+/* مشاركة وحالة المنشور */
+.btn.share { background: #f1b82d; color: #1d2521; border: 0; font-weight: 700; }
+.btn.wa { background: #25d366; color: #0b3d1c; border: 0; font-weight: 700; }
+.top-share { background: #f1b82d; color: #1d2521; border: 0; border-radius: 999px; padding: 6px 14px; font-weight: 700; font: inherit; cursor: pointer; }
+.share-card { border: 2px solid #f1b82d; }
+.tag.pend { background: var(--warn); color: var(--warn-text); }
+.tag.rej { background: var(--lock); color: var(--lock-text); }
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">طلبة الجامعات</a>
+    <div class="top-actions">
+      <nav id="topnav" class="topnav" aria-label="القائمة الرئيسية"></nav>
+      <button id="theme-btn" class="theme-btn" type="button" data-act="theme">وضع داكن</button>
+    </div>
+  </header>
+
+  <div class="demo-strip">نسخة تجريبية: الدخول وهمي، والبيانات محفوظة على الجهاز ده بس</div>
+
+  <main id="app" class="container" tabindex="-1"></main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- نافذة الإبلاغ عن منشور (DEMO) -->
+  <dialog id="report-dialog" class="dialog" aria-labelledby="report-title">
+    <form data-form="report" class="dialog-body" novalidate>
+      <h2 id="report-title">إبلاغ عن منشور</h2>
+      <fieldset class="reasons">
+        <legend>اختار السبب</legend>
+        <label class="radio"><input type="radio" name="reason" value="abuse"> كلام مسيء أو تحرش</label>
+        <label class="radio"><input type="radio" name="reason" value="spam"> إعلان أو سبام</label>
+        <label class="radio"><input type="radio" name="reason" value="wrong"> معلومات غلط</label>
+        <label class="radio"><input type="radio" name="reason" value="other"> سبب تاني</label>
+      </fieldset>
+      <p class="error" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="btn secondary" data-act="report-cancel">إلغاء</button>
+        <button type="submit" class="btn primary">ابعت البلاغ</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- نافذة خطوات التثبيت على الشاشة الرئيسية -->
+  <dialog id="install-dialog" class="dialog" aria-labelledby="install-title">
+    <div class="dialog-body">
+      <h2 id="install-title">ضيف التطبيق للشاشة الرئيسية</h2>
+      <p class="muted">الخطوات بتختلف حسب الموبايل. اختار موبايلك:</p>
+
+      <h3>أندرويد (Chrome)</h3>
+      <ol class="steps">
+        <li>افتح الصفحة على Chrome.</li>
+        <li>اضغط على النقط التلاتة فوق على اليمين (القايمة).</li>
+        <li>اختار <strong>Add to Home screen</strong> أو <strong>إضافة إلى الشاشة الرئيسية</strong>.</li>
+        <li>اضغط إضافة، وهيظهر الاختصار على الشاشة.</li>
+      </ol>
+
+      <h3>آيفون (Safari)</h3>
+      <ol class="steps">
+        <li>افتح الصفحة على Safari.</li>
+        <li>اضغط على زرار المشاركة (المربع اللي فيه سهم لفوق) تحت.</li>
+        <li>انزل واختار <strong>Add to Home Screen</strong> أو <strong>إضافة إلى الشاشة الرئيسية</strong>.</li>
+        <li>اضغط إضافة فوق على اليمين.</li>
+      </ol>
+
+      <p class="muted small-note">ملحوظة: لو الصفحة مفتوحة من ملف على الجهاز، الاختصار ممكن ما يشتغلش. الأحسن تفتحها من لينك على الإنترنت.</p>
+      <div class="actions">
+        <button type="button" class="btn primary" data-act="install-close">تمام</button>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="footer">
+    <p>نسخة تجريبية للتجربة بس. أسماء الجامعات من القايمة اللي اتبعتت، ومفيش بيانات حقيقية.</p>
+  </footer>
+
+  <!-- Classic scripts only, so the page works when opened straight from the disk. -->
+  <script>
+/*
+  seed.js - بيانات تجريبية ثابتة (DEMO DATA).
+  أسماء الجامعات هنا من القايمة اللي بعتها العضو (جامعات مدينة 6 أكتوبر).
+  مفيش أرقام تليفون ولا بيانات حقيقية في الملف ده.
+*/
+
+// المناطق اللي الجامعات بتتجمع تحتها
+var AREAS = [
+  { id: 'oct6', name: 'مدينة 6 أكتوبر' }
+];
+
+// الجامعات (من قايمة العضو)
+var UNIVERSITIES = [
+  { id: 'u-oct-1', area: 'oct6', name: 'Must' },
+  { id: 'u-oct-2', area: 'oct6', name: 'MSA' },
+  { id: 'u-oct-3', area: 'oct6', name: 'جامعة نيو جيزة' },
+  { id: 'u-oct-4', area: 'oct6', name: 'جامعة النيل' },
+  { id: 'u-oct-5', area: 'oct6', name: 'جامعة بادية' },
+  { id: 'u-oct-6', area: 'oct6', name: 'جامعة 6 أكتوبر' }
+];
+
+// المواضيع داخل كل جامعة
+var TOPICS = [
+  { id: 'study', name: 'الدراسة' },
+  { id: 'housing', name: 'السكن' },
+  { id: 'food', name: 'الأكل' },
+  { id: 'transport', name: 'الموصلات' },
+  { id: 'military', name: 'التجنيد' },
+  { id: 'activities', name: 'الأنشطة الطلابية' },
+  { id: 'credits', name: 'الساعات المعتمدة' },
+  { id: 'general', name: 'عام' }
+];
+
+// أسباب البلاغ
+var REASONS = {
+  abuse: 'كلام مسيء أو تحرش',
+  spam: 'إعلان أو سبام',
+  wrong: 'معلومات غلط',
+  other: 'سبب تاني'
+};
+
+// أزواج الاسم المستعار (اسم + صفة) - الاسم المستعار بيتولد بيهم ورقم
+var PSEUDO_PAIRS = [
+  ['نسر', 'نشيط'], ['قطة', 'فضولية'], ['بلحة', 'هادية'], ['فلفلة', 'شاطرة'],
+  ['موجة', 'سريعة'], ['نجمة', 'حلوة'], ['عصفور', 'لطيف'], ['بطيخة', 'مبسوطة']
+];
+
+// مستخدمين وهميين (DEMO) - مفيش ليهم أرقام تليفون
+var SEED_USERS = [
+  { id: 'seed-1', pseudonym: 'نسر نشيط 31', uni: 'u-oct-1', status: 'approved', method: 'email' },
+  { id: 'seed-2', pseudonym: 'قطة فضولية 07', uni: 'u-oct-1', status: 'approved', method: 'card' },
+  { id: 'seed-3', pseudonym: 'بلحة هادية 54', uni: 'u-oct-1', status: 'approved', method: 'email' },
+  { id: 'seed-4', pseudonym: 'نجمة حلوة 12', uni: 'u-oct-2', status: 'approved', method: 'card' },
+  { id: 'seed-5', pseudonym: 'عصفور لطيف 88', uni: 'u-oct-1', status: 'pending', method: 'card' }
+];
+
+// منشورات وهمية (DEMO). ago = من كام ساعة
+var SEED_POSTS = [
+  { id: 'sp-1', uni: 'u-oct-1', topic: 'study', author: 'seed-1', ago: 30, text: 'حد عنده ملخص محاضرات الإحصاء؟ محتاجه قبل الامتحان بيومين.' },
+  { id: 'sp-2', uni: 'u-oct-1', topic: 'study', author: 'seed-3', ago: 20, text: 'نصيحة: ركز على الأسئلة اللي اتكررت في الامتحانات اللي فاتت، ده وفر عليا وقت كتير.' },
+  { id: 'sp-3', uni: 'u-oct-1', topic: 'housing', author: 'seed-2', ago: 26, text: 'في حد عارف شقة أوضتين قريبة من الجامعة بإيجار معقول؟ الميزانية متوسطة.' },
+  { id: 'sp-4', uni: 'u-oct-1', topic: 'food', author: 'seed-3', ago: 15, text: 'الكافيتيريا اللي جنب البوابة الرئيسية أرخص من اللي جوه الكلية، والفول فيها كويس.' },
+  { id: 'sp-5', uni: 'u-oct-1', topic: 'transport', author: 'seed-1', ago: 12, text: 'من المحطة لحد الجامعة الباص أسهل من التاكسي في الزحمة.' },
+  { id: 'sp-6', uni: 'u-oct-1', topic: 'military', author: 'seed-2', ago: 9, text: 'حد عمل إجراءات تأجيل التجنيد للطلبة؟ يا ريت تشرح الخطوات.' },
+  { id: 'sp-7', uni: 'u-oct-1', topic: 'activities', author: 'seed-1', ago: 6, text: 'فيه نادي للبرمجة بيجتمع كل خميس، حد عايز ينضم؟' },
+  { id: 'sp-8', uni: 'u-oct-1', topic: 'general', author: 'seed-3', ago: 3, text: 'أهلاً بيكم في الجروب العام. اتكلموا باحترام، ومتنشروش بيانات حد من غير إذنه.' },
+  { id: 'sp-9', uni: 'u-oct-1', topic: 'general', author: 'seed-2', ago: 2, text: 'بيع كتب مستعملة بسعر كويس، ابعتلي على الخاص.' },
+  { id: 'sp-10', uni: 'u-oct-2', topic: 'study', author: 'seed-4', ago: 5, text: 'حد عنده جدول الامتحانات النهائية لكلية الهندسة؟' }
+];
+
+// بلاغات وهمية مفتوحة عشان لوحة الإدارة تبان فيها حاجة (DEMO)
+var SEED_REPORTS = [
+  { id: 'sr-1', postId: 'sp-9', reporter: 'seed-4', reason: 'spam', ago: 1 }
+];
+
+</script>
+  <script>
+/*
+  app.js - منطق التطبيق التجريبي. مفيش سيرفر: كل البيانات في localStorage على نفس الجهاز.
+
+  DEMO: تسجيل الدخول وهمي. مفيش SMS بيتبعت، وأي كود من 4 أرقام بيدخل.
+  DEMO: توثيق الطالب وهمي. الطلب بيتسجل "مستني مراجعة" ولحد ما الإدارة توافق مش بيتكتب.
+  DEMO: الإيميل المؤقت بيفتح فترة 30 يوم، وتاريخ البداية بيتحفظ على الجهاز. مفيش إيميل بيتبعت ومفيش تذكير حقيقي.
+  DEMO: لوحة الإدارة شاشة تجريبية من غير دخول منفصل.
+*/
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'uniapp-demo-v1';
+  var THEME_KEY = 'uniapp-theme';
+  var DAY_MS = 24 * 60 * 60 * 1000;
+  var PROVISIONAL_DAYS = 30;
+
+  var state = loadState();
+  var loginStep = 'phone';   // 'phone' or 'otp'
+  var pendingPhone = '';
+  var reportPostId = null;
+  var toastTimer = null;
+  var deferredInstall = null;  // حدث التثبيت من المتصفح (لو المتصفح بيدعمه)
+
+  var $app = document.getElementById('app');
+  var $nav = document.getElementById('topnav');
+  var $toast = document.getElementById('toast');
+  var $dialog = document.getElementById('report-dialog');
+  var $installDialog = document.getElementById('install-dialog');
+  var $themeBtn = document.getElementById('theme-btn');
+
+  // ---------- أدوات مساعدة ----------
+
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // بيحول الأرقام العربي (٠١٢) لأرقام إنجليزي عشان التليفون والكود
+  function normDigits(value) {
+    return String(value || '')
+      .replace(/[٠-٩]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[۰-۹]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); })
+      .trim();
+  }
+
+  function randomId(prefix) {
+    return prefix + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  function makePseudonym() {
+    var pair = PSEUDO_PAIRS[Math.floor(Math.random() * PSEUDO_PAIRS.length)];
+    return pair[0] + ' ' + pair[1] + ' ' + (10 + Math.floor(Math.random() * 90));
+  }
+
+  function maskPhone(phone) {
+    if (!phone) return '-';
+    return phone.slice(0, 3) + '•••••' + phone.slice(-2);
+  }
+
+  function fmtDate(ts) {
+    if (!ts) return '';
+    return new Date(ts).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+
+  function fieldValue(form, name) {
+    var el = form.elements.namedItem(name);
+    return el ? el.value : '';
+  }
+
+  function setError(form, msg) {
+    var el = form.querySelector('.error');
+    if (el) el.textContent = msg;
+    else toast(msg);
+  }
+
+  function toast(msg) {
+    $toast.textContent = msg;
+    $toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { $toast.classList.remove('show'); }, 2800);
+  }
+
+  function openDlg(d) {
+    if (typeof d.showModal === 'function') d.showModal();
+    else d.setAttribute('open', '');
+  }
+
+  function closeDlg(d) {
+    if (typeof d.close === 'function' && d.open) d.close();
+    else d.removeAttribute('open');
+  }
+
+  function go(path) {
+    var target = '#' + path;
+    if (location.hash === target) render();
+    else location.hash = target;
+  }
+
+  function routeParts() {
+    return (location.hash || '#/').replace(/^#\/?/, '').split('/').filter(Boolean);
+  }
+
+  // ---------- التخزين ----------
+
+  function freshState() {
+    var users = {};
+    SEED_USERS.forEach(function (s) {
+      users[s.id] = {
+        id: s.id,
+        phone: null,
+        pseudonym: s.pseudonym,
+        verify: { status: s.status, method: s.method, submittedAt: Date.now() },
+        mainUni: s.uni,
+        extraUnis: [],
+        blocked: [],
+        createdAt: Date.now(),
+        seed: true
+      };
+    });
+    var now = Date.now();
+    return {
+      users: users,
+      posts: SEED_POSTS.map(function (p) {
+        return { id: p.id, uni: p.uni, topic: p.topic, authorId: p.author, text: p.text, createdAt: now - p.ago * 3600000 };
+      }),
+      reports: SEED_REPORTS.map(function (r) {
+        return { id: r.id, postId: r.postId, reporterId: r.reporter, reason: r.reason, status: 'open', createdAt: now - r.ago * 3600000 };
+      }),
+      session: null
+    };
+  }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && parsed.users && parsed.posts && parsed.reports) return parsed;
+      }
+    } catch (e) { /* بيانات بايظة: نبدأ من جديد */ }
+    return freshState();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    } catch (e) {
+      toast('المتصفح مش سامح نحفظ البيانات. التطبيق هيشتغل لحد ما تقفل الصفحة.');
+    }
+  }
+
+  // ---------- بيانات مساعدة ----------
+
+  function currentUser() {
+    return state.session && state.users[state.session] ? state.users[state.session] : null;
+  }
+
+  function newUser(phone) {
+    return {
+      id: randomId('u'),
+      phone: phone,
+      pseudonym: makePseudonym(),
+      verify: { status: 'none' },
+      mainUni: null,
+      extraUnis: [],
+      blocked: [],
+      createdAt: Date.now()
+    };
+  }
+
+  function findByPhone(phone) {
+    var found = null;
+    Object.keys(state.users).forEach(function (k) {
+      if (state.users[k].phone === phone) found = state.users[k];
+    });
+    return found;
+  }
+
+  function uniById(id) {
+    return UNIVERSITIES.filter(function (u) { return u.id === id; })[0] || null;
+  }
+
+  function uniName(id) {
+    var u = uniById(id);
+    return u ? u.name : 'جامعة';
+  }
+
+  function topicById(id) {
+    return TOPICS.filter(function (t) { return t.id === id; })[0] || null;
+  }
+
+  function unisInArea(areaId) {
+    return UNIVERSITIES.filter(function (u) { return u.area === areaId; });
+  }
+
+  function isSelected(user, uniId) {
+    return user.mainUni === uniId || user.extraUnis.indexOf(uniId) !== -1;
+  }
+
+  // أيام الفترة المؤقتة الباقية (للحساب المؤقت بس)
+  function daysLeft(user) {
+    var v = user.verify;
+    if (v.status !== 'provisional') return 0;
+    return Math.max(0, Math.ceil((v.until - Date.now()) / DAY_MS));
+  }
+
+  function provisionalActive(user) {
+    return user.verify.status === 'provisional' && user.verify.until > Date.now();
+  }
+
+  // الكتابة مفتوحة للموثّق، وللحساب اللي لسه في الفترة المؤقتة
+  function canWrite(user) {
+    return !!user && (user.verify.status === 'approved' || provisionalActive(user));
+  }
+
+  function canPost(user, uniId) {
+    return canWrite(user) && user.mainUni === uniId;
+  }
+
+  function authorName(id) {
+    var u = state.users[id];
+    return u ? u.pseudonym : 'مستخدم';
+  }
+
+  function hiddenForMe(post, user) {
+    if (user.blocked.indexOf(post.authorId) !== -1) return true;
+    return state.reports.some(function (r) { return r.postId === post.id && r.reporterId === user.id; });
+  }
+
+  // المنشور الجديد مش بيظهر لحد غير صاحبه إلا بعد موافقة الأدمن
+  function postStatus(p) { return p.status || 'approved'; }
+  function postVisible(p, user) {
+    var st = postStatus(p);
+    if (st === 'approved') return true;
+    return p.authorId === user.id;
+  }
+
+  function threadPosts(user, uniId, topicId) {
+    return state.posts
+      .filter(function (p) { return p.uni === uniId && p.topic === topicId && !hiddenForMe(p, user) && postVisible(p, user); })
+      .sort(function (a, b) { return a.createdAt - b.createdAt; });
+  }
+
+  // بعد اختيار الجامعة الأساسية الحساب بيفتح الصفحات، والتوثيق اختياري وقت ما يحب
+  function nextStep(user) {
+    if (!user.mainUni) return '/choose';
+    return '/unis';
+  }
+
+  function daysText(n) {
+    return 'باقي ' + n + ' يوم';
+  }
+
+  function verifyLabel(user) {
+    var v = user.verify;
+    if (v.status === 'approved') return 'موثّق';
+    if (v.status === 'pending') return 'مستني مراجعة الإدارة';
+    if (v.status === 'rejected') return 'الطلب اترفض، ممكن تبعت تاني';
+    if (v.status === 'provisional') {
+      return provisionalActive(user)
+        ? 'متأكد بإيميل مؤقت (فترة تجربة) - ' + daysText(daysLeft(user))
+        : 'فترة التجربة المؤقتة خلصت';
+    }
+    return 'لسه متوثقش';
+  }
+
+  function methodLabel(m) {
+    if (m === 'email') return 'الإيميل الجامعي';
+    if (m === 'card') return 'كارنيه الطالب';
+    if (m === 'temp') return 'إيميل مؤقت';
+    return '-';
+  }
+
+  function isInstalled() {
+    return (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  }
+
+  function installButton() {
+    if (isInstalled()) return '';
+    return '<div class="install-row"><button class="btn secondary block" type="button" data-act="install">ضيف للشاشة الرئيسية</button></div>';
+  }
+
+  // ---------- المشاركة (من غير أرقام ولا إيميلات) ----------
+
+  // بيشيل أي إيميل أو رقم تليفون من النص قبل المشاركة
+  function sanitizeForShare(text) {
+    var t = normDigits(text);
+    t = t.replace(/[^\s@]+@[^\s@]+\.[^\s@]+/g, '[اتشال]');
+    t = t.replace(/\+?\d(?:[\s\-().]?\d){7,}/g, '[اتشال]');
+    return t.replace(/\s+/g, ' ').trim();
+  }
+
+  function clipText(s, n) {
+    return s.length > n ? s.slice(0, n - 3) + '...' : s;
+  }
+
+  function copyFallback(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function copyAddress() {
+    var url = location.href;
+    var done = function (ok) {
+      toast(ok ? 'اتنسخ لينك الصفحة. ابعته لأي حد.' : 'ما قدرناش ننسخ. انسخ اللينك من شريط العنوان.');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(copyFallback(url)); });
+    } else {
+      done(copyFallback(url));
+    }
+  }
+
+  function shareContent(title, text) {
+    var data = { title: title, text: text };
+    if (/^https?:$/.test(location.protocol)) data.url = location.href;
+    if (typeof navigator.share === 'function') {
+      try {
+        navigator.share(data).catch(function (err) {
+          if (!err || err.name !== 'AbortError') copyAddress();
+        });
+        return;
+      } catch (e) {
+        copyAddress();
+        return;
+      }
+    }
+    copyAddress();
+  }
+
+  // رسالة المشاركة الجاهزة لجروبات الطلاب
+  function appUrl() {
+    return /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+  }
+  function shareMessage() {
+    return 'طلبة الجامعات 🎓\nمكان لطلاب الجامعات تسأل فيه وتعرف الدراسة والسكن والأكل والموصلات والتجنيد، باسم مستعار ومن غير ما حد يعرفك.\n' +
+      'ادخل واختار جامعتك:';
+  }
+  function waLink() {
+    return 'https://wa.me/?text=' + encodeURIComponent(shareMessage() + ' ' + appUrl());
+  }
+  function shareApp() { shareContent('طلبة الجامعات', shareMessage()); }
+  function shareCard() {
+    return '<section class="card share-card"><h2>ساعد زمايلك يعرفوا التطبيق</h2>' +
+      '<p class="muted">ابعته في جروب دفعتك أو كليتك. كل ما الناس تكتر الفايدة تزيد.</p>' +
+      '<div class="actions"><button class="btn share block" type="button" data-act="share-app">🔗 شارك التطبيق</button>' +
+      '<button class="btn wa block" type="button" data-act="share-wa">واتساب</button></div></section>';
+  }
+
+  // ---------- الوضع الفاتح والداكن ----------
+
+  function prefersDark() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+
+  function currentTheme() {
+    var t = document.documentElement.getAttribute('data-theme');
+    if (t === 'light' || t === 'dark') return t;
+    return prefersDark() ? 'dark' : 'light';
+  }
+
+  function updateThemeButton() {
+    if (!$themeBtn) return;
+    var next = currentTheme() === 'dark' ? 'light' : 'dark';
+    $themeBtn.textContent = next === 'dark' ? 'وضع داكن' : 'وضع فاتح';
+    $themeBtn.setAttribute('aria-label', next === 'dark' ? 'حوّل للوضع الداكن' : 'حوّل للوضع الفاتح');
+  }
+
+  function initTheme() {
+    var saved = null;
+    try { saved = localStorage.getItem(THEME_KEY); } catch (e) { saved = null; }
+    if (saved === 'light' || saved === 'dark') document.documentElement.setAttribute('data-theme', saved);
+    updateThemeButton();
+    if (window.matchMedia) {
+      var mq = window.matchMedia('(prefers-color-scheme: dark)');
+      var onChange = function () { updateThemeButton(); };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    }
+  }
+
+  // ---------- العرض ----------
+
+  function crumbs(items) {
+    return '<nav class="crumbs" aria-label="المسار">' + items.map(function (it) {
+      return it.href ? '<a href="' + it.href + '">' + esc(it.text) + '</a>' : '<span>' + esc(it.text) + '</span>';
+    }).join(' / ') + '</nav>';
+  }
+
+  // الشريط اللي بيقول الكتابة مقفولة ليه وإزاي تفتحها
+  function banner(user) {
+    var v = user.verify;
+    if (v.status === 'approved') {
+      return '<div class="notice privacy">حسابك موثّق. تقدر تكتب في جامعتك الأساسية.</div>';
+    }
+    if (v.status === 'provisional') {
+      if (provisionalActive(user)) {
+        return '<div class="notice demo"><strong>حسابك متأكد بإيميل مؤقت.</strong> تقدر تكتب لمدة ' + PROVISIONAL_DAYS +
+          ' يوم، <span class="countdown">' + daysText(daysLeft(user)) + '</span>. بعدها الكتابة هتتقفل لحد ما توثّق حسابك. ' +
+          '<a href="#/verify">وثّق حسابك</a></div>';
+      }
+      return '<div class="notice lock"><strong>الكتابة مقفولة.</strong> فترة الـ' + PROVISIONAL_DAYS +
+        ' يوم المؤقتة خلصت. عشان ترجع تكتب، ابعت إيميل جامعتك أو ارفع كارنيه الطالب. <a href="#/verify">وثّق حسابك</a></div>';
+    }
+    if (v.status === 'pending') {
+      return '<div class="notice lock"><strong>الكتابة والرد مقفولين لحد المراجعة.</strong> حسابك مستني مراجعة الإدارة. ' +
+        'تقدر تقرا وتتصفح بس، والكتابة تتفتح بعد الموافقة.</div>';
+    }
+    if (v.status === 'rejected') {
+      return '<div class="notice lock"><strong>الكتابة مقفولة.</strong> الطلب اللي فات اترفض. ' +
+        'ابعت تاني بإيميل جامعتك أو كارنيه الطالب عشان تفتح الكتابة. <a href="#/verify">ابعت تاني</a></div>';
+    }
+    // none: حساب جديد لسه متوثقش
+    return '<div class="notice lock"><strong>الكتابة والرد مقفولين.</strong> تقدر تقرا كل المواضيع في جامعتك الأساسية، ' +
+      'وتتصفح الجامعات التانية. عشان تفتح الكتابة: ابعت إيميل جامعتك أو ارفع كارنيه الطالب. <a href="#/verify">وثّق حسابك</a></div>';
+  }
+
+  function notAllowed() {
+    return '<section class="card"><h1>الجامعة دي مش مختارة عندك</h1>' +
+      '<p class="muted">اختار جامعاتك الأول وبعدين تقدر تتصفحها.</p>' +
+      '<a class="btn primary block" href="#/choose">اختار جامعاتك</a></section>';
+  }
+
+  function notFound() {
+    return '<section class="card"><h1>الصفحة دي مش موجودة</h1>' +
+      '<a class="btn primary block" href="#/">ارجع للرئيسية</a></section>';
+  }
+
+  function viewLogin() {
+    var demo = '<div class="notice demo"><strong>وضع تجريبي:</strong> الدخول ده وهمي. مفيش رسالة بتتبعت، وأي كود من 4 أرقام هيدخلك.</div>';
+    var privacy = '<div class="notice privacy"><strong>الخصوصية:</strong> رقم موبايلك مش هيظهر لأي حد. الناس هتشوفك باسم مستعار بس. مفيش رسايل خاصة دلوقتي.</div>';
+    if (loginStep === 'otp') {
+      return '<section class="card">' +
+        '<h1>اكتب كود التحقق</h1>' +
+        '<p class="muted">الرقم: <span dir="ltr">' + esc(maskPhone(pendingPhone)) + '</span>. (تجريبي: اكتب أي 4 أرقام)</p>' +
+        '<form data-form="otp" novalidate>' +
+          '<label for="otp">كود التحقق (4 أرقام)</label>' +
+          '<input id="otp" name="otp" class="big-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="4" placeholder="1234" dir="ltr">' +
+          '<p class="error" role="alert"></p>' +
+          '<button class="btn primary block" type="submit">ادخل</button>' +
+          '<button class="btn link block" type="button" data-act="otp-back">غيّر الرقم</button>' +
+        '</form></section>' + demo + installButton();
+    }
+    return '<section class="card">' +
+      '<h1>أهلاً بيك</h1>' +
+      '<p class="muted">ادخل برقم موبايلك عشان تبدأ.</p>' +
+      '<form data-form="login" novalidate>' +
+        '<label for="phone">رقم الموبايل</label>' +
+        '<input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr">' +
+        '<p class="error" role="alert"></p>' +
+        '<button class="btn primary block" type="submit">ابعت كود التحقق</button>' +
+      '</form></section>' + demo + privacy + installButton();
+  }
+
+  function viewVerify(user) {
+    var v = user.verify;
+    if (v.status === 'pending' || v.status === 'approved') {
+      var msg = v.status === 'approved'
+        ? '<p>حسابك <strong>موثّق</strong>. تقدر تكتب في جامعتك الأساسية.</p>'
+        : '<p>بعتّ التوثيق بـ <strong>' + methodLabel(v.method) + '</strong>. حسابك <strong>مستني مراجعة الإدارة</strong>.</p>' +
+          '<p class="muted">لحد ما توافق، تقدر تقرا وتتصفح بس. الكتابة هتتفتح بعد الموافقة.</p>';
+      return '<h1>توثيق الحساب</h1><section class="card">' + msg +
+        '<button class="btn primary block" type="button" data-act="verify-continue">كمل</button></section>';
+    }
+
+    var status = '';
+    if (v.status === 'provisional') {
+      status = provisionalActive(user)
+        ? '<div class="notice demo">حسابك متأكد بإيميل مؤقت. <span class="countdown">' + daysText(daysLeft(user)) +
+          '</span> تقدر تكتب فيهم. لو بعت التوثيق دلوقتي، الكتابة هتتقفل لحد ما الإدارة توافق.</div>'
+        : '<div class="notice lock">فترة الـ' + PROVISIONAL_DAYS + ' يوم خلصت، والكتابة مقفولة. وثّق حسابك تحت عشان ترجع تكتب.</div>';
+    } else if (v.status === 'rejected') {
+      status = '<div class="notice demo">الطلب اللي فات اترفض. ممكن تبعت تاني بطريقة تانية.</div>';
+    }
+
+    // الإيميل المؤقت متاح لأول مرة بس (مش بعد فترة قبل كده)
+    var tempOption = v.status === 'none'
+      ? '<label class="radio"><input type="radio" name="emailType" value="temp"> إيميل مؤقت (تكتب 30 يوم، وبعدها لازم توثّق)</label>'
+      : '';
+
+    return '<h1>توثيق الحساب</h1>' +
+      '<p class="muted">وثّق حسابك عشان تفتح الكتابة والرد في جامعتك الأساسية. ده تجريبي، ومفيش طلب حقيقي بيتبعت.</p>' +
+      status +
+      '<form class="card" data-form="verify-email" novalidate>' +
+        '<h2>بالإيميل</h2>' +
+        '<fieldset class="reasons choice-group">' +
+          '<legend>نوع الإيميل</legend>' +
+          '<label class="radio"><input type="radio" name="emailType" value="uni" checked> إيميل جامعي (الإدارة تراجعه)</label>' +
+          tempOption +
+        '</fieldset>' +
+        '<p class="muted">اكتب الإيميل. (مكان تجريبي: الإيميل مش بيتبعت ومش بيتخزن)</p>' +
+        '<label for="uemail">الإيميل</label>' +
+        '<input id="uemail" name="email" type="email" dir="ltr" placeholder="name@university.edu.eg" autocomplete="email">' +
+        '<p class="error" role="alert"></p>' +
+        '<button class="btn primary block" type="submit">ابعت</button>' +
+      '</form>' +
+      '<form class="card" data-form="verify-card">' +
+        '<h2>ارفع كارنيه الطالب</h2>' +
+        '<p class="muted">صورة واضحة للكارنيه. (تجريبي: الصورة مش بتترفع ولا بتتخزن)</p>' +
+        '<label for="card">صورة الكارنيه</label>' +
+        '<input id="card" name="card" type="file" accept="image/*" required>' +
+        '<p class="error" role="alert"></p>' +
+        '<button class="btn primary block" type="submit">ابعت للمراجعة</button>' +
+      '</form>';
+  }
+
+  function viewChoose(user) {
+    var html = '<h1>اختار جامعتك</h1>' +
+      '<p class="hint">اختار جامعتك الأساسية عشان تقدر تكتب، والباقي تصفح بس</p>' +
+      '<p class="muted">الجامعة الأساسية هي اللي هتكتب فيها. ممكن تختار جامعات تانية تتصفحها بس. تقدر تغيّرهم بعدين.</p>' +
+      '<form data-form="choose" novalidate>';
+    AREAS.forEach(function (area) {
+      html += '<h2 class="area-title">' + esc(area.name) + '</h2><ul class="list">';
+      unisInArea(area.id).forEach(function (uni) {
+        html += '<li class="choice"><span class="choice-name">' + esc(uni.name) + '</span>' +
+          '<label><input type="radio" name="main" value="' + uni.id + '"' + (user.mainUni === uni.id ? ' checked' : '') + '> أساسية</label>' +
+          '<label><input type="checkbox" name="extra" value="' + uni.id + '"' +
+            (user.extraUnis.indexOf(uni.id) !== -1 ? ' checked' : '') + '> للتصفح بس</label></li>';
+      });
+      html += '</ul>';
+    });
+    return html + '<p class="error" role="alert"></p>' +
+      '<button class="btn primary block" type="submit">احفظ وكمل</button></form>';
+  }
+
+  function viewUnis(user) {
+    var html = banner(user) + '<h1>الجامعات</h1>' +
+      '<p class="muted">الجامعة الأساسية هي اللي هتكتب فيها. الجامعات التانية للتصفح بس.</p>';
+    AREAS.forEach(function (area) {
+      html += '<h2 class="area-title">' + esc(area.name) + '</h2><ul class="list">';
+      unisInArea(area.id).forEach(function (uni) {
+        var tag = user.mainUni === uni.id ? '<span class="tag main">أساسية</span>'
+          : (user.extraUnis.indexOf(uni.id) !== -1 ? '<span class="tag">للتصفح</span>' : '<span class="tag">مش مختارة</span>');
+        var label = '<span>' + esc(uni.name) + '</span>' + tag;
+        if (isSelected(user, uni.id)) {
+          html += '<li><a class="row-link" href="#/uni/' + uni.id + '">' + label + '</a></li>';
+        } else {
+          html += '<li><div class="row-link disabled">' + label + '</div></li>';
+        }
+      });
+      html += '</ul>';
+    });
+    return html + shareCard() + '<button class="btn secondary block" type="button" data-act="go-choose">غيّر اختياراتك</button>';
+  }
+
+  function viewTopics(user, uniId) {
+    var uni = uniById(uniId);
+    if (!uni || !isSelected(user, uniId)) return notAllowed();
+    var html = crumbs([{ href: '#/unis', text: 'الجامعات' }, { text: uni.name }]) +
+      '<h1>' + esc(uni.name) + '</h1>' +
+      '<p class="muted">' + (user.mainUni === uniId ? 'دي جامعتك الأساسية.' : 'جامعة للتصفح بس.') + '</p>' +
+      '<ul class="list">';
+    TOPICS.forEach(function (t) {
+      var n = threadPosts(user, uniId, t.id).length;
+      html += '<li><a class="row-link" href="#/uni/' + uniId + '/' + t.id + '"><span>' + esc(t.name) +
+        '</span><span class="count">المنشورات: ' + n + '</span></a></li>';
+    });
+    return html + '</ul>';
+  }
+
+  // ليه الكتابة مقفولة هنا (في الموضوع نفسه)
+  function lockedWhy(user, uniId) {
+    if (user.mainUni !== uniId) {
+      return 'الجامعة دي للتصفح بس. الكلام بيتكتب في جامعتك الأساسية.';
+    }
+    var s = user.verify.status;
+    if (s === 'pending') return 'حسابك لسه مستني مراجعة الإدارة. الكتابة هتتفتح بعد الموافقة.';
+    if (s === 'provisional') return 'فترة الـ' + PROVISIONAL_DAYS + ' يوم خلصت، والكتابة مقفولة. <a href="#/verify">وثّق حسابك</a> عشان ترجع تكتب.';
+    if (s === 'rejected') return 'الطلب اترفض. <a href="#/verify">ابعت تاني</a> عشان تفتح الكتابة.';
+    return 'الكتابة مقفولة لحد ما توثّق حسابك. <a href="#/verify">وثّق بإيميل جامعتك أو كارنيه الطالب</a>.';
+  }
+
+  function composer(user, uniId, topicId) {
+    if (canPost(user, uniId)) {
+      return '<form class="card" data-form="post" data-uni="' + esc(uniId) + '" data-topic="' + esc(topicId) + '">' +
+        '<p class="muted">هتنشر باسم: <strong>' + esc(user.pseudonym) + '</strong></p>' +
+        '<button class="btn secondary small" type="button" data-act="regen">غيّر الاسم المستعار</button>' +
+        '<label for="ptext">اكتب رأيك أو سؤالك</label>' +
+        '<textarea id="ptext" name="text" rows="3" maxlength="500" required></textarea>' +
+        '<p class="error" role="alert"></p>' +
+        '<p class="muted small-note">كل منشور بيتراجع من الأدمن قبل ما يظهر للناس.</p>' +
+        '<button class="btn primary block" type="submit">ابعت للمراجعة</button></form>';
+    }
+    return '<div class="notice lock">' + lockedWhy(user, uniId) + '</div>';
+  }
+
+  function postCard(user, p) {
+    var mine = p.authorId === user.id;
+    var st = postStatus(p);
+    var statusTag = st === 'pending' ? ' <span class="tag pend">مستني موافقة الأدمن</span>'
+      : (st === 'rejected' ? ' <span class="tag rej">الأدمن رفضه</span>' : '');
+    var actions = (st === 'approved' ? '<button class="btn share small" type="button" data-act="share-post" data-id="' + esc(p.id) + '">🔗 شارك</button>' : '') +
+      (mine
+        ? '<span class="muted">ده منشورك</span>'
+        : '<button class="btn secondary small" type="button" data-act="report" data-id="' + esc(p.id) + '">إبلاغ</button>' +
+          '<button class="btn danger small" type="button" data-act="block" data-uid="' + esc(p.authorId) + '">حظر المستخدم</button>');
+    return '<article class="post">' +
+      '<div class="post-head"><span><strong>' + esc(authorName(p.authorId)) + '</strong>' +
+        (mine ? ' <span class="tag">أنت</span>' : '') + statusTag + '</span><time>' + fmtDate(p.createdAt) + '</time></div>' +
+      '<p class="post-text">' + esc(p.text) + '</p>' +
+      '<div class="post-actions">' + actions + '</div></article>';
+  }
+
+  function viewThread(user, uniId, topicId) {
+    var uni = uniById(uniId);
+    var topic = topicById(topicId);
+    if (!uni || !topic || !isSelected(user, uniId)) return notAllowed();
+    var posts = threadPosts(user, uniId, topicId);
+    var html = crumbs([
+      { href: '#/unis', text: 'الجامعات' },
+      { href: '#/uni/' + uniId, text: uni.name },
+      { text: topic.name }
+    ]) +
+      '<div class="title-row"><h1>' + esc(topic.name) + '</h1>' +
+      '<button class="btn secondary small" type="button" data-act="share-topic" data-uni="' + esc(uniId) +
+      '" data-topic="' + esc(topicId) + '">شارك الموضوع</button></div>' +
+      composer(user, uniId, topicId);
+    if (!posts.length) html += '<p class="muted">مفيش منشورات هنا لسه. ابدأ أول كلام.</p>';
+    posts.forEach(function (p) { html += postCard(user, p); });
+    return html;
+  }
+
+  function viewMe(user) {
+    var main = user.mainUni ? uniName(user.mainUni) : 'مش مختارة';
+    var extras = user.extraUnis.map(uniName).join('، ') || 'مفيش';
+    var blocked = user.blocked.map(function (id) {
+      return '<li><div class="row-link"><span>' + esc(authorName(id)) + '</span>' +
+        '<button class="btn secondary small" type="button" data-act="unblock" data-uid="' + esc(id) + '">فك الحظر</button></div></li>';
+    }).join('');
+    var st = user.verify.status;
+    var verifyLine = esc(verifyLabel(user)) +
+      ((st === 'none' || st === 'rejected' || st === 'provisional') ? ' - <a href="#/verify">وثّق حسابك</a>' : '');
+    var demoExpire = provisionalActive(user)
+      ? '<button class="btn secondary block" type="button" data-act="demo-expire">(تجريبي) خلّي فترة الـ' + PROVISIONAL_DAYS + ' يوم تخلص</button>'
+      : '';
+    return '<h1>حسابي</h1>' +
+      '<section class="card">' +
+        '<p>الاسم المستعار: <strong>' + esc(user.pseudonym) + '</strong></p>' +
+        '<button class="btn secondary small" type="button" data-act="regen">غيّر الاسم المستعار</button>' +
+        '<p>التوثيق: ' + verifyLine + '</p>' +
+        '<p>الجامعة الأساسية: ' + esc(main) + '</p>' +
+        '<p>جامعات للتصفح: ' + esc(extras) + '</p>' +
+        '<button class="btn secondary block" type="button" data-act="go-choose">غيّر الجامعات</button>' +
+        demoExpire +
+        '<p class="muted">رقم موبايلك محفوظ على جهازك بس، ومش بيظهر لأي حد.</p>' +
+      '</section>' +
+      '<section class="card"><h2>المحظورين</h2>' +
+        (blocked ? '<ul class="list">' + blocked + '</ul>' : '<p class="muted">مفيش حد محظور.</p>') +
+      '</section>' +
+      shareCard() +
+      (isInstalled() ? '' : '<section class="card"><h2>التطبيق</h2><p class="muted">ضيف الصفحة على شاشة الموبايل عشان تفتحها زي التطبيق.</p>' + installButton() + '</section>') +
+      '<section class="card">' +
+        '<button class="btn primary block" type="button" data-act="logout">خروج</button>' +
+        '<a class="btn secondary block" href="#/admin">لوحة الإدارة (تجريبية)</a>' +
+        '<button class="btn danger block" type="button" data-act="reset">امسح كل البيانات التجريبية</button>' +
+      '</section>';
+  }
+
+  function viewAdmin() {
+    var users = Object.keys(state.users).map(function (k) { return state.users[k]; });
+    var pending = users.filter(function (u) { return u.verify.status === 'pending'; });
+    var openReports = state.reports.filter(function (r) { return r.status === 'open'; });
+    var pendingPosts = state.posts.filter(function (p) { return postStatus(p) === 'pending'; });
+    var html = '<h1>لوحة الإدارة (تجريبية)</h1>' +
+      '<div class="notice demo">شاشة تجريبية عشان تجرب الموافقة والبلاغات. في النسخة الحقيقية لازم يكون ليها دخول منفصل للإدارة.</div>' +
+      '<h2>منشورات مستنية الموافقة (' + pendingPosts.length + ')</h2>';
+    if (!pendingPosts.length) html += '<p class="muted">مفيش منشورات مستنية.</p>';
+    pendingPosts.forEach(function (p) {
+      var uni = uniById(p.uni), topic = topicById(p.topic);
+      html += '<article class="card"><p class="muted">' + esc(uni ? uni.name : '') + ' - ' + esc(topic ? topic.name : '') +
+        ' - ' + esc(fmtDate(p.createdAt)) + '</p>' +
+        '<p><strong>' + esc(authorName(p.authorId)) + '</strong>: ' + esc(p.text) + '</p>' +
+        '<div class="actions">' +
+          '<button class="btn primary small" type="button" data-act="approve-post" data-id="' + esc(p.id) + '">وافق ونزّل المنشور</button>' +
+          '<button class="btn danger small" type="button" data-act="reject-post" data-id="' + esc(p.id) + '">ارفض</button>' +
+        '</div></article>';
+    });
+    html += '<h2>طلبات التوثيق (' + pending.length + ')</h2>';
+    if (!pending.length) html += '<p class="muted">مفيش طلبات توثيق دلوقتي.</p>';
+    pending.forEach(function (u) {
+      html += '<article class="card"><p><strong>' + esc(u.pseudonym) + '</strong></p>' +
+        '<p class="muted">الطريقة: ' + esc(methodLabel(u.verify.method)) + ' - الرقم: <span dir="ltr">' +
+        esc(maskPhone(u.phone)) + '</span> - ' + esc(fmtDate(u.verify.submittedAt)) + '</p>' +
+        '<div class="actions">' +
+          '<button class="btn primary small" type="button" data-act="approve" data-uid="' + esc(u.id) + '">وافق</button>' +
+          '<button class="btn danger small" type="button" data-act="reject" data-uid="' + esc(u.id) + '">ارفض</button>' +
+        '</div></article>';
+    });
+    html += '<h2>بلاغات مفتوحة (' + openReports.length + ')</h2>';
+    if (!openReports.length) html += '<p class="muted">مفيش بلاغات مفتوحة.</p>';
+    openReports.forEach(function (r) {
+      var post = state.posts.filter(function (p) { return p.id === r.postId; })[0];
+      html += '<article class="card"><p class="muted">السبب: ' + esc(REASONS[r.reason] || r.reason) +
+        ' - ' + esc(fmtDate(r.createdAt)) + '</p>' +
+        (post
+          ? '<p><strong>' + esc(authorName(post.authorId)) + '</strong>: ' + esc(post.text) + '</p>'
+          : '<p class="muted">المنشور اتمسح قبل كده.</p>') +
+        '<div class="actions">' +
+          (post ? '<button class="btn danger small" type="button" data-act="del-post" data-id="' + esc(post.id) + '">امسح المنشور</button>' : '') +
+          '<button class="btn secondary small" type="button" data-act="dismiss" data-rid="' + esc(r.id) + '">تجاهل البلاغ</button>' +
+        '</div></article>';
+    });
+    return html;
+  }
+
+  // ---------- الراوتر والعرض الرئيسي ----------
+
+  function render() {
+    var user = currentUser();
+    var parts = routeParts();
+    var view = parts[0] || '';
+    var target = null;
+
+    if (!user) {
+      if (view !== 'login') target = '/login';
+    } else if (view === 'login' || view === '') {
+      target = nextStep(user);
+    } else if (!user.mainUni && (view === 'unis' || view === 'uni')) {
+      target = '/choose';
+    }
+    if (target) {
+      go(target);
+      return;
+    }
+
+    $nav.innerHTML = user ? '<a href="#/unis">الجامعات</a><a href="#/me">حسابي</a><button class="top-share" type="button" data-act="share-app">🔗 شارك</button>' : '';
+
+    var html;
+    switch (view) {
+      case 'login': html = viewLogin(); break;
+      case 'verify': html = viewVerify(user); break;
+      case 'choose': html = viewChoose(user); break;
+      case 'unis': html = viewUnis(user); break;
+      case 'uni': html = parts.length > 2 ? viewThread(user, parts[1], parts[2]) : viewTopics(user, parts[1]); break;
+      case 'me': html = viewMe(user); break;
+      case 'admin': html = viewAdmin(); break;
+      default: html = notFound();
+    }
+    $app.innerHTML = html;
+  }
+
+  // ---------- الضغطات (data-act) ----------
+
+  var ACTIONS = {
+    'otp-back': function () {
+      loginStep = 'phone';
+      render();
+    },
+    'verify-continue': function () {
+      go(nextStep(currentUser()));
+    },
+    'go-choose': function () {
+      go('/choose');
+    },
+    'regen': function () {
+      var u = currentUser();
+      u.pseudonym = makePseudonym();
+      saveState();
+      toast('الاسم المستعار الجديد: ' + u.pseudonym);
+      render();
+    },
+    'report': function (el) {
+      reportPostId = el.getAttribute('data-id');
+      $dialog.querySelector('form').reset();
+      $dialog.querySelector('.error').textContent = '';
+      openDlg($dialog);
+    },
+    'report-cancel': function () {
+      reportPostId = null;
+      closeDlg($dialog);
+    },
+    'block': function (el) {
+      var u = currentUser();
+      var id = el.getAttribute('data-uid');
+      if (!window.confirm('تحظر المستخدم ده؟ منشوراته مش هتظهر لك تاني.')) return;
+      if (u.blocked.indexOf(id) === -1) u.blocked.push(id);
+      saveState();
+      toast('اتحظر. تقدر تفك الحظر من حسابي.');
+      render();
+    },
+    'unblock': function (el) {
+      var u = currentUser();
+      var id = el.getAttribute('data-uid');
+      u.blocked = u.blocked.filter(function (x) { return x !== id; });
+      saveState();
+      render();
+    },
+    'logout': function () {
+      state.session = null;
+      loginStep = 'phone';
+      saveState();
+      go('/login');
+    },
+    'reset': function () {
+      if (!window.confirm('هتتمسح كل البيانات التجريبية على الجهاز ده. تكمل؟')) return;
+      try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
+      state = freshState();
+      loginStep = 'phone';
+      pendingPhone = '';
+      saveState();
+      go('/login');
+    },
+    // الفترة المؤقتة: بتخلص بتاريخ محفوظ. الزرار ده بيخلّيها تخلص عشان تجربة الكتابة المقفولة
+    'demo-expire': function () {
+      var u = currentUser();
+      if (u && u.verify.status === 'provisional') u.verify.until = Date.now() - 1000;
+      saveState();
+      toast('الفترة خلصت (تجريبي). الكتابة مقفولة دلوقتي.');
+      render();
+    },
+    // الوضع الفاتح / الداكن
+    'theme': function () {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* ignore */ }
+      updateThemeButton();
+    },
+    // التثبيت على الشاشة الرئيسية
+    'install': function () {
+      if (deferredInstall) {
+        var ev = deferredInstall;
+        deferredInstall = null;
+        try {
+          ev.prompt();
+          return;
+        } catch (e) { /* نفتح الخطوات */ }
+      }
+      openDlg($installDialog);
+    },
+    'install-close': function () {
+      closeDlg($installDialog);
+    },
+    // المشاركة
+    'share-topic': function (el) {
+      var uni = uniById(el.getAttribute('data-uni'));
+      var topic = topicById(el.getAttribute('data-topic'));
+      if (!uni || !topic) return;
+      shareContent('طلبة الجامعات - ' + topic.name,
+        'موضوع "' + topic.name + '" في ' + uni.name + ' على طلبة الجامعات');
+    },
+    'share-post': function (el) {
+      var p = state.posts.filter(function (x) { return x.id === el.getAttribute('data-id'); })[0];
+      if (!p) { toast('المنشور ده مش موجود دلوقتي.'); return; }
+      var uni = uniById(p.uni);
+      var topic = topicById(p.topic);
+      var text = 'منشور في ' + (topic ? topic.name : 'موضوع') + ' - ' + (uni ? uni.name : 'جامعة') + ':\n' +
+        clipText(sanitizeForShare(p.text), 280);
+      shareContent('طلبة الجامعات', text);
+    },
+    // لوحة الإدارة (تجريبية)
+    'approve': function (el) {
+      var u = state.users[el.getAttribute('data-uid')];
+      if (u) { u.verify.status = 'approved'; u.verify.approvedAt = Date.now(); }
+      saveState();
+      toast('اتوافق على الحساب.');
+      render();
+    },
+    'reject': function (el) {
+      var u = state.users[el.getAttribute('data-uid')];
+      if (u) { u.verify.status = 'rejected'; }
+      saveState();
+      toast('اترفض الطلب.');
+      render();
+    },
+    'approve-post': function (el) {
+      var id = el.getAttribute('data-id');
+      state.posts.forEach(function (p) { if (p.id === id) { p.status = 'approved'; p.approvedAt = Date.now(); } });
+      saveState(); toast('اتوافق على المنشور وظهر للكل.'); render();
+    },
+    'reject-post': function (el) {
+      var id = el.getAttribute('data-id');
+      state.posts.forEach(function (p) { if (p.id === id) p.status = 'rejected'; });
+      saveState(); toast('اترفض المنشور.'); render();
+    },
+    'share-app': function () { shareApp(); },
+    'share-wa': function () { window.open(waLink(), '_blank', 'noopener'); },
+    'del-post': function (el) {
+      var id = el.getAttribute('data-id');
+      if (!window.confirm('تمسح المنشور ده؟')) return;
+      state.posts = state.posts.filter(function (p) { return p.id !== id; });
+      state.reports.forEach(function (r) { if (r.postId === id) r.status = 'actioned'; });
+      saveState();
+      toast('اتمسح المنشور.');
+      render();
+    },
+    'dismiss': function (el) {
+      var rid = el.getAttribute('data-rid');
+      state.reports.forEach(function (r) { if (r.id === rid) r.status = 'dismissed'; });
+      saveState();
+      render();
+    }
+  };
+
+  // ---------- الفورمات (data-form) ----------
+
+  function setPending(method) {
+    var u = currentUser();
+    u.verify = { status: 'pending', method: method, submittedAt: Date.now() };
+    saveState();
+    toast('اتبعت للمراجعة. الإدارة هتراجعه.');
+    render();
+  }
+
+  // الإيميل المؤقت: فترة 30 يوم بتاريخ محفوظ، ومفيش إيميل بيتبعت
+  function startProvisional() {
+    var u = currentUser();
+    var now = Date.now();
+    u.verify = { status: 'provisional', method: 'temp', startedAt: now, until: now + PROVISIONAL_DAYS * DAY_MS };
+    saveState();
+    toast('اتفعّلت فترة التجربة. تقدر تكتب ' + PROVISIONAL_DAYS + ' يوم.');
+    go('/unis');
+  }
+
+  var FORMS = {
+    login: function (form) {
+      var phone = normDigits(fieldValue(form, 'phone')).replace(/[\s\-]/g, '');
+      if (!/^01[0125]\d{8}$/.test(phone)) {
+        return setError(form, 'اكتب رقم موبايل مصري صح، زي 01012345678.');
+      }
+      pendingPhone = phone;
+      loginStep = 'otp';
+      render();
+    },
+
+    otp: function (form) {
+      var code = normDigits(fieldValue(form, 'otp'));
+      if (!/^\d{4}$/.test(code)) return setError(form, 'اكتب 4 أرقام بالظبط.');
+      // DEMO ONLY: أي 4 أرقام بتدخل. النسخة الحقيقية لازم تتأكد من الكود على السيرفر.
+      var user = findByPhone(pendingPhone);
+      if (!user) {
+        user = newUser(pendingPhone);
+        state.users[user.id] = user;
+      }
+      state.session = user.id;
+      pendingPhone = '';
+      loginStep = 'phone';
+      saveState();
+      go(nextStep(user));
+    },
+
+    // DEMO: الإيميل الجامعي بيعلّم الحساب "مستني مراجعة". الإيميل المؤقت بيفتح 30 يوم بس.
+    'verify-email': function (form) {
+      var email = fieldValue(form, 'email').trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return setError(form, 'اكتب إيميل صح عشان نكمل.');
+      }
+      var kind = form.querySelector('input[name="emailType"]:checked');
+      if (kind && kind.value === 'temp' && currentUser().verify.status === 'none') {
+        return startProvisional();
+      }
+      setPending('email');
+    },
+
+    'verify-card': function (form) {
+      var input = form.elements.namedItem('card');
+      if (!input || !input.files || !input.files.length) {
+        return setError(form, 'اختار صورة الكارنيه الأول.');
+      }
+      setPending('card');
+    },
+
+    choose: function (form) {
+      var main = form.querySelector('input[name="main"]:checked');
+      if (!main) return setError(form, 'اختار جامعتك الأساسية الأول.');
+      var extras = Array.prototype.slice.call(form.querySelectorAll('input[name="extra"]:checked'))
+        .map(function (el) { return el.value; })
+        .filter(function (id) { return id !== main.value; });
+      var u = currentUser();
+      u.mainUni = main.value;
+      u.extraUnis = extras;
+      saveState();
+      toast('اتحفظت اختياراتك.');
+      go('/unis');
+    },
+
+    post: function (form) {
+      var text = fieldValue(form, 'text').trim();
+      var u = currentUser();
+      var uniId = form.getAttribute('data-uni');
+      var topicId = form.getAttribute('data-topic');
+      if (!text) return setError(form, 'اكتب حاجة الأول.');
+      if (!canPost(u, uniId)) return setError(form, 'الكتابة مقفولة دلوقتي. شوف الشريط فوق عشان تعرف تفتحها إزاي.');
+      state.posts.push({ id: randomId('p'), uni: uniId, topic: topicId, authorId: u.id, text: text, createdAt: Date.now(), status: 'pending' });
+      saveState();
+      toast('اتبعت للأدمن. هيظهر للكل بعد الموافقة.');
+      render();
+    },
+
+    report: function (form) {
+      var reason = form.querySelector('input[name="reason"]:checked');
+      if (!reason) return setError(form, 'اختار السبب الأول.');
+      var u = currentUser();
+      state.reports.push({
+        id: randomId('r'),
+        postId: reportPostId,
+        reporterId: u.id,
+        reason: reason.value,
+        status: 'open',
+        createdAt: Date.now()
+      });
+      reportPostId = null;
+      saveState();
+      closeDlg($dialog);
+      toast('اتبعت البلاغ. الإدارة هتراجعه، والمنشور اتخفى عندك.');
+      render();
+    }
+  };
+
+  // ---------- ربط الأحداث ----------
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var fn = ACTIONS[el.getAttribute('data-act')];
+    if (fn) {
+      e.preventDefault();
+      fn(el);
+    }
+  });
+
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    var name = form.getAttribute('data-form');
+    if (!name) return;
+    e.preventDefault();
+    if (FORMS[name]) FORMS[name](form);
+  });
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredInstall = e;
+  });
+
+  window.addEventListener('appinstalled', function () {
+    deferredInstall = null;
+    toast('اتضاف التطبيق على الشاشة الرئيسية.');
+  });
+
+  window.addEventListener('hashchange', function () {
+    window.scrollTo(0, 0);
+    render();
+  });
+
+  initTheme();
+  saveState();
+  render();
+})();
+
+</script>
+<script>if("serviceWorker" in navigator && /^https?:/.test(location.protocol)){navigator.serviceWorker.register("sw.js").catch(function(){});}</script>
+</body>
+</html>
