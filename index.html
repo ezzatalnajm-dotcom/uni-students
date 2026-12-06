@@ -15,7 +15,7 @@
   <meta property="og:description" content="للثانوية العامة وطلاب الجامعات وأولياء الأمور: اسأل عن القبول والتنسيق والتحويل باسم مستعار. نسخة تجريبية.">
   <meta property="og:locale" content="ar_EG">
   <meta name="twitter:card" content="summary">
-  <meta name="theme-color" content="#4f46e5">
+  <meta name="theme-color" content="#0f2557">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   
@@ -26,15 +26,15 @@
    أو لو المستخدم ضغط زرار الوضع في الشريط العلوي (data-theme على الصفحة). */
 :root {
   color-scheme: light;
-  --green: #4f46e5;
-  --green-dark: #3730a3;
-  --green-strong: #3730a3;
-  --bg: #f5f4ff;
+  --green: #1e3a8a;
+  --green-dark: #172554;
+  --green-strong: #172554;
+  --bg: #f3f6fc;
   --card: #ffffff;
-  --text: #1b1840;
-  --muted: #5a577d;
-  --line: #dcd9f5;
-  --info: #ecebff;
+  --text: #0f1c3a;
+  --muted: #475672;
+  --line: #d3dbee;
+  --info: #e6edfb;
   --warn: #fff3d1;
   --warn-text: #6b4a00;
   --lock: #fbe3e0;
@@ -46,9 +46,9 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --green: #6d63f0; --green-dark: #c4bfff; --green-strong: #4338ca;
-  --bg: #12111f; --card: #1c1b30;
-  --text: #ecebff; --muted: #aeabd6; --line: #34325a; --info: #25234a;
+  --green: #3b66d6; --green-dark: #bcd0ff; --green-strong: #1e3a8a;
+  --bg: #0b1426; --card: #121d36;
+  --text: #e8eefc; --muted: #a9b7d6; --line: #27375c; --info: #182643;
   --warn: #3a3112; --warn-text: #f1d48a; --lock: #3d1d1b; --lock-text: #ffc9c4;
   --danger: #ff8a80; --focus: #ff8a5c;
 }
@@ -56,9 +56,9 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --green: #6d63f0; --green-dark: #c4bfff; --green-strong: #4338ca;
-    --bg: #12111f; --card: #1c1b30;
-    --text: #ecebff; --muted: #aeabd6; --line: #34325a; --info: #25234a;
+    --green: #3b66d6; --green-dark: #bcd0ff; --green-strong: #1e3a8a;
+    --bg: #0b1426; --card: #121d36;
+    --text: #e8eefc; --muted: #a9b7d6; --line: #27375c; --info: #182643;
     --warn: #3a3112; --warn-text: #f1d48a; --lock: #3d1d1b; --lock-text: #ffc9c4;
     --danger: #ff8a80; --focus: #ff8a5c;
   }
@@ -347,19 +347,19 @@ a.row-link:hover { background: var(--info); }
 }
 
 /* مشاركة وحالة المنشور */
-.btn.share { background: #ff8a5c; color: #1a1033; border: 0; font-weight: 700; }
+.btn.share { background: #ff8a5c; color: #0b1426; border: 0; font-weight: 700; }
 .btn.wa { background: #3ddc84; color: #06361b; border: 0; font-weight: 700; }
-.top-share { background: #ff8a5c; color: #1a1033; border: 0; border-radius: 999px; padding: 6px 14px; font-weight: 700; font: inherit; cursor: pointer; }
+.top-share { background: #ff8a5c; color: #0b1426; border: 0; border-radius: 999px; padding: 6px 14px; font-weight: 700; font: inherit; cursor: pointer; }
 .share-card { border: 2px solid #ff8a5c; }
 .tag.pend { background: var(--warn); color: var(--warn-text); }
 .tag.rej { background: var(--lock); color: var(--lock-text); }
 
 /* شكل أحدث للشباب */
-.topbar { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+.topbar { background: linear-gradient(135deg, #0f2557, #1e3a8a); }
 .card, .post, .row-link { border-radius: 18px; box-shadow: 0 2px 10px rgba(79,70,229,.08); }
 .btn { border-radius: 14px; }
 h1 { font-size: 1.55rem; line-height: 1.35; }
-.hero { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; border-radius: 22px; padding: 20px 18px; margin: 14px 0; }
+.hero { background: linear-gradient(135deg, #0f2557, #1e3a8a); color: #fff; border-radius: 22px; padding: 20px 18px; margin: 14px 0; }
 .hero h1 { color: #fff; margin: 0 0 6px; font-size: 1.7rem; }
 .hero p { margin: 0; opacity: .92; }
 .chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 4px 0 10px; }
@@ -378,7 +378,7 @@ select { width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 14px; }
 .tile { display: flex; flex-direction: column; gap: 4px; justify-content: center; text-align: center; min-height: 72px; padding: 10px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); color: var(--text); text-decoration: none; box-shadow: 0 2px 10px rgba(79,70,229,.08); }
 .tile small { color: var(--muted); }
-.tile:last-child { grid-column: 1 / -1; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; border: 0; }
+.tile:last-child { grid-column: 1 / -1; background: linear-gradient(135deg, #0f2557, #1e3a8a); color: #fff; border: 0; }
 .tile:last-child small { color: #fff; opacity: .9; }
 
 </style>
@@ -933,10 +933,10 @@ var SEED_REPORTS = [
     return /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
   }
   function shareMessage() {
-    return 'طلبة الجامعات 🎓\nمحتار في القبول أو التنسيق أو التحويل بين الجامعات؟ اسأل طلاب جامعات واعرف قبل ما تختار. بالاسم المستعار بس: اسمك ورقمك مش بيظهروا لحد، والمنشورات بتتراجع قبل ما تظهر. لطلاب الثانوية العامة وطلاب الجامعات وأولياء الأمور. (نسخة تجريبية)\nجرّب:';
+    return 'طلبة الجامعات 🎓\nمحتار في القبول أو التنسيق أو التحويل بين الجامعات؟ اسأل طلاب جامعات واعرف قبل ما تختار. بالاسم المستعار بس: اسمك ورقمك مش بيظهروا لحد، والمحتوى بيتفلتر تلقائيا وفيه زرار إبلاغ. لطلاب الثانوية العامة وطلاب الجامعات وأولياء الأمور. (نسخة تجريبية)\nجرّب:';
   }
   function parentsMessage() {
-    return 'لأولياء الأمور وطلاب الثانوية العامة: مكان محترم لأسئلة القبول والتنسيق واختيار الجامعة والتحويل، يرد فيه طلاب جامعات. الاسم المستعار بس هو اللي بيظهر، والمنشورات بتتراجع قبل النشر. (نسخة تجريبية)\nالرابط:';
+    return 'لأولياء الأمور وطلاب الثانوية العامة: مكان محترم لأسئلة القبول والتنسيق واختيار الجامعة والتحويل، يرد فيه طلاب جامعات. الاسم المستعار بس هو اللي بيظهر، والمحتوى بيتفلتر تلقائيا وفيه زرار إبلاغ. (نسخة تجريبية)\nالرابط:';
   }
   function waLink() {
     return 'https://wa.me/?text=' + encodeURIComponent(shareMessage() + ' ' + appUrl() + (videoPageUrl() ? '\nشوف الفيديو: ' + videoPageUrl() : ''));
@@ -1187,7 +1187,7 @@ var SEED_REPORTS = [
   function viewUnis(user) {
     var html = banner(user) + HOME_TILES + chipsBar(user, '') +
       '<section class="hero"><h1>اسأل واعرف قبل ما تختار</h1>' +
-      '<p>للثانوية العامة وطلاب الجامعات وأولياء الأمور: اسأل عن القبول والتنسيق والتحويل والدراسة. الاسم المستعار بس هو اللي بيظهر، والمنشورات بتتراجع.</p></section>' +
+      '<p>للثانوية العامة وطلاب الجامعات وأولياء الأمور: اسأل عن القبول والتنسيق والتحويل والدراسة. الاسم المستعار بس هو اللي بيظهر، وفيه زرار إبلاغ.</p></section>' +
       '<h2>الجامعات</h2>' +
       '<p class="muted">تابع لحد ' + MAX_FOLLOW + ' جامعات وقارن بينهم.</p>';
     AREAS.filter(function (a) { return a.id === areaOf(user); }).forEach(function (area) {
@@ -1849,7 +1849,7 @@ var SEED_REPORTS = [
       return f.indexOf(g.uni) !== -1 && groupVisible(g, user) && (!uniId || g.uni === uniId);
     });
     var html = backHome() + '<h1>مجموعات المذاكرة</h1>' +
-      '<div class="notice demo">تجريبي: المجموعات على جهازك بس. المجموعة الجديدة بتستنى موافقة الإدارة، ورسايل جوه المجموعة مش بتتراجع قبل ما تظهر وفيها زرار إبلاغ.</div>' +
+      '<div class="notice demo">تجريبي: المجموعات على جهازك بس. أي رسالة فيها زرار إبلاغ.</div>' +
       '<nav class="chips" aria-label="فلتر">' +
       '<a class="chip' + (!uniId ? ' on' : '') + '" href="#/groups">كل جامعاتي</a>';
     f.forEach(function (id) {
@@ -2014,7 +2014,7 @@ var SEED_REPORTS = [
       '<li><strong>اسم مستعار بس:</strong> اللي بيظهر للناس هو اسمك المستعار.</li>' +
       '<li><strong>احترام:</strong> ممنوع الإساءة والتحرش والكلام في السياسة والدين.</li>' +
       '<li><strong>ممنوع أرقام التليفون والإيميلات واللينكات</strong> في السكن والمجموعات والرسايل، والتطبيق بيمنعها تلقائيا هناك. العناوين الدقيقة ممنوعة برضه، والإدارة بتراجعها.</li>' +
-      '<li><strong>مراجعة الإدارة:</strong> المنشورات الجديدة وإعلانات السكن والمجموعات الجديدة بتتراجع قبل ما تظهر. رسايل جوه المجموعات والمحادثات مش بتتراجع قبل ما تظهر، وفيها زرار إبلاغ بيوصل للإدارة.</li>' +
+      '<li><strong>فلتر وبلاغات:</strong> أرقام التليفون والإيميلات واللينكات بتتمنع تلقائيا، وأي محتوى تقدر تبلغ عنه.</li>' +
       '<li><strong>البلاغات:</strong> أي منشور أو إعلان أو رسالة تقدر تبلغ عنه، وتحظر أي شخص.</li>' +
       '<li><strong>أقل من 18 سنة:</strong> السكن والرسايل الخاصة لـ18 سنة أو أكتر بس. الأسئلة والمجموعات متاحة للكل. التأكيد في النسخة التجريبية اختيار بسيط، مش تحقق حقيقي من السن.</li>' +
       '<li><strong>النوع (ذكر أو أنثى):</strong> بيظهر في إعلانات السكن بس، وبإختيار صاحب الإعلان.</li></ul></section>' +
