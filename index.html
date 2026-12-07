@@ -643,7 +643,7 @@ var REASONS = {
   function viewLogin(mode) {
     mode = mode || 'login';
     var su = mode === 'signup';
-    page('<section class="hero"><h1>اسأل واعرف قبل ما تختار</h1><p>للثانوية العامة وطلاب الجامعات وأولياء الأمور. باسم مستعار بس.</p></section>' +
+    page('<section class="hero"><h1>اسأل واعرف قبل ما تختار</h1><p>لطلاب الجامعات والثانوية العامة وأولياء الأمور. باسم مستعار بس.</p></section>' +
       '<section class="card"><h2>' + (su ? 'حساب جديد' : 'دخول') + '</h2><form id="lf" novalidate>' +
       '<label>' + (su ? 'اسمك المستعار (اتختارلك اسم، عدّله لو حابب)' : 'الاسم المستعار') + '<input type="text" id="nick" autocomplete="username" maxlength="24" autocapitalize="off"' + (su ? ' value="' + esc(genNick()) + '"' : '') + '></label>' + (su ? '<button class="btn link small" type="button" id="rn">غيّر الاسم</button>' : '') +
       '<label>كلمة السر (٦ حروف أو أرقام أو رموز)<input type="password" id="pw" autocomplete="' + (su ? 'new-password' : 'current-password') + '"></label>' +
