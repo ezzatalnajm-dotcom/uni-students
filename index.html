@@ -372,6 +372,9 @@ select { width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(
 :root[data-theme="dark"] .chip.on, :root[data-theme="dark"] .tag.main { color: #0b1426; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chip.on, :root:not([data-theme="light"]) .tag.main { color: #0b1426; } }
 
+.chips.one-row { display: flex; flex-wrap: nowrap; gap: 6px; }
+.chips.one-row .chip { flex: 1 1 0; white-space: nowrap; padding: 8px 4px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+
 input[type="password"],input[type="number"],select{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text)}
 input[type="text"],input[type="password"]{min-height:46px}
 form.rf{display:flex;gap:8px;margin:8px 0}form.rf input{flex:1}
@@ -629,7 +632,7 @@ var REASONS = {
     $('cd').addEventListener('click', then);
   }
   function chipRadios(name, opts) {
-    return '<div class="chips">' + opts.map(function (o, i) { return '<label class="chip"><input type="radio" name="' + name + '" value="' + o[0] + '"' + (i === 0 ? ' checked' : '') + '> ' + o[1] + '</label>'; }).join('') + '</div>';
+    return '<div class="chips one-row">' + opts.map(function (o) { return '<label class="chip"><input type="radio" name="' + name + '" value="' + o[0] + '"' + (o[0] === '' ? ' checked' : '') + '> ' + o[1] + '</label>'; }).join('') + '</div>';
   }
   function radioVal(name) { var e = document.querySelector('input[name="' + name + '"]:checked'); return e ? e.value : ''; }
 
@@ -640,8 +643,8 @@ var REASONS = {
     page('<section class="hero"><h1>اسأل واعرف قبل ما تختار</h1><p>للثانوية العامة وطلاب الجامعات وأولياء الأمور. باسم مستعار بس.</p></section>' +
       '<section class="card"><h2>' + (su ? 'حساب جديد' : 'دخول') + '</h2><form id="lf" novalidate>' +
       '<label>' + (su ? 'اسمك المستعار (اتختارلك اسم، عدّله لو حابب)' : 'الاسم المستعار') + '<input type="text" id="nick" autocomplete="username" maxlength="24" autocapitalize="off"' + (su ? ' value="' + esc(genNick()) + '"' : '') + '></label>' + (su ? '<button class="btn link small" type="button" id="rn">غيّر الاسم</button>' : '') +
-      '<label>كلمة السر (٦ على الأقل: حروف أو أرقام)<input type="password" id="pw" autocomplete="' + (su ? 'new-password' : 'current-password') + '"></label>' +
-      (su ? '<p class="muted small-note">اختياري (بيحمي الرسايل الخاصة):</p>' + chipRadios('sg', [['', 'من غير'], ['male', 'ذكر'], ['female', 'أنثى']]) : '') +
+      '<label>كلمة السر (٦ حروف أو أرقام أو رموز)<input type="password" id="pw" autocomplete="' + (su ? 'new-password' : 'current-password') + '"></label>' +
+      (su ? '<p class="muted small-note">اختياري (بيحمي الرسايل الخاصة):</p>' + chipRadios('sg', [['male', 'ذكر'], ['female', 'أنثى'], ['', 'بدون']]) : '') +
       '<p class="error" id="lerr" role="alert"></p>' +
       '<button class="btn primary block" type="submit">' + (su ? 'إنشاء الحساب' : 'دخول') + '</button></form>' +
       '<p class="muted small-note">من غير إيميل ولا رقم تليفون. هتاخد <strong>كود استرجاع</strong> بعد التسجيل، احفظه.</p>' + (su ? '' : '<button class="btn link block" type="button" data-act="forgot">نسيت كلمة السر؟</button>') +
@@ -682,7 +685,7 @@ var REASONS = {
   function viewForgot() {
     page('<section class="card"><h2>نسيت كلمة السر</h2><p class="muted">اكتب اسمك المستعار وكود الاسترجاع اللي خدته وقت التسجيل، وكلمة سر جديدة.</p><form id="ff" novalidate>' +
       '<label>الاسم المستعار<input type="text" id="fn" autocapitalize="off"></label><label>كود الاسترجاع<input type="text" id="fc" dir="ltr" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX"></label>' +
-      '<label>كلمة سر جديدة (٦ على الأقل: حروف أو أرقام)<input type="password" id="fp" autocomplete="new-password"></label><p class="error" id="fe" role="alert"></p>' +
+      '<label>كلمة سر جديدة (٦ حروف أو أرقام أو رموز)<input type="password" id="fp" autocomplete="new-password"></label><p class="error" id="fe" role="alert"></p>' +
       '<button class="btn primary block" type="submit">استرجاع الحساب</button></form><p class="muted small-note">لو ضاع الكود ونسيت كلمة السر مفيش طريقة تانية، وهتحتاج حساب جديد.</p>' +
       '<button class="btn secondary block" type="button" data-act="to-login">رجوع</button></section>');
     $('ff').addEventListener('submit', async function (ev) {
@@ -848,7 +851,7 @@ var REASONS = {
       '<label>اعرض إعلانات<select id="hgf"><option value="">الكل</option><option value="male"' + (gf === 'male' ? ' selected' : '') + '>ذكور بس</option><option value="female"' + (gf === 'female' ? ' selected' : '') + '>إناث بس</option></select></label>';
     h += '<section class="card"><h2>انشر إعلان</h2><form id="hf" novalidate><label>النوع<select id="hk"><option value="seek">بدور على سكن أو شريك</option><option value="offer">عندي سكن أو سرير</option></select></label>' +
       '<label>الميزانية الشهرية بالجنيه (اختياري)<input type="text" inputmode="numeric" id="hb"></label>' +
-      '<label>النوع (اختياري، بيظهر في الإعلان)<select id="hg"><option value="">من غير</option><option value="male">ذكر</option><option value="female">أنثى</option></select></label>' +
+      '<label>النوع (اختياري، بيظهر في الإعلان)<select id="hg"><option value="">بدون</option><option value="male">ذكر</option><option value="female">أنثى</option></select></label>' +
       '<label>التفاصيل (من غير أرقام أو إيميلات أو لينكات أو عنوان دقيق)<textarea id="hbody" rows="3" maxlength="300"></textarea></label><p class="error" id="herr" role="alert"></p><button class="btn primary block" type="submit">انشر</button></form></section>';
     if (!rows.length) h += '<p class="muted">مفيش إعلانات في المنطقة دي لسه.</p>';
     rows.forEach(function (r) {
@@ -909,10 +912,10 @@ var REASONS = {
   // ---------- حسابي ----------
   function viewMe() {
     page(back('#/unis', 'الجامعات') + '<h1>حسابي</h1><section class="card"><p>الاسم المستعار: <strong>' + esc(S.me.nickname) + '</strong></p><p class="muted">النوع: ' + (S.me.gender === 'male' ? 'ذكر' : S.me.gender === 'female' ? 'أنثى' : 'غير معلن') + ' · السنة: ' + (S.me.year || 'غير معلنة') + '</p>' +
-      '<label>النوع<select id="mg"><option value="">من غير</option><option value="male">ذكر</option><option value="female">أنثى</option></select></label>' +
+      '<label>النوع<select id="mg"><option value="">بدون</option><option value="male">ذكر</option><option value="female">أنثى</option></select></label>' +
       '<label>السنة الدراسية<select id="my"><option value="">غير معلنة</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>' +
       '<button class="btn secondary block" type="button" id="msv">احفظ</button><p class="muted small-note" id="rcs"></p><button class="btn secondary block" type="button" id="rcn">كود استرجاع جديد</button>' +
-      '<form id="pwf" novalidate><label>كلمة سر جديدة (٦ على الأقل: حروف أو أرقام)<input type="password" id="npw" autocomplete="new-password"></label><p class="error" id="pwe" role="alert"></p><button class="btn secondary block" type="submit">غيّر كلمة السر</button></form>' +
+      '<form id="pwf" novalidate><label>كلمة سر جديدة (٦ حروف أو أرقام أو رموز)<input type="password" id="npw" autocomplete="new-password"></label><p class="error" id="pwe" role="alert"></p><button class="btn secondary block" type="submit">غيّر كلمة السر</button></form>' +
       '<button class="btn danger block" type="button" data-act="logout">خروج</button></section>');
     $('mg').value = S.me.gender || ''; $('my').value = S.me.year || '';
     api('POST', 'rpc/has_recovery', {}).then(function (h) { $('rcs').textContent = h === true ? 'كود الاسترجاع: متفعّل.' : 'كود الاسترجاع: مش متفعّل. اعمل واحد جديد.'; }).catch(function () {});
