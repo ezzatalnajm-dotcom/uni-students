@@ -563,7 +563,8 @@ var REASONS = {
 
   // ---------- المشاركة ----------
   function appUrl() { return location.origin + location.pathname.replace(/[^\/]*$/, ''); }
-  function shareMessage() { return 'نساعد بعضنا 🎓\nمحتار في القبول أو التنسيق أو التحويل بين الجامعات؟ اسأل طلاب جامعات واعرف قبل ما تختار. بالاسم المستعار بس: اسمك ورقمك مش بيظهروا لحد، والمنشورات بتظهر على طول وبتتفلتر تلقائيا ومفيش مراجعة بشرية قبلها. لطلاب الثانوية العامة وطلاب الجامعات وأولياء الأمور.\nجرّب:'; }
+  function shareMessage() { return 'نساعد بعضنا 🎓\nمحتار في القبول أو التحويل في الجامعات؟ اسأل زملائك واعرف قبل ما تختار.\nبالاسم المستعار: اسمك ورقمك مش بيظهروا لحد، والمنشورات بتظهر على طول وبتتفلتر تلقائيا لموضوعات زي القبول، السكن، المواصلات، الأكل، التجنيد.\nلطلاب الجامعات وطلاب الثانوية وأولياء الأمور.\nجرّب:'; }
+  function shareFull() { return shareMessage() + ' ' + appUrl(); }
   function copyFallback(t) { var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} document.body.removeChild(a); return ok; }
   function copyText(t, msg) {
     var d = function (ok) { toast(ok ? (msg || 'اتنسخ.') : 'ما قدرناش ننسخ. انسخه يدوي.'); };
@@ -580,17 +581,17 @@ var REASONS = {
     next(1);
   }
   function shareLink(title, text, url) {
-    var d = { title: title, text: text, url: url };
-    if (navigator.share) { navigator.share(d).catch(function (e) { if (!e || e.name !== 'AbortError') copyText(url, 'اتنسخ اللينك. ابعته لأي حد.'); }); return; }
-    copyText(url, 'اتنسخ اللينك. ابعته لأي حد.');
+    var d = { title: title, text: text };
+    if (navigator.share) { navigator.share(d).catch(function (e) { if (!e || e.name !== 'AbortError') copyText(text, 'اتنسخ النص. ابعته لأي حد.'); }); return; }
+    copyText(text, 'اتنسخ النص. ابعته لأي حد.');
   }
   function shareApp() {
-    var text = shareMessage() + ' ' + appUrl();
+    var text = shareFull();
     if (videoFile && navigator.canShare && navigator.share) {
-      try { if (navigator.canShare({ files: [videoFile] })) { navigator.share({ files: [videoFile], title: 'نساعد بعضنا', text: text }).catch(function (e) { if (!e || e.name !== 'AbortError') shareLink('نساعد بعضنا', shareMessage() + '\nشوف الفيديو: ' + videoPageUrl(), appUrl()); }); return; } } catch (e) {}
+      try { if (navigator.canShare({ files: [videoFile] })) { navigator.share({ files: [videoFile], title: 'نساعد بعضنا', text: text }).catch(function (e) { if (!e || e.name !== 'AbortError') shareLink('نساعد بعضنا', shareFull(), appUrl()); }); return; } } catch (e) {}
     }
     prefetchVideo();
-    shareLink('نساعد بعضنا', shareMessage() + '\nشوف الفيديو: ' + videoPageUrl(), appUrl());
+    shareLink('نساعد بعضنا', shareFull(), appUrl());
   }
   function shareCard() {
     return '<section class="card share-card"><h2>ساعد زمايلك يعرفوا التطبيق</h2><p class="muted">ابعته في جروب دفعتك أو كليتك. كل ما الناس تكتر الفايدة تزيد.</p>' +
@@ -989,8 +990,8 @@ var REASONS = {
     if (a === 'to-login') return viewLogin('login');
     if (a === 'forgot') return viewForgot();
     if (a === 'share-app') return shareApp();
-    if (a === 'share-wa') { prefetchVideo(); return window.open('https://wa.me/?text=' + encodeURIComponent(shareMessage() + ' ' + appUrl() + '\nشوف الفيديو: ' + videoPageUrl()), '_blank'); }
-    if (a === 'copy-fb') return copyText(shareMessage() + ' ' + appUrl(), 'اتنسخ النص. الصقه في الجروب.');
+    if (a === 'share-wa') { prefetchVideo(); return window.open('https://wa.me/?text=' + encodeURIComponent(shareFull()), '_blank'); }
+    if (a === 'copy-fb') return copyText(shareFull(), 'اتنسخ النص. الصقه في الجروب.');
     if (a === 'share-post') return shareLink('نساعد بعضنا', 'سؤال على نساعد بعضنا', appUrl() + '#/u/' + el.getAttribute('data-u') + '/' + el.getAttribute('data-t'));
     if (a === 'logout') { try { await raw('POST', '/auth/v1/logout', {}, null, S.sess.access_token); } catch (e) {} saveSess(null); S.me = null; setNav(); location.hash = '#/'; return route(); }
     try {
