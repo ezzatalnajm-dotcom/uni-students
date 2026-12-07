@@ -640,7 +640,7 @@ var REASONS = {
     page('<section class="hero"><h1>اسأل واعرف قبل ما تختار</h1><p>للثانوية العامة وطلاب الجامعات وأولياء الأمور. باسم مستعار بس.</p></section>' +
       '<section class="card"><h2>' + (su ? 'حساب جديد' : 'دخول') + '</h2><form id="lf" novalidate>' +
       '<label>' + (su ? 'اسمك المستعار (اتختارلك اسم، عدّله لو حابب)' : 'الاسم المستعار') + '<input type="text" id="nick" autocomplete="username" maxlength="24" autocapitalize="off"' + (su ? ' value="' + esc(genNick()) + '"' : '') + '></label>' + (su ? '<button class="btn link small" type="button" id="rn">غيّر الاسم</button>' : '') +
-      '<label>كلمة السر (6 رموز على الأقل: حروف أو أرقام أو رموز أو مسافات)<input type="password" id="pw" autocomplete="' + (su ? 'new-password' : 'current-password') + '"></label>' +
+      '<label>كلمة السر (٦ على الأقل: حروف أو أرقام)<input type="password" id="pw" autocomplete="' + (su ? 'new-password' : 'current-password') + '"></label>' +
       (su ? '<p class="muted small-note">اختياري (بيحمي الرسايل الخاصة):</p>' + chipRadios('sg', [['', 'من غير'], ['male', 'ذكر'], ['female', 'أنثى']]) : '') +
       '<p class="error" id="lerr" role="alert"></p>' +
       '<button class="btn primary block" type="submit">' + (su ? 'إنشاء الحساب' : 'دخول') + '</button></form>' +
@@ -682,7 +682,7 @@ var REASONS = {
   function viewForgot() {
     page('<section class="card"><h2>نسيت كلمة السر</h2><p class="muted">اكتب اسمك المستعار وكود الاسترجاع اللي خدته وقت التسجيل، وكلمة سر جديدة.</p><form id="ff" novalidate>' +
       '<label>الاسم المستعار<input type="text" id="fn" autocapitalize="off"></label><label>كود الاسترجاع<input type="text" id="fc" dir="ltr" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX"></label>' +
-      '<label>كلمة سر جديدة (6 رموز على الأقل: أي حروف أو أرقام أو رموز)<input type="password" id="fp" autocomplete="new-password"></label><p class="error" id="fe" role="alert"></p>' +
+      '<label>كلمة سر جديدة (٦ على الأقل: حروف أو أرقام)<input type="password" id="fp" autocomplete="new-password"></label><p class="error" id="fe" role="alert"></p>' +
       '<button class="btn primary block" type="submit">استرجاع الحساب</button></form><p class="muted small-note">لو ضاع الكود ونسيت كلمة السر مفيش طريقة تانية، وهتحتاج حساب جديد.</p>' +
       '<button class="btn secondary block" type="button" data-act="to-login">رجوع</button></section>');
     $('ff').addEventListener('submit', async function (ev) {
@@ -912,7 +912,7 @@ var REASONS = {
       '<label>النوع<select id="mg"><option value="">من غير</option><option value="male">ذكر</option><option value="female">أنثى</option></select></label>' +
       '<label>السنة الدراسية<select id="my"><option value="">غير معلنة</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>' +
       '<button class="btn secondary block" type="button" id="msv">احفظ</button><p class="muted small-note" id="rcs"></p><button class="btn secondary block" type="button" id="rcn">كود استرجاع جديد</button>' +
-      '<form id="pwf" novalidate><label>كلمة سر جديدة (6 رموز على الأقل)<input type="password" id="npw" autocomplete="new-password"></label><p class="error" id="pwe" role="alert"></p><button class="btn secondary block" type="submit">غيّر كلمة السر</button></form>' +
+      '<form id="pwf" novalidate><label>كلمة سر جديدة (٦ على الأقل: حروف أو أرقام)<input type="password" id="npw" autocomplete="new-password"></label><p class="error" id="pwe" role="alert"></p><button class="btn secondary block" type="submit">غيّر كلمة السر</button></form>' +
       '<button class="btn danger block" type="button" data-act="logout">خروج</button></section>');
     $('mg').value = S.me.gender || ''; $('my').value = S.me.year || '';
     api('POST', 'rpc/has_recovery', {}).then(function (h) { $('rcs').textContent = h === true ? 'كود الاسترجاع: متفعّل.' : 'كود الاسترجاع: مش متفعّل. اعمل واحد جديد.'; }).catch(function () {});
