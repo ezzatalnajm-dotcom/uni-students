@@ -596,6 +596,14 @@ var REASONS = {
     prefetchVideo();
     shareLink('نساعد بعضنا', shareFull(), appUrl());
   }
+  var WAIT_MS = 120000;
+  function waitNote(p, reps) {
+    if (!S.me || p.author !== S.me.id) return '';
+    if (reps.some(function (r) { return r.post_id === p.id; })) return '';
+    var left = WAIT_MS - (Date.now() - new Date(p.created_at).getTime());
+    if (left > 0) timers.push(setTimeout(function () { var e = document.getElementById('wn-' + p.id); if (e) e.hidden = false; }, left));
+    return '<p class="muted small-note wait-note" id="wn-' + p.id + '"' + (left > 0 ? ' hidden' : '') + '>وصلت رسالتك ✅ التطبيق لسه في بدايته، وأي حد يدخل هيشوفها ويرد عليك بإذن الله</p>';
+  }
   var MEMBER_MIN = 50;
   function showCount() {
     raw('POST', '/rest/v1/rpc/member_count', {}, null, S.sess && S.sess.access_token).then(function (n) {
@@ -769,7 +777,7 @@ var REASONS = {
     h += '<p class="error" id="perr" role="alert"></p><button class="btn primary block" type="submit">انشر</button></form><p class="muted small-note">المنشور بيظهر على طول. بيتفلتر تلقائيا ومفيش مراجعة بشرية قبله.</p></section>';
     if (!posts.length) h += emptyNote(true);
     posts.forEach(function (p) {
-      h += '<article class="post"><div class="post-head"><strong>' + esc(nm[p.author] || '...') + '</strong> <span class="muted">' + ago(p.created_at) + '</span>' + tags(p) + hiddenTag(p) + '</div><p class="post-text">' + esc(p.body) + '</p>';
+      h += '<article class="post"><div class="post-head"><strong>' + esc(nm[p.author] || '...') + '</strong> <span class="muted">' + ago(p.created_at) + '</span>' + tags(p) + hiddenTag(p) + '</div><p class="post-text">' + esc(p.body) + '</p>' + waitNote(p, reps);
       reps.filter(function (r) { return r.post_id === p.id; }).forEach(function (r) {
         h += '<div class="card" style="margin:6px 0 6px 0"><div class="post-head"><strong>' + esc(nm[r.author] || '...') + '</strong> <span class="muted">' + ago(r.created_at) + '</span>' + hiddenTag(r) + '</div><p class="post-text">' + esc(r.body) + '</p><div class="post-actions">' + reportBtn('reply', r.id, r.body) + (r.author === S.me.id ? '<button class="btn link small" type="button" data-act="del" data-t="replies" data-id="' + r.id + '">امسح</button>' : '') + '</div></div>';
       });
