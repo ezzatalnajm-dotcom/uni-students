@@ -382,12 +382,13 @@ input[type="text"],input[type="password"]{min-height:46px}
 form.rf{display:flex;gap:8px;margin:8px 0}form.rf input{flex:1}
 .actions select{flex:1;min-width:130px}
 fieldset{border:0;padding:0;margin:8px 0}
+[hidden]{display:none!important}
 
 </style></head><body>
 <header class="topbar"><a class="brand" href="#/unis">نساعد بعضنا</a><div class="top-actions"><button class="top-share" type="button" data-act="share-app">شارك</button><nav id="topnav" class="topnav"></nav><button id="theme-btn" class="theme-btn" type="button">وضع داكن</button></div></header>
 <main id="app" class="container" tabindex="-1"></main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<footer class="footer"><p>الاسم المستعار بس. المحتوى بيتفلتر تلقائيا وفيه زرار إبلاغ.</p></footer>
+<footer class="footer"><p>الاسم المستعار بس. المحتوى بيتفلتر تلقائيا وفيه زرار إبلاغ. <a href="#/problem">بلّغ عن مشكلة</a></p></footer>
 <script>window.__BANNER__="";</script>
 <script>
 /*
@@ -919,7 +920,7 @@ var REASONS = {
       '<label>السنة الدراسية<select id="my"><option value="">غير معلنة</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>' +
       '<button class="btn secondary block" type="button" id="msv">احفظ</button><p class="muted small-note" id="rcs"></p><button class="btn secondary block" type="button" id="rcn">كود استرجاع جديد</button>' +
       '<form id="pwf" novalidate><label>كلمة سر جديدة (٦ حروف أو أرقام أو رموز)<input type="password" id="npw" autocomplete="new-password"></label><p class="error" id="pwe" role="alert"></p><button class="btn secondary block" type="submit">غيّر كلمة السر</button></form>' +
-      '<button class="btn danger block" type="button" data-act="logout">خروج</button></section>');
+      '<a class="btn secondary block" href="#/problem">بلّغ عن مشكلة</a><button class="btn danger block" type="button" data-act="logout">خروج</button></section>');
     $('mg').value = S.me.gender || ''; $('my').value = S.me.year || '';
     api('POST', 'rpc/has_recovery', {}).then(function (h) { $('rcs').textContent = h === true ? 'كود الاسترجاع: متفعّل.' : 'كود الاسترجاع: مش متفعّل. اعمل واحد جديد.'; }).catch(function () {});
     $('msv').addEventListener('click', async function () { try { await api('PATCH', 'profiles?id=eq.' + S.me.id, { gender: $('mg').value || null, year: $('my').value ? parseInt($('my').value, 10) : null }); await loadMe(); toast('اتحفظ.'); } catch (e) { toast(friendly(e)); } });
@@ -939,6 +940,9 @@ var REASONS = {
     var rs = await api('GET', 'reports?status=eq.open&select=*&order=created_at.desc&limit=100');
     var h = back('#/unis', 'الجامعات') + '<h1>البلاغات (' + rs.length + ')</h1><p class="muted">المحتوى بيظهر على طول، وبيتخفى لوحده بعد 3 بلاغات من ناس مختلفة. هنا بتراجع المبلغ عنه بعدين.</p>';
     if (!rs.length) h += '<p class="muted">مفيش بلاغات مفتوحة.</p>';
+    var bs = await api('GET', 'bug_reports?status=eq.open&select=*&order=created_at.desc&limit=100');
+    var bh = '<h2>مشاكل تقنية (' + bs.length + ')</h2>' + (bs.length ? '' : '<p class="muted">مفيش مشاكل مفتوحة.</p>');
+    bs.forEach(function (b) { bh += '<article class="card"><p><span class="tag">' + (b.kind === 'delete' ? 'طلب مسح رسالة' : 'مشكلة في التطبيق') + '</span> <span class="muted">' + ago(b.created_at) + '</span></p><p class="muted">' + (b.where_text ? 'مكان الرسالة: ' + esc(b.where_text) + ' · ' : '') + 'صفحة: ' + esc(b.page || '') + (b.contact ? ' · تواصل: ' + esc(b.contact) : '') + '</p><p class="post-text">' + esc(b.message) + '</p><p class="muted small-note">' + esc(b.device || '') + '</p><div class="actions"><button class="btn link small" type="button" data-act="bug-close" data-id="' + b.id + '">تم</button></div></article>'; });
     rs.forEach(function (r) {
       h += '<article class="card"><p><span class="tag">' + esc(KN[r.kind] || r.kind) + '</span> <span class="muted">' + esc((REASONS[r.reason] || r.reason || '')) + ' · ' + ago(r.created_at) + '</span></p><p class="post-text">' + esc(r.snapshot || '') + '</p><div class="actions">' +
         '<button class="btn danger small" type="button" data-act="ad-hide" data-k="' + r.kind + '" data-ref="' + r.ref_id + '" data-id="' + r.id + '">إخفاء</button>' +
@@ -946,7 +950,24 @@ var REASONS = {
         '<button class="btn secondary small" type="button" data-act="ad-del" data-k="' + r.kind + '" data-ref="' + r.ref_id + '" data-id="' + r.id + '">مسح المحتوى</button>' +
         '<button class="btn link small" type="button" data-act="ad-close" data-id="' + r.id + '">إغلاق البلاغ</button></div></article>';
     });
-    page(h);
+    page(h + bh);
+  }
+
+  // ---------- بلّغ عن مشكلة ----------
+  function viewProblem() {
+    page(back(S.me ? '#/unis' : '#/', 'رجوع') + '<h1>بلّغ عن مشكلة</h1><section class="card"><p class="muted">مش بنطلب اسمك. بنسجل بس الصفحة ونوع الجهاز عشان نعرف نصلّح.</p>' +
+      '<form id="bgf" novalidate><fieldset class="reasons"><legend>نوع البلاغ</legend><label class="radio"><input type="radio" name="bgk" value="app" checked> مشكلة في التطبيق</label><label class="radio"><input type="radio" name="bgk" value="delete"> طلب مسح رسالة</label></fieldset>' +
+      '<label id="bgwl" hidden>مكان الرسالة (اختياري، مثلا: شات أو منشور في جامعة كذا)<input type="text" id="bgw" maxlength="300" autocomplete="off"></label>' +
+      '<label>اكتب التفاصيل<textarea id="bgm" rows="5" maxlength="2000"></textarea></label>' +
+      '<label>طريقة تواصل (اختياري)<input type="text" id="bgc" maxlength="200" autocomplete="off"></label>' +
+      '<p class="error" id="bge" role="alert"></p><button class="btn primary block" type="submit">ابعت</button></form></section>');
+        var bgk = function () { return document.querySelector('input[name=bgk]:checked').value; };
+    Array.prototype.forEach.call(document.querySelectorAll('input[name=bgk]'), function (r) { r.addEventListener('change', function () { $('bgwl').hidden = bgk() !== 'delete'; }); });
+    $('bgf').addEventListener('submit', async function (ev) {
+      ev.preventDefault(); var m = $('bgm').value.trim(); if (m.length < 5) { $('bge').textContent = 'اكتب المشكلة في 5 حروف على الأقل.'; return; }
+      var c = $('bgc').value.trim();
+      try { await api('POST', 'bug_reports', { kind: bgk(), where_text: bgk() === 'delete' ? ($('bgw').value.trim().slice(0, 300) || null) : null, message: m, contact: c || null, page: (window.__lastPage || '').slice(0, 300) || null, device: (navigator.userAgent || '').slice(0, 400) }); toast('وصلت. شكرا.'); location.hash = S.me ? '#/unis' : '#/'; } catch (e) { $('bge').textContent = friendly(e); }
+    });
   }
 
   // ---------- فايدة التطبيق ----------
@@ -1012,6 +1033,7 @@ var REASONS = {
       }
       if (a === 'dmacc' || a === 'dmdec') { await api('PATCH', 'dm_threads?id=eq.' + id, { status: a === 'dmacc' ? 'accepted' : 'declined' }); return viewChats(); }
       if (a === 'block') { if (!confirm('تحظر الشخص ده؟ مش هتشوف رسايله ولا إعلاناته.')) return; await api('POST', 'blocks', { blocked: id }); toast('اتحظر.'); return (location.hash = '#/chats'); }
+      if (a === 'bug-close') { await api('PATCH', 'bug_reports?id=eq.' + id, { status: 'closed' }); return viewAdmin(); }
       if (a.indexOf('ad-') === 0) {
         var k = el.getAttribute('data-k'), ref = el.getAttribute('data-ref'), t = KT[k];
         if (a === 'ad-hide') await api('PATCH', t + '?id=eq.' + ref, { hidden: true });
@@ -1028,8 +1050,10 @@ var REASONS = {
   async function route() {
     clearTimers();
     var p = location.hash.replace(/^#\/?/, '').split('/');
+    if (p[0] !== 'problem') window.__lastPage = location.hash || '#/';
     try {
       if (p[0] === 'about') return viewAbout();
+      if (p[0] === 'problem') return viewProblem();
       if (!S.me) return viewLogin();
       switch (p[0]) {
         case 'u': return p[2] ? await viewTopic(p[1], p[2], p[3] === '-' ? '' : p[3], p[4] === '-' ? '' : p[4]) : viewUni(p[1]);
