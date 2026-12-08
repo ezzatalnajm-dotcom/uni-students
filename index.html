@@ -594,6 +594,9 @@ var REASONS = {
     prefetchVideo();
     shareLink('نساعد بعضنا', shareFull(), appUrl());
   }
+  function emptyNote(full) {
+    return '<section class="card empty-note"><p>' + (full ? 'التطبيق لسه في بدايته، وكل ما زمايلك ينضموا هتلاقي ردود أكتر. اكتب سؤالك وهيوصلهم، وارجع بعد شوية.' : 'التطبيق لسه في بدايته، وكل ما زمايلك ينضموا هتلاقي هنا أكتر. ارجع بعد شوية.') + '</p><button class="btn share block" type="button" data-act="share-app">ابعت التطبيق لزمايلك</button></section>';
+  }
   function shareCard() {
     return '<section class="card share-card"><h2>ساعد زمايلك يعرفوا التطبيق</h2><p class="muted">ابعته في جروب دفعتك أو كليتك. كل ما الناس تكتر الفايدة تزيد.</p>' +
       '<div class="actions"><button class="btn share block" type="button" data-act="share-app">شارك التطبيق</button>' +
@@ -755,7 +758,7 @@ var REASONS = {
     var opts = f.slice(); if (opts.indexOf(uid) < 0) opts.unshift(uid);
     if (opts.length > 1) { h += '<fieldset class="choice-group"><legend>انشر في (لحد 3)</legend>'; opts.forEach(function (o) { h += '<label class="radio"><input type="checkbox" name="pu" value="' + esc(o) + '"' + (o === uid ? ' checked' : '') + '> ' + esc(uniName(o)) + '</label>'; }); h += '</fieldset>'; }
     h += '<p class="error" id="perr" role="alert"></p><button class="btn primary block" type="submit">انشر</button></form><p class="muted small-note">المنشور بيظهر على طول. بيتفلتر تلقائيا ومفيش مراجعة بشرية قبله.</p></section>';
-    if (!posts.length) h += '<p class="muted">لسه مفيش منشورات هنا. كن أول واحد.</p>';
+    if (!posts.length) h += emptyNote(true);
     posts.forEach(function (p) {
       h += '<article class="post"><div class="post-head"><strong>' + esc(nm[p.author] || '...') + '</strong> <span class="muted">' + ago(p.created_at) + '</span>' + tags(p) + hiddenTag(p) + '</div><p class="post-text">' + esc(p.body) + '</p>';
       reps.filter(function (r) { return r.post_id === p.id; }).forEach(function (r) {
@@ -803,7 +806,7 @@ var REASONS = {
     var opts = f.slice(); if (opts.indexOf(uid) < 0) opts.unshift(uid);
     var h = back('#/unis', 'الجامعات') + '<h1>مجموعات المذاكرة</h1><select id="gu">' + opts.map(function (o) { return '<option value="' + esc(o) + '"' + (o === uid ? ' selected' : '') + '>' + esc(uniName(o)) + '</option>'; }).join('') + '</select>';
     h += '<section class="card"><h2>عمل مجموعة جديدة</h2><form id="gf" novalidate><label>اسم المجموعة<input type="text" id="gname" maxlength="50"></label><label>المادة أو الموضوع<input type="text" id="gsub" maxlength="60"></label><div class="actions"><label>الكلية<select id="gc">' + colOpts('general') + '</select></label><label>السنة<select id="gy">' + yearOpts('') + '</select></label></div><p class="error" id="gerr" role="alert"></p><button class="btn primary block" type="submit">اعمل المجموعة</button></form></section>';
-    if (!gs.length) h += '<p class="muted">لسه مفيش مجموعات في الجامعة دي.</p>';
+    if (!gs.length) h += emptyNote(false);
     gs.forEach(function (g) {
       var ms = mem.filter(function (m) { return m.group_id === g.id; }), joined = ms.some(function (m) { return m.user_id === S.me.id; });
       h += '<article class="card"><h3>' + esc(g.name) + tags(g) + hiddenTag(g) + '</h3><p class="muted">' + esc(g.subject) + ' · ' + ms.length + ' عضو</p><div class="actions">' +
@@ -857,7 +860,7 @@ var REASONS = {
       '<label>الميزانية الشهرية بالجنيه (اختياري)<input type="text" inputmode="numeric" id="hb"></label>' +
       '<label>النوع (اختياري، بيظهر في الإعلان)<select id="hg"><option value="">بدون</option><option value="male">ذكر</option><option value="female">أنثى</option></select></label>' +
       '<label>التفاصيل (من غير أرقام أو إيميلات أو لينكات أو عنوان دقيق)<textarea id="hbody" rows="3" maxlength="300"></textarea></label><p class="error" id="herr" role="alert"></p><button class="btn primary block" type="submit">انشر</button></form></section>';
-    if (!rows.length) h += '<p class="muted">مفيش إعلانات في المنطقة دي لسه.</p>';
+    if (!rows.length) h += emptyNote(false);
     rows.forEach(function (r) {
       h += '<article class="card"><div class="post-head"><strong>' + esc(nm[r.author] || '...') + '</strong> <span class="tag">' + (r.kind === 'offer' ? 'عندي سكن' : 'بدور على سكن') + '</span>' + (r.gender ? ' <span class="tag">' + (r.gender === 'male' ? 'ذكر' : 'أنثى') + '</span>' : '') + hiddenTag(r) + '</div>' +
         '<p class="post-text">' + esc(r.body) + '</p><p class="muted">' + (r.budget != null ? 'الميزانية: ' + r.budget + ' جنيه · ' : '') + ago(r.created_at) + '</p><div class="actions">' +
@@ -887,7 +890,7 @@ var REASONS = {
     if (!inc.length) h += '<p class="muted">مفيش.</p>';
     h += '</section><section class="card"><h2>محادثاتي</h2>';
     acc.forEach(function (t) { h += '<a class="row-link" href="#/dm/' + t.id + '">' + esc(nm[t.a === S.me.id ? t.b : t.a] || '...') + '</a>'; });
-    if (!acc.length) h += '<p class="muted">مفيش محادثات لسه.</p>';
+    if (!acc.length) h += emptyNote(false);
     h += '</section>';
     if (out.length) h += '<section class="card"><h2>طلبات بعتها (' + out.length + ')</h2>' + out.map(function (t) { return '<p>' + esc(nm[t.b] || '...') + ' <span class="tag">مستني الموافقة</span></p>'; }).join('') + '</section>';
     page(h);
