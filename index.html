@@ -383,6 +383,8 @@ form.rf{display:flex;gap:8px;margin:8px 0}form.rf input{flex:1}
 .actions select{flex:1;min-width:130px}
 fieldset{border:0;padding:0;margin:8px 0}
 [hidden]{display:none!important}
+.member-count{font-weight:700;color:#0f2557;margin:6px 0}
+.hero .member-count{color:#ffb089}
 
 </style></head><body>
 <header class="topbar"><a class="brand" href="#/unis">نساعد بعضنا</a><div class="top-actions"><button class="top-share" type="button" data-act="share-app">شارك</button><nav id="topnav" class="topnav"></nav><button id="theme-btn" class="theme-btn" type="button">وضع داكن</button></div></header>
@@ -594,6 +596,13 @@ var REASONS = {
     prefetchVideo();
     shareLink('نساعد بعضنا', shareFull(), appUrl());
   }
+  var MEMBER_MIN = 50;
+  function showCount() {
+    raw('POST', '/rest/v1/rpc/member_count', {}, null, S.sess && S.sess.access_token).then(function (n) {
+      if (typeof n !== 'number' || n < MEMBER_MIN) return;
+      Array.prototype.forEach.call(document.querySelectorAll('.member-count'), function (e) { e.textContent = 'انضم لحد دلوقتي ' + n + ' طالب'; e.hidden = false; });
+    }).catch(function () {});
+  }
   function emptyNote(full) {
     return '<section class="card empty-note"><p>' + (full ? 'التطبيق لسه في بدايته، وكل ما زمايلك ينضموا هتلاقي ردود أكتر. اكتب سؤالك وهيوصلهم، وارجع بعد شوية.' : 'التطبيق لسه في بدايته، وكل ما زمايلك ينضموا هتلاقي هنا أكتر. ارجع بعد شوية.') + '</p><button class="btn share block" type="button" data-act="share-app">ابعت التطبيق لزمايلك</button></section>';
   }
@@ -608,7 +617,7 @@ var REASONS = {
   function setNav() {
     $nav.innerHTML = S.me ? '<a href="#/unis">الجامعات</a><a href="#/me">حسابي</a>' + (S.me.is_admin ? '<a href="#/admin">الإدارة</a>' : '') : '<a href="#/about">فايدة التطبيق</a>';
   }
-  function page(html) { $app.innerHTML = (BANNER ? '<div class="notice demo">' + BANNER + '</div>' : '') + html; window.scrollTo(0, 0); }
+  function page(html) { $app.innerHTML = (BANNER ? '<div class="notice demo">' + BANNER + '</div>' : '') + html; window.scrollTo(0, 0); if ($app.querySelector('.member-count')) showCount(); }
   function back(h, t) { return '<p class="crumbs"><a href="' + h + '">← ' + esc(t) + '</a></p>'; }
   function loading() { $app.innerHTML = '<p class="muted">لحظة...</p>'; }
   function errBox(e) { return '<p class="error" role="alert">' + esc(friendly(e)) + '</p>'; }
@@ -647,7 +656,7 @@ var REASONS = {
   function viewLogin(mode) {
     mode = mode || 'login';
     var su = mode === 'signup';
-    page('<section class="hero"><h1>اسأل واعرف قبل ما تختار</h1><p>لطلاب الجامعات والثانوية العامة وأولياء الأمور. باسم مستعار بس.</p></section>' +
+    page('<section class="hero"><h1>اسأل واعرف قبل ما تختار</h1><p>لطلاب الجامعات والثانوية العامة وأولياء الأمور. باسم مستعار بس.</p><p class="member-count" hidden></p></section>' +
       '<section class="card"><h2>' + (su ? 'حساب جديد' : 'دخول') + '</h2><form id="lf" novalidate>' +
       '<label>' + (su ? 'اسمك المستعار (اتختارلك اسم، عدّله لو حابب)' : 'الاسم المستعار') + '<input type="text" id="nick" autocomplete="username" maxlength="24" autocapitalize="off"' + (su ? ' value="' + esc(genNick()) + '"' : '') + '></label>' + (su ? '<button class="btn link small" type="button" id="rn">غيّر الاسم</button>' : '') +
       '<label>كلمة السر (٦ حروف أو أرقام أو رموز)<input type="password" id="pw" autocomplete="' + (su ? 'new-password' : 'current-password') + '"></label>' +
@@ -714,7 +723,7 @@ var REASONS = {
   function viewUnis(areaId) {
     var f = follow(), main = S.me.main_uni;
     areaId = areaId || (main && uniById(main) ? uniById(main).area : AREAS[1].id);
-    var h = '<h1>الجامعات</h1><section class="card"><h2>جامعاتي (' + f.length + ')</h2>';
+    var h = '<h1>الجامعات</h1><p class="member-count" hidden></p><section class="card"><h2>جامعاتي (' + f.length + ')</h2>';
     if (!f.length) h += '<p class="muted">اتابع جامعة أو أكتر من القايمة اللي تحت. أول واحدة هتبقى الأساسية.</p>';
     else { h += '<nav class="chips">'; f.forEach(function (id) { h += '<a class="chip' + (id === main ? ' on' : '') + '" href="#/u/' + esc(id) + '">' + (id === main ? '★ ' : '') + esc(uniName(id)) + '</a>'; }); h += '</nav><p class="muted small-note">النجمة = الجامعة الأساسية. اضغط على أي جامعة تحت لتغيير الأساسية.</p>'; }
     h += '</section><section class="card"><h2>المنطقة</h2><select id="areasel">';
