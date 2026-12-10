@@ -413,6 +413,7 @@ fieldset{border:0;padding:0;margin:8px 0}
 .btn.accent{background:#ff8a5c;color:#0a1a40;font-weight:700}
 .intro-card{border:2px dashed var(--line)}
 .join-card{border:2px solid #0f2557}
+.area-head{color:#0f2557;font-size:1.05rem;font-weight:800;margin:18px 0 4px;padding-top:10px;border-top:1px solid var(--line)}
 
 </style></head><body>
 <header class="topbar"><a class="brand" href="#/unis">نساعد بعضنا</a><div class="top-actions"><button class="top-share" type="button" data-act="share-app">شارك</button><nav id="topnav" class="topnav"></nav><button id="theme-btn" class="theme-btn" type="button">وضع داكن</button></div></header>
@@ -755,18 +756,33 @@ var REASONS = {
     var l = getPend(); if (!l.length) return '';
     return '<div class="pend-bar"><span>اخترت ' + l.length + (l.length > 10 ? ' جامعة' : l.length === 1 ? ' جامعة' : ' جامعات') + '. عشان تبقى أكتف سجل</span><a class="btn primary small" href="#/signup">سجل</a><a class="btn link small" href="#/login">لديك حساب؟</a></div>';
   }
+  function areaGroups(areaId, rowFn) {
+    var showAll = !areaId || areaId === 'all', h = '';
+    AREAS.forEach(function (a) {
+      if (!showAll && a.id !== areaId) return;
+      var us = UNIVERSITIES.filter(function (u) { return u.area === a.id; });
+      if (!us.length) return;
+      h += '<h3 class="area-head">جامعات ' + esc(a.name) + '</h3><ul class="list">';
+      us.forEach(function (u) { h += rowFn(u); });
+      h += '</ul>';
+    });
+    return h;
+  }
+  function areaSelOpts(areaId) {
+    var showAll = !areaId || areaId === 'all';
+    var h = '<option value="all"' + (showAll ? ' selected' : '') + '>كل المناطق</option>';
+    AREAS.forEach(function (a) { h += '<option value="' + a.id + '"' + (a.id === areaId ? ' selected' : '') + '>' + esc(a.name) + '</option>'; });
+    return h;
+  }
   function viewUnisPublic(areaId) {
     var l = getPend();
-    areaId = areaId || (l[0] && uniById(l[0]) ? uniById(l[0]).area : AREAS[1].id);
     var h = '<section class="hero"><h1>اسأل واعرف قبل ما تختار</h1><p>لطلاب الجامعات والثانوية العامة وأولياء الأمور. باسم مستعار بس.</p><p class="member-count" hidden></p></section>' + introCard() +
-      '<section class="card"><h2>اختار منطقتك وجامعتك</h2><select id="areasel">';
-    AREAS.forEach(function (a) { h += '<option value="' + a.id + '"' + (a.id === areaId ? ' selected' : '') + '>' + esc(a.name) + '</option>'; });
-    h += '</select><ul class="list">';
-    UNIVERSITIES.filter(function (u) { return u.area === areaId; }).forEach(function (u) {
+      '<section class="card"><h2>اختار منطقتك وجامعتك</h2><p class="muted">الجامعات متجمعة حسب المنطقة عشان أسئلة السكن والمواصلات بتبقى على مستوى المنطقة.</p><select id="areasel">' + areaSelOpts(areaId) + '</select>';
+    h += areaGroups(areaId, function (u) {
       var on = l.indexOf(u.id) >= 0;
-      h += '<li><a class="row-link" href="#/u/' + esc(u.id) + '">' + esc(u.name) + '</a><div class="actions"><button class="btn small ' + (on ? 'secondary' : 'primary') + '" type="button" data-act="pend" data-id="' + esc(u.id) + '">' + (on ? 'اخترتها ✓' : 'تابع') + '</button></div></li>';
+      return '<li><a class="row-link" href="#/u/' + esc(u.id) + '">' + esc(u.name) + '</a><div class="actions"><button class="btn small ' + (on ? 'secondary' : 'primary') + '" type="button" data-act="pend" data-id="' + esc(u.id) + '">' + (on ? 'اخترتها ✓' : 'تابع') + '</button></div></li>';
     });
-    h += '</ul></section>' + sugCard() + gateCard() + pendBar();
+    h += '</section>' + sugCard() + gateCard() + pendBar();
     page(h);
     $('areasel').addEventListener('change', function () { viewUnisPublic(this.value); });
   }
@@ -899,18 +915,16 @@ var REASONS = {
   // ---------- الجامعات ----------
   function viewUnis(areaId) {
     var f = follow(), main = S.me.main_uni;
-    areaId = areaId || (main && uniById(main) ? uniById(main).area : AREAS[1].id);
+    areaId = areaId || '';
     var h = '<h1>الجامعات</h1><p class="member-count" hidden></p>' + (S.me.is_admin ? '<section class="card sug-card" id="admin-sug-note" hidden><p>فيه <b></b> اقتراح جامعة مستني مراجعتك.</p><a class="btn primary block" href="#/admin">راجع الاقتراحات</a></section>' : '') + '<section class="card"><h2>جامعاتي (' + f.length + ')</h2>';
     if (!f.length) h += '<p class="muted">اتابع جامعة أو أكتر من القايمة اللي تحت. أول واحدة هتبقى الأساسية.</p>';
     else { h += '<nav class="chips">'; f.forEach(function (id) { h += '<a class="chip' + (id === main ? ' on' : '') + '" href="#/u/' + esc(id) + '">' + (id === main ? '★ ' : '') + esc(uniName(id)) + '</a>'; }); h += '</nav><p class="muted small-note">النجمة = الجامعة الأساسية. اضغط على أي جامعة تحت لتغيير الأساسية.</p>'; }
-    h += '</section><section class="card"><h2>المنطقة</h2><select id="areasel">';
-    AREAS.forEach(function (a) { h += '<option value="' + a.id + '"' + (a.id === areaId ? ' selected' : '') + '>' + esc(a.name) + '</option>'; });
-    h += '</select><ul class="list">';
-    UNIVERSITIES.filter(function (u) { return u.area === areaId; }).forEach(function (u) {
+    h += '</section><section class="card"><h2>المنطقة</h2><p class="muted">الجامعات متجمعة حسب المنطقة عشان أسئلة السكن والمواصلات بتبقى على مستوى المنطقة.</p><select id="areasel">' + areaSelOpts(areaId) + '</select>';
+    h += areaGroups(areaId, function (u) {
       var on = f.indexOf(u.id) >= 0;
-      h += '<li><a class="row-link" href="#/u/' + esc(u.id) + '">' + esc(u.name) + '</a><div class="actions"><button class="btn small ' + (on ? 'secondary' : 'primary') + '" type="button" data-act="follow" data-id="' + esc(u.id) + '">' + (on ? 'إلغاء المتابعة' : 'تابع') + '</button>' + (on && u.id !== main ? '<button class="btn small secondary" type="button" data-act="setmain" data-id="' + esc(u.id) + '">خليها الأساسية</button>' : '') + '</div></li>';
+      return '<li><a class="row-link" href="#/u/' + esc(u.id) + '">' + esc(u.name) + '</a><div class="actions"><button class="btn small ' + (on ? 'secondary' : 'primary') + '" type="button" data-act="follow" data-id="' + esc(u.id) + '">' + (on ? 'إلغاء المتابعة' : 'تابع') + '</button>' + (on && u.id !== main ? '<button class="btn small secondary" type="button" data-act="setmain" data-id="' + esc(u.id) + '">خليها الأساسية</button>' : '') + '</div></li>';
     });
-    h += '</ul></section>' + sugCard() + '<div class="tiles"><a class="tile" href="#/groups"><strong>مجموعات المذاكرة</strong><small>لكل جامعة</small></a>' +
+    h += '</section>' + sugCard() + '<div class="tiles"><a class="tile" href="#/groups"><strong>مجموعات المذاكرة</strong><small>لكل جامعة</small></a>' +
       '<a class="tile" href="#/housing"><strong>سكن وشركاء</strong><small>ذكور مع ذكور وإناث مع إناث</small></a>' +
       '<a class="tile" href="#/chats"><strong>رسايل الطلبة</strong><small>بالموافقة</small></a>' +
       '<a class="tile" href="#/about"><strong>فايدة التطبيق وشروطه</strong><small>اقرا الأول</small></a></div>' + shareCard();
