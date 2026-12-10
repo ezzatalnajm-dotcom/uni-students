@@ -753,6 +753,7 @@ var REASONS = {
       (su ? '<label>اسمك المستعار (اتختارلك اسم، عدّله لو حابب)<input type="text" id="nick" autocomplete="username" maxlength="24" autocapitalize="off" value="' + esc(genNick()) + '"></label><button class="btn link small" type="button" id="rn">غيّر الاسم</button>' : '') +
       '<label>الإيميل<input type="email" id="em" dir="ltr" autocomplete="email" inputmode="email" autocapitalize="off"></label>' +
       '<p class="muted small-note">هنبعتلك كود من 6 أرقام على إيميلك عشان تدخل. مفيش كلمة سر، والإيميل للدخول بس: محدش بيشوفه ومنبعتش رسايل تانية.</p>' +
+      '<p class="small-note" style="background:#fff4e5;border:1px solid #ffd9b0;border-radius:10px;padding:8px 10px;color:#7a4a12"><strong>ملحوظة مؤقتة (لنسخة المعاينة بس):</strong> إرسال الأكواد بالإيميل واقف مؤقتًا لحد ما حساب الإرسال يتفعّل عند المزوّد. لو جربت دلوقتي هيطلعلك ضغط على الشبكة، المشكلة مش عندك. الدخول القديم بالاسم المستعار شغال.</p>' +
       (su ? '<p class="muted small-note">اختياري (بيحمي الرسايل الخاصة):</p>' + chipRadios('sg', [['male', 'ذكر'], ['female', 'أنثى'], ['', 'بدون']]) : '') +
       '<p class="error" id="lerr" role="alert"></p>' +
       '<button class="btn primary block entry-go" type="submit">ابعت الكود</button></form>' +
@@ -776,7 +777,7 @@ var REASONS = {
     });
   }
   function viewCode(email, nick, gender) {
-    page('<section class="card"><h2>اكتب الكود</h2><p>بعتنا كود من 6 أرقام على <strong dir="ltr">' + esc(email) + '</strong>. لو مش لاقيه شوف رسايل السبام.</p><form id="cf" novalidate>' +
+    page('<section class="card"><h2>اكتب الكود</h2><p>بعتنا كود من 6 أرقام على <strong dir="ltr">' + esc(email) + '</strong>. لو مش لاقيه شوف رسايل السبام.</p><p class="small-note" style="background:#fff4e5;border:1px solid #ffd9b0;border-radius:10px;padding:8px 10px;color:#7a4a12"><strong>ملحوظة مؤقتة (لنسخة المعاينة بس):</strong> إرسال الأكواد واقف مؤقتًا لحد ما حساب الإرسال يتفعّل، فالكود مش هيوصل دلوقتي.</p><form id="cf" novalidate>' +
       '<label>الكود<input type="text" id="cc" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="text-align:center;letter-spacing:6px;font-size:1.4rem"></label>' +
       '<p class="error" id="ce" role="alert"></p><button class="btn primary block" type="submit">تأكيد</button></form>' +
       '<button class="btn link block" type="button" id="rs">ما وصلش؟ ابعت كود جديد</button>' +
