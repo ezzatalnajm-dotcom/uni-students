@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark">
+<title>نساعد بعضنا</title>
+<meta name="description" content="اسأل طلاب الجامعات واعرف قبل ما تختار: القبول والتنسيق والتحويل، باسم مستعار.">
+<meta property="og:type" content="website"><meta property="og:title" content="نساعد بعضنا: اسأل واعرف قبل ما تختار"><meta property="og:locale" content="ar_EG">
+<meta property="og:image" content="https://ezzatalnajm-dotcom.github.io/uni-students/og.png">
+<meta name="theme-color" content="#0f2557"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+/* style.css - تصميم الموبايل الأول (mobile-first) لتطبيق طلبة الجامعات التجريبي */
+
+/* الوضع الفاتح هو الأساس. الوضع الداكن بيتطبق لو الموبايل داكن (لو المستخدم ماختارش)،
+   أو لو المستخدم ضغط زرار الوضع في الشريط العلوي (data-theme على الصفحة). */
+:root {
+  color-scheme: light;
+  --green: #0f2557;
+  --green-dark: #0f2557;
+  --green-strong: #0a1a40;
+  --bg: #f3f6fc;
+  --card: #ffffff;
+  --text: #0f1c3a;
+  --muted: #475672;
+  --line: #d3dbee;
+  --info: #e6edfb;
+  --warn: #fff3d1;
+  --warn-text: #6b4a00;
+  --lock: #fbe3e0;
+  --lock-text: #7a1d17;
+  --danger: #b3261e;
+  --radius: 18px;
+  --focus: #ff8a5c;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --green: #ff8a5c; --green-dark: #ffc3a8; --green-strong: #ff7a45;
+  --bg: #0b1426; --card: #121d36;
+  --text: #e8eefc; --muted: #a9b7d6; --line: #27375c; --info: #182643;
+  --warn: #3a3112; --warn-text: #f1d48a; --lock: #3d1d1b; --lock-text: #ffc9c4;
+  --danger: #ff8a80; --focus: #ff8a5c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --green: #ff8a5c; --green-dark: #ffc3a8; --green-strong: #ff7a45;
+    --bg: #0b1426; --card: #121d36;
+    --text: #e8eefc; --muted: #a9b7d6; --line: #27375c; --info: #182643;
+    --warn: #3a3112; --warn-text: #f1d48a; --lock: #3d1d1b; --lock-text: #ffc9c4;
+    --danger: #ff8a80; --focus: #ff8a5c;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", Tahoma, "Noto Naskh Arabic", "Noto Sans Arabic", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.7;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* الشريط العلوي */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  background: var(--green);
+  color: #fff;
+}
+.brand { color: #fff; font-weight: 700; font-size: 1.1rem; text-decoration: none; }
+.top-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
+.topnav { display: flex; gap: 14px; }
+.topnav a { color: #fff; text-decoration: none; padding: 6px 4px; }
+.topnav a:hover { text-decoration: underline; }
+.theme-btn {
+  font: inherit;
+  font-size: 0.9rem;
+  color: #fff;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 99px;
+  padding: 4px 12px;
+  min-height: 36px;
+  cursor: pointer;
+}
+.theme-btn:hover { background: rgba(255, 255, 255, 0.12); }
+
+.demo-strip {
+  background: var(--warn);
+  color: var(--warn-text);
+  text-align: center;
+  font-size: 0.9rem;
+  padding: 6px 12px;
+}
+
+.container {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 16px;
+  flex: 1;
+}
+
+h1 { font-size: 1.5rem; line-height: 1.4; margin: 8px 0 6px; }
+h2 { font-size: 1.2rem; margin: 20px 0 8px; }
+h3 { font-size: 1.05rem; margin: 16px 0 4px; color: var(--green-dark); }
+.area-title { color: var(--green-dark); margin-top: 22px; }
+p { margin: 8px 0; }
+.muted { color: var(--muted); }
+.small-note { font-size: 0.9rem; }
+
+a { color: var(--green-dark); }
+
+/* الكروت والإشعارات */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin: 12px 0;
+}
+.notice {
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin: 12px 0;
+  font-size: 0.95rem;
+}
+.notice.demo { background: var(--warn); }
+.notice.privacy { background: var(--info); }
+.notice.lock { background: var(--lock); color: var(--lock-text); }
+.notice a { color: inherit; font-weight: 700; }
+.notice.lock a { text-decoration: underline; }
+.countdown { font-weight: 700; white-space: nowrap; }
+.hint {
+  background: var(--info);
+  color: var(--green-dark);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  margin: 12px 0;
+  font-weight: 600;
+}
+
+/* الفورمات */
+label { display: block; font-weight: 600; margin: 12px 0 6px; }
+input[type="text"],
+input[type="tel"],
+input[type="email"],
+input[type="file"],
+textarea {
+  width: 100%;
+  font: inherit;
+  padding: 12px;
+  border: 1px solid #aab4cc;
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--text);
+}
+input[type="file"] { padding: 10px; }
+textarea { resize: vertical; min-height: 96px; }
+.big-input {
+  font-size: 1.6rem !important;
+  letter-spacing: 0.3em;
+  text-align: center;
+}
+.choice-group { border: none; padding: 0; margin: 10px 0; }
+.choice-group legend { font-weight: 600; margin-bottom: 4px; }
+
+/* الأزرار */
+.btn {
+  font: inherit;
+  display: inline-block;
+  padding: 12px 18px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+  transition: background 0.2s, transform 0.15s;
+}
+.btn:active { transform: scale(0.98); }
+.btn.primary { background: #ff8a5c; color: #0b1426; font-weight: 700; }
+.btn.primary:hover { background: #ff7a45; }
+.btn.secondary { background: var(--card); color: var(--green-dark); border-color: var(--green); }
+.btn.secondary:hover { background: var(--info); }
+.btn.danger { background: var(--card); color: var(--danger); border-color: var(--danger); }
+.btn.link { background: none; color: var(--green-dark); text-decoration: underline; }
+.btn.small { padding: 6px 12px; min-height: 36px; font-size: 0.9rem; margin-top: 6px; }
+.block { display: block; width: 100%; margin-top: 10px; }
+
+.error { color: var(--danger); min-height: 1.4em; margin: 6px 0; }
+
+/* القوايم والصفوف */
+.list { list-style: none; padding: 0; margin: 0; }
+.list li {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+}
+.row-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  min-height: 52px;
+  color: var(--text);
+  text-decoration: none;
+}
+a.row-link:hover { background: var(--info); }
+.row-link.disabled { color: var(--muted); }
+
+.tag {
+  font-size: 0.8rem;
+  background: var(--info);
+  color: var(--green-dark);
+  padding: 2px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.tag.main { background: var(--green); color: #fff; }
+.count { color: var(--muted); font-size: 0.9rem; white-space: nowrap; }
+
+.crumbs { font-size: 0.9rem; color: var(--muted); margin-top: 4px; }
+.crumbs a { color: var(--green-dark); }
+.title-row { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px; }
+
+/* المنشورات */
+.post {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin: 10px 0;
+}
+.post-head {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.post-head strong { color: var(--text); font-size: 1rem; }
+.post-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0; }
+.post-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* اختيار الجامعات */
+.choice { padding: 12px 14px; }
+.choice-name { display: block; font-weight: 600; margin-bottom: 4px; }
+.choice label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 0 14px;
+  font-weight: 400;
+  min-height: 40px;
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.install-row { margin-top: 14px; }
+
+/* النوافذ (الإبلاغ والتثبيت) */
+.dialog {
+  border: none;
+  border-radius: 16px;
+  padding: 0;
+  width: calc(100% - 32px);
+  max-width: 440px;
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background: var(--card);
+  color: var(--text);
+}
+.dialog::backdrop { background: rgba(0, 0, 0, 0.4); }
+.dialog-body { padding: 20px; }
+.dialog-body h2 { margin-top: 0; }
+.steps { padding-inline-start: 1.4em; margin: 6px 0; }
+.steps li { margin: 6px 0; }
+.reasons { border: none; padding: 0; margin: 0; }
+.reasons legend { font-weight: 600; margin-bottom: 6px; }
+.radio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+  min-height: 44px;
+  margin: 0;
+}
+
+/* رسالة صغيرة تطلع تحت */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translate(-50%, 120px);
+  opacity: 0;
+  background: #0b1426;
+  color: #fff;
+  padding: 12px 18px;
+  border-radius: 10px;
+  max-width: 90%;
+  transition: transform 0.3s, opacity 0.3s;
+  pointer-events: none;
+}
+.toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  padding: 16px;
+}
+
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+@media (min-width: 600px) {
+  body { font-size: 18px; }
+  .container { padding: 24px; }
+  h1 { font-size: 1.7rem; }
+}
+
+/* مشاركة وحالة المنشور */
+.btn.share { background: #ff8a5c; color: #0b1426; border: 0; font-weight: 700; }
+.btn.wa { background: #3ddc84; color: #06361b; border: 0; font-weight: 700; }
+.top-share { background: #ff8a5c; color: #0b1426; border: 0; border-radius: 999px; padding: 6px 14px; font-weight: 700; font: inherit; cursor: pointer; }
+.share-card { border: 2px solid #ff8a5c; }
+.tag.pend { background: var(--warn); color: var(--warn-text); }
+.tag.rej { background: var(--lock); color: var(--lock-text); }
+
+/* شكل أحدث للشباب */
+.topbar { background: linear-gradient(135deg, #0a1a40, #0f2557); }
+.card, .post, .row-link { border-radius: 18px; box-shadow: 0 2px 10px rgba(11,20,38,.10); }
+.btn { border-radius: 14px; }
+h1 { font-size: 1.55rem; line-height: 1.35; }
+.hero { background: linear-gradient(135deg, #0a1a40, #0f2557); color: #fff; border-radius: 22px; padding: 20px 18px; margin: 14px 0; }
+.hero h1 { color: #fff; margin: 0 0 6px; font-size: 1.7rem; }
+.hero p { margin: 0; opacity: .92; }
+.chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 4px 0 10px; }
+.chip { white-space: normal; text-align: center; min-width: 0; padding: 8px 10px; line-height: 1.3; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: .95rem; }
+.chip.on { background: var(--green); color: #fff; border-color: var(--green); }
+.chip.cmp { grid-column: 1 / -1; border-color: #ff8a5c; font-weight: 700; }
+.cmp-grid { display: grid; gap: 8px; margin: 12px 0; }
+.cmp-col { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 10px; font-size: .88rem; }
+.cmp-col h3 { margin: 0 0 4px; font-size: 1rem; }
+.cmp-post { margin: 6px 0; font-size: .85rem; }
+.choice-all { display: flex; gap: 10px; align-items: center; padding: 12px 14px; }
+select { width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: inherit; margin: 6px 0 12px; }
+
+.area-pick { display: grid; gap: 12px; margin: 14px 0; }
+
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 14px; }
+.tile { display: flex; flex-direction: column; gap: 4px; justify-content: center; text-align: center; min-height: 72px; padding: 10px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); color: var(--text); text-decoration: none; box-shadow: 0 2px 10px rgba(11,20,38,.10); }
+.tile small { color: var(--muted); }
+.tile:last-child { grid-column: 1 / -1; background: linear-gradient(135deg, #0a1a40, #0f2557); color: #fff; border: 0; }
+.tile:last-child small { color: #fff; opacity: .9; }
+
+/* navy + orange only */
+.chip.on, .tag.main { background: var(--green); color: #fff; border-color: var(--green); }
+:root[data-theme="dark"] .chip.on, :root[data-theme="dark"] .tag.main { color: #0b1426; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chip.on, :root:not([data-theme="light"]) .tag.main { color: #0b1426; } }
+
+.chips.one-row { display: flex; flex-wrap: nowrap; gap: 6px; }
+.chips.one-row .chip { flex: 1 1 0; white-space: nowrap; padding: 8px 4px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+
+.top-share { font-weight: 800; font-size: .95rem; line-height: 1.2; }
+
+/* شاشة الدخول الجديدة */
+.entry-hero { position: relative; overflow: hidden; text-align: center; background: radial-gradient(circle at 85% -10%, rgba(255,138,92,.45), transparent 55%), radial-gradient(circle at 5% 110%, rgba(255,138,92,.22), transparent 50%), linear-gradient(160deg, #0a1a40, #12306b); color: #fff; border-radius: 26px; padding: 26px 18px 22px; margin: 14px 0; box-shadow: 0 10px 28px rgba(10,26,64,.28); }
+.entry-logo { width: 68px; height: 68px; margin: 0 auto 12px; border-radius: 22px; background: #ff8a5c; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(255,138,92,.45); transform: rotate(-6deg); }
+.entry-hero h1 { color: #fff; margin: 0 0 8px; font-size: 1.9rem; line-height: 1.3; }
+.entry-sub { margin: 0 0 14px; opacity: .9; }
+.entry-points { list-style: none; margin: 0 auto; padding: 0; display: flex; flex-direction: column; gap: 8px; align-items: stretch; max-width: 340px; }
+.entry-points li { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); border-radius: 14px; padding: 9px 12px; font-size: .95rem; text-align: start; }
+.entry-hero .member-count { margin: 12px 0 0; }
+.entry-card { padding: 16px; }
+.entry-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: #e8eefb; border-radius: 16px; padding: 4px; margin-bottom: 14px; }
+.entry-tabs button { border: 0; background: transparent; font: inherit; font-weight: 700; padding: 11px 8px; border-radius: 12px; color: #3b4a6b; cursor: pointer; }
+.entry-tabs button.on { background: #0f2557; color: #fff; box-shadow: 0 2px 8px rgba(15,37,87,.3); }
+.entry-go { min-height: 52px; font-size: 1.1rem; }
+.entry-about { text-align: center; margin: 4px 0 8px; }
+:root[data-theme="dark"] .entry-tabs { background: #1b2a4d; }
+:root[data-theme="dark"] .entry-tabs button { color: #b8c4e0; }
+:root[data-theme="dark"] .entry-tabs button.on { background: #ff8a5c; color: #0b1426; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .entry-tabs { background: #1b2a4d; } :root:not([data-theme="light"]) .entry-tabs button { color: #b8c4e0; } :root:not([data-theme="light"]) .entry-tabs button.on { background: #ff8a5c; color: #0b1426; } }
+
+.gate-card { text-align: center; border: 2px solid #ff8a5c; }
+.gate-card .btn { margin-top: 8px; }
+.pend-bar { position: sticky; bottom: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: space-between; background: #0f2557; color: #fff; border-radius: 16px; padding: 10px 12px; margin: 12px 0; box-shadow: 0 6px 18px rgba(10,26,64,.35); z-index: 5; }
+.pend-bar .btn.link { color: #ffb089; }
+
+input[type="password"],input[type="number"],select{width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text)}
+input[type="text"],input[type="password"]{min-height:46px}
+form.rf{display:flex;gap:8px;margin:8px 0}form.rf input{flex:1}
+.actions select{flex:1;min-width:130px}
+fieldset{border:0;padding:0;margin:8px 0}
+[hidden]{display:none!important}
+.member-count{font-weight:700;color:#0f2557;margin:6px 0}
+.hero .member-count{color:#ffb089}
+
+</style></head><body>
+<header class="topbar"><a class="brand" href="#/unis">نساعد بعضنا</a><div class="top-actions"><button class="top-share" type="button" data-act="share-app">شارك</button><nav id="topnav" class="topnav"></nav><button id="theme-btn" class="theme-btn" type="button">وضع داكن</button></div></header>
+<main id="app" class="container" tabindex="-1"></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<footer class="footer"><p>الاسم المستعار بس. المحتوى بيتفلتر تلقائيا وفيه زرار إبلاغ. <a href="#/problem">بلّغ عن مشكلة</a></p></footer>
+<script>window.__BANNER__="";</script>
+<script>
+/*
+  seed.js - بيانات تجريبية ثابتة (DEMO DATA).
+  أسماء الجامعات هنا من القايمة اللي بعتها العضو (جامعات مدينة 6 أكتوبر).
+  مفيش أرقام تليفون ولا بيانات حقيقية في الملف ده.
+*/
+
+// المناطق اللي الجامعات بتتجمع تحتها
+// المناطق: غرب الجيزة وشرق القاهرة بس
+var AREAS = [
+  { id: 'giza-cu', name: 'جامعة القاهرة (الجيزة)' },
+  { id: 'oct6', name: 'غرب الجيزة (6 أكتوبر والشيخ زايد)' },
+  { id: 'east', name: 'شرق القاهرة (التجمع وبدر والشروق والعاصمة الإدارية وعين شمس ومدينة نصر)' },
+  { id: 'helwan', name: 'حلوان' }
+];
+
+var UNIVERSITIES = [
+  { id: 'u-giza-cu', area: 'giza-cu', name: 'جامعة القاهرة (الجيزة)' },
+  { id: 'u-oct-1', area: 'oct6', name: 'Must (جامعة مصر للعلوم والتكنولوجيا)' },
+  { id: 'u-oct-2', area: 'oct6', name: 'MSA (جامعة أكتوبر للعلوم الحديثة والآداب)' },
+  { id: 'u-oct-3', area: 'oct6', name: 'جامعة نيو جيزة' },
+  { id: 'u-oct-4', area: 'oct6', name: 'جامعة النيل' },
+  { id: 'u-oct-5', area: 'oct6', name: 'جامعة باديا' },
+  { id: 'u-oct-6', area: 'oct6', name: 'جامعة 6 أكتوبر' },
+  { id: 'u-oct-7', area: 'oct6', name: 'جامعة الأهرام الكندية' },
+  { id: 'u-oct-8', area: 'oct6', name: 'مدينة زويل للعلوم والتكنولوجيا' },
+  { id: 'u-oct-9', area: 'oct6', name: 'جامعة القاهرة الأهلية' },
+  { id: 'u-east-1', area: 'east', name: 'جامعة المستقبل (FUE)' },
+  { id: 'u-east-2', area: 'east', name: 'الجامعة البريطانية في مصر (BUE)' },
+  { id: 'u-east-3', area: 'east', name: 'جامعة بدر في القاهرة (BUC)' },
+  { id: 'u-east-4', area: 'east', name: 'الجامعة الحديثة للتكنولوجيا والمعلومات (MTI)' },
+  { id: 'u-east-5', area: 'east', name: 'الجامعة الألمانية بالقاهرة (GUC)' },
+  { id: 'u-east-6', area: 'east', name: 'الجامعة الأمريكية بالقاهرة (AUC)' },
+  { id: 'u-east-7', area: 'east', name: 'جامعة هليوبوليس للتنمية المستدامة' },
+  { id: 'u-east-8', area: 'east', name: 'الجامعة المصرية الروسية' },
+  { id: 'u-east-9', area: 'east', name: 'جامعة مصر الدولية (MIU)' },
+  { id: 'u-east-10', area: 'east', name: 'الكلية الكندية الدولية (CIC)' },
+  { id: 'u-east-11', area: 'east', name: 'جامعة المدينة بالقاهرة (CUC)' },
+  { id: 'u-east-12', area: 'east', name: 'جامعة العبور للعلوم والتكنولوجيا' },
+  { id: 'u-east-asu', area: 'east', name: 'جامعة عين شمس' },
+  { id: 'u-east-azhar', area: 'east', name: 'جامعة الأزهر' },
+  { id: 'u-east-hel', area: 'helwan', name: 'جامعة حلوان' },
+  { id: 'u-east-helnu', area: 'helwan', name: 'جامعة حلوان الأهلية' },
+  { id: 'u-east-bnu', area: 'east', name: 'جامعة بنها الأهلية (العبور)' },
+  { id: 'u-east-nasu', area: 'east', name: 'جامعة عين شمس الأهلية (العاصمة الإدارية)' }
+];
+
+// المواضيع داخل كل جامعة
+var TOPICS = [
+  { id: 'admission', name: 'القبول والتنسيق (استشارات)' },
+  { id: 'transfer', name: 'التحويل بين الجامعات والكليات (استشارات)' },
+  { id: 'study', name: 'الدراسة' },
+  { id: 'housing', name: 'السكن' },
+  { id: 'food', name: 'الأكل' },
+  { id: 'transport', name: 'الموصلات' },
+  { id: 'military', name: 'التجنيد' },
+  { id: 'activities', name: 'الأنشطة الطلابية' },
+  { id: 'credits', name: 'الساعات المعتمدة' },
+  { id: 'general', name: 'عام' }
+];
+
+// أسباب البلاغ
+var REASONS = {
+  abuse: 'كلام مسيء أو تحرش',
+  spam: 'إعلان أو سبام',
+  wrong: 'معلومات غلط',
+  other: 'سبب تاني'
+};
+
+
+/* طلبة الجامعات - النسخة الحقيقية (Supabase). المفتاح ده publishable وآمن في المتصفح مع RLS. */
+(function () {
+  'use strict';
+  var SB = 'https://kusrmohslilupmkcoqaj.supabase.co';
+  var KEY = 'sb_publishable_LD0OikglYfHDFLMfehMZ0A_eiUnFssv';
+  var BANNER = window.__BANNER__ || '';
+  var MAXF = 0; // 0 = بلا حد
+  var $app = document.getElementById('app'), $nav = document.getElementById('topnav'), $toast = document.getElementById('toast');
+  var COLLEGES = [['general','عام'],['eng','هندسة'],['med','طب'],['pharm','صيدلة'],['dent','طب أسنان'],['pt','علاج طبيعي'],['nurs','تمريض'],['biz','تجارة وإدارة أعمال'],['cs','حاسبات ومعلومات'],['law','حقوق'],['arts','إعلام وآداب'],['other','أخرى']];
+  function colName(id) { for (var i = 0; i < COLLEGES.length; i++) if (COLLEGES[i][0] === id) return COLLEGES[i][1]; return id; }
+  function colOpts(sel) { return COLLEGES.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === sel ? ' selected' : '') + '>' + c[1] + '</option>'; }).join(''); }
+  function yearOpts(sel) { var h = '<option value="">كل السنين / من غير</option>'; for (var y = 1; y <= 6; y++) h += '<option value="' + y + '"' + (String(y) === String(sel) ? ' selected' : '') + '>' + (y === 1 ? '⭐ ' : '') + 'سنة ' + y + '</option>'; return h; }
+  function tags(r) { return (r.college && r.college !== 'general' ? ' <span class="tag">' + esc(colName(r.college)) + '</span>' : '') + (r.year ? ' <span class="tag' + (r.year === 1 ? ' main' : '') + '">سنة ' + r.year + '</span>' : ''); }
+  var S = { sess: null, me: null }, timers = [], tt = null;
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  function toast(m) { $toast.textContent = m; $toast.classList.add('show'); clearTimeout(tt); tt = setTimeout(function () { $toast.classList.remove('show'); }, 3200); }
+  function uniById(id) { for (var i = 0; i < UNIVERSITIES.length; i++) if (UNIVERSITIES[i].id === id) return UNIVERSITIES[i]; return null; }
+  function uniName(id) { var u = uniById(id); return u ? u.name : id; }
+  function areaName(id) { for (var i = 0; i < AREAS.length; i++) if (AREAS[i].id === id) return AREAS[i].name; return id; }
+  function topicName(id) { for (var i = 0; i < TOPICS.length; i++) if (TOPICS[i].id === id) return TOPICS[i].name; return id; }
+  function ago(t) {
+    var s = (Date.now() - new Date(t).getTime()) / 1000;
+    if (s < 90) return 'دلوقتي';
+    if (s < 3600) return 'من ' + Math.round(s / 60) + ' دقيقة';
+    if (s < 86400) return 'من ' + Math.round(s / 3600) + ' ساعة';
+    return 'من ' + Math.round(s / 86400) + ' يوم';
+  }
+  function normDigits(t) { return String(t).replace(/[٠-٩]/g, function (d) { return d.charCodeAt(0) - 1632; }).replace(/[۰-۹]/g, function (d) { return d.charCodeAt(0) - 1776; }); }
+  function hasContact(t) {
+    var n = normDigits(t);
+    return /[^\s@]+@[^\s@]+\.[^\s@]+/.test(n) || /\d([\s\-().]?\d){7,}/.test(n) || /(https?:\/\/|www\.|wa\.me|t\.me)/i.test(t);
+  }
+  function friendly(e) {
+    var m = (e && e.message) || String(e);
+    if (/locked/.test(m)) return 'الإرسال اتقفل مؤقتا لأن رسايل كتير اتفلترت. جرب بعد يوم.';
+    if (/rate/.test(m)) return 'براحة شوية. استنى دقايق وجرب تاني.';
+    if (/duplicate|already|23505/.test(m)) return 'ده موجود قبل كده.';
+    if (/row-level|permission|42501/.test(m)) return 'مش مسموح لك بالعملية دي.';
+    if (/Invalid login/i.test(m)) return 'الاسم المستعار أو كلمة السر غلط.';
+    if (/over_email_send_rate_limit|too many|rate limit/i.test(m)) return 'حصل ضغط على الشبكة، جرب تاني بعد شوية.';
+    if (/Failed to fetch|NetworkError/i.test(m)) return 'مفيش نت أو السيرفر مش بيرد. جرب تاني.';
+    return 'حصل خطأ: ' + m;
+  }
+
+  // ---------- API ----------
+  function saveSess(s) { S.sess = s; try { if (s) localStorage.setItem('tg-sess', JSON.stringify(s)); else localStorage.removeItem('tg-sess'); } catch (e) {} }
+  function loadSess() { try { S.sess = JSON.parse(localStorage.getItem('tg-sess') || 'null'); } catch (e) { S.sess = null; } }
+  async function raw(method, url, body, extra, tok) {
+    var h = { apikey: KEY, 'Content-Type': 'application/json', Authorization: 'Bearer ' + (tok || KEY) };
+    if (extra) for (var k in extra) h[k] = extra[k];
+    var r = await fetch(SB + url, { method: method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) });
+    var txt = await r.text(), j = null;
+    try { j = txt ? JSON.parse(txt) : null; } catch (e) { j = null; }
+    if (!r.ok) { var er = new Error((j && (j.message || j.msg || j.error_description || j.error)) || ('HTTP ' + r.status)); er.status = r.status; throw er; }
+    return j;
+  }
+  async function refresh() {
+    if (!S.sess || !S.sess.refresh_token) throw new Error('no session');
+    var j = await raw('POST', '/auth/v1/token?grant_type=refresh_token', { refresh_token: S.sess.refresh_token });
+    saveSess({ access_token: j.access_token, refresh_token: j.refresh_token, user_id: j.user.id });
+  }
+  async function api(method, path, body, prefer) {
+    var ex = prefer ? { Prefer: prefer } : null;
+    try { return await raw(method, '/rest/v1/' + path, body, ex, S.sess && S.sess.access_token); }
+    catch (e) {
+      if ((e.status === 401 || /JWT/.test(e.message)) && S.sess) { await refresh(); return raw(method, '/rest/v1/' + path, body, ex, S.sess.access_token); }
+      throw e;
+    }
+  }
+  async function emailFor(n) {
+    n = String(n).normalize('NFKC').trim().toLowerCase();
+    var h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(n)), a = new Uint8Array(h), s = '';
+    for (var i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2);
+    return s.slice(0, 40) + '@students.example.com';
+  }
+  async function names(ids) {
+    var u = {}, m = {};
+    ids.forEach(function (i) { if (i) u[i] = 1; });
+    var l = Object.keys(u);
+    if (!l.length) return m;
+    var rows = await api('GET', 'profile_names?id=in.(' + l.join(',') + ')&select=id,nickname');
+    rows.forEach(function (r) { m[r.id] = r.nickname; });
+    return m;
+  }
+  async function loadMe() {
+    var r = await api('GET', 'profiles?id=eq.' + S.sess.user_id + '&select=*');
+    S.me = r && r[0] ? r[0] : null;
+    return S.me;
+  }
+
+  // ---------- المظهر ----------
+  function initTheme() {
+    var t = null; try { t = localStorage.getItem('tg-theme'); } catch (e) {}
+    if (t) document.documentElement.setAttribute('data-theme', t);
+    var b = $('theme-btn');
+    function cur() { var a = document.documentElement.getAttribute('data-theme'); return a || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
+    function lab() { b.textContent = cur() === 'dark' ? 'وضع فاتح' : 'وضع داكن'; }
+    b.addEventListener('click', function () { var n = cur() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', n); try { localStorage.setItem('tg-theme', n); } catch (e) {} lab(); });
+    lab();
+  }
+
+  // ---------- المشاركة ----------
+  function appUrl() { return location.origin + location.pathname.replace(/[^\/]*$/, ''); }
+  function shareMessage() { return 'نساعد بعضنا 🎓\nمحتار في القبول أو التحويل في الجامعات؟ اسأل زملائك واعرف قبل ما تختار.\nبالاسم المستعار: اسمك ورقمك مش بيظهروا لحد، والمنشورات بتظهر على طول وبتتفلتر تلقائيا لموضوعات زي القبول، السكن، المواصلات، الأكل، التجنيد.\nلطلاب الجامعات وطلاب الثانوية وأولياء الأمور.\nجرّب:'; }
+  function shareFull() { return shareMessage() + ' ' + appUrl(); }
+  function copyFallback(t) { var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} document.body.removeChild(a); return ok; }
+  function copyText(t, msg) {
+    var d = function (ok) { toast(ok ? (msg || 'اتنسخ.') : 'ما قدرناش ننسخ. انسخه يدوي.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { d(true); }, function () { d(copyFallback(t)); }); else d(copyFallback(t));
+  }
+  var videoFile = null, videoLoading = false;
+  function videoPageUrl() { return appUrl() + 'video.html'; }
+  function prefetchVideo() {
+    if (videoFile || videoLoading) return; videoLoading = true; var base = appUrl(), parts = [];
+    var next = function (i) {
+      if (i > 5) { try { var bin = atob(parts.join('')), u = new Uint8Array(bin.length); for (var k = 0; k < bin.length; k++) u[k] = bin.charCodeAt(k); videoFile = new File([u], 'tolbat-el-gamaat.mp4', { type: 'video/mp4' }); } catch (e) { videoFile = null; } videoLoading = false; return; }
+      fetch(base + 'vid-' + i + '.txt').then(function (r) { if (!r.ok) throw new Error('x'); return r.text(); }).then(function (t) { parts.push(t); next(i + 1); }).catch(function () { videoLoading = false; });
+    };
+    next(1);
+  }
+  function shareLink(title, text, url) {
+    var d = { title: title, text: text };
+    if (navigator.share) { navigator.share(d).catch(function (e) { if (!e || e.name !== 'AbortError') copyText(text, 'اتنسخ النص. ابعته لأي حد.'); }); return; }
+    copyText(text, 'اتنسخ النص. ابعته لأي حد.');
+  }
+  function shareApp() {
+    var text = shareFull();
+    if (videoFile && navigator.canShare && navigator.share) {
+      try { if (navigator.canShare({ files: [videoFile] })) { navigator.share({ files: [videoFile], title: 'نساعد بعضنا', text: text }).catch(function (e) { if (!e || e.name !== 'AbortError') shareLink('نساعد بعضنا', shareFull(), appUrl()); }); return; } } catch (e) {}
+    }
+    prefetchVideo();
+    shareLink('نساعد بعضنا', shareFull(), appUrl());
+  }
+  var WAIT_MS = 120000;
+  function waitNote(p, reps) {
+    if (!S.me || p.author !== S.me.id) return '';
+    if (reps.some(function (r) { return r.post_id === p.id; })) return '';
+    var left = WAIT_MS - (Date.now() - new Date(p.created_at).getTime());
+    if (left > 0) timers.push(setTimeout(function () { var e = document.getElementById('wn-' + p.id); if (e) e.hidden = false; }, left));
+    return '<p class="muted small-note wait-note" id="wn-' + p.id + '"' + (left > 0 ? ' hidden' : '') + '>وصلت رسالتك ✅ التطبيق لسه في بدايته، وأي حد يدخل هيشوفها ويرد عليك بإذن الله</p>';
+  }
+  var MEMBER_MIN = 50;
+  function showCount() {
+    raw('POST', '/rest/v1/rpc/member_count', {}, null, S.sess && S.sess.access_token).then(function (n) {
+      if (typeof n !== 'number' || n < MEMBER_MIN) return;
+      Array.prototype.forEach.call(document.querySelectorAll('.member-count'), function (e) { e.textContent = 'انضم لحد دلوقتي ' + n + ' طالب'; e.hidden = false; });
+    }).catch(function () {});
+  }
+  function emptyNote(full) {
+    return '<section class="card empty-note"><p>' + (full ? 'التطبيق لسه في بدايته، وكل ما زمايلك ينضموا هتلاقي ردود أكتر. اكتب سؤالك وهيوصلهم، وارجع بعد شوية.' : 'التطبيق لسه في بدايته، وكل ما زمايلك ينضموا هتلاقي هنا أكتر. ارجع بعد شوية.') + '</p><button class="btn share block" type="button" data-act="share-app">ابعت التطبيق لزمايلك</button></section>';
+  }
+  function shareCard() {
+    return '<section class="card share-card"><h2>ساعد زمايلك يعرفوا التطبيق</h2><p class="muted">ابعته في جروب دفعتك أو كليتك. كل ما الناس تكتر الفايدة تزيد.</p>' +
+      '<div class="actions"><button class="btn share block" type="button" data-act="share-app">شارك التطبيق</button>' +
+      '<button class="btn wa block" type="button" data-act="share-wa">واتساب</button>' +
+      '<button class="btn secondary block" type="button" data-act="copy-fb">انسخ نص جاهز لجروب فيسبوك</button></div></section>';
+  }
+
+  // ---------- مساعدات العرض ----------
+  function setNav() {
+    $nav.innerHTML = S.me ? '<a href="#/unis">الجامعات</a><a href="#/me">حسابي</a>' + (S.me.is_admin ? '<a href="#/admin">الإدارة</a>' : '') : '<a href="#/unis">الجامعات</a><a href="#/login">دخول</a>';
+  }
+  function page(html) { $app.innerHTML = (BANNER ? '<div class="notice demo">' + BANNER + '</div>' : '') + html; window.scrollTo(0, 0); if ($app.querySelector('.member-count')) showCount(); }
+  function back(h, t) { return '<p class="crumbs"><a href="' + h + '">← ' + esc(t) + '</a></p>'; }
+  function loading() { $app.innerHTML = '<p class="muted">لحظة...</p>'; }
+  function errBox(e) { return '<p class="error" role="alert">' + esc(friendly(e)) + '</p>'; }
+  function clearTimers() { timers.forEach(clearInterval); timers = []; }
+  function follow() { return (S.me && S.me.follow) || []; }
+  function reportBtn(kind, id, text) { return '<button class="btn link small" type="button" data-act="report" data-kind="' + kind + '" data-id="' + esc(id) + '" data-snap="' + esc(String(text).slice(0, 200)) + '">إبلاغ</button>'; }
+  function hiddenTag(r) { return r.hidden ? ' <span class="tag rej">مخفي</span>' : ''; }
+
+
+  // ---------- اسم مستعار تلقائي وكود الاسترجاع ----------
+  var NK_A = ['شجاع','هادي','ذكي','نشيط','طموح','مرح','واثق','رايق','مبدع','متفائل','صبور','أصيل'];
+  var NK_B = ['صقر','نمر','نجم','فهد','بحر','قمر','ليث','نسر','غيم','شهاب','موج','سحاب'];
+  function randInt(n) { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; }
+  function genNick() { return NK_B[randInt(NK_B.length)] + '_' + NK_A[randInt(NK_A.length)] + (10 + randInt(90)); }
+  function genCode() {
+    var al = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', o = '';
+    for (var i = 0; i < 16; i++) { o += al[randInt(al.length)]; if (i % 4 === 3 && i < 15) o += '-'; }
+    return o;
+  }
+  async function issueCode() { var c = genCode(); await api('POST', 'rpc/set_recovery', { code: c }); return c; }
+  function showCode(code, then) {
+    page('<section class="card"><h2>كود الاسترجاع بتاعك</h2><p class="notice lock">ده الكود الوحيد اللي يرجّع حسابك لو نسيت كلمة السر. بيظهر <strong>مرة واحدة بس</strong>. اكتبه أو صوّره وخليه في مكان آمن، ومتبعتوش لحد.</p>' +
+      '<p class="post-text" dir="ltr" style="font-size:1.5rem;letter-spacing:2px;text-align:center;user-select:all"><strong>' + esc(code) + '</strong></p>' +
+      '<button class="btn secondary block" type="button" id="cc">انسخ الكود</button>' +
+      '<label class="radio"><input type="checkbox" id="saved"> حفظت الكود في مكان آمن</label><button class="btn primary block" type="button" id="cd" disabled>كمّل</button></section>');
+    $('saved').addEventListener('change', function () { $('cd').disabled = !this.checked; });
+    $('cc').addEventListener('click', function () { copyText(code, 'اتنسخ الكود.'); });
+    $('cd').addEventListener('click', then);
+  }
+  function chipRadios(name, opts) {
+    return '<div class="chips one-row">' + opts.map(function (o) { return '<label class="chip"><input type="radio" name="' + name + '" value="' + o[0] + '"' + (o[0] === '' ? ' checked' : '') + '> ' + o[1] + '</label>'; }).join('') + '</div>';
+  }
+  function radioVal(name) { var e = document.querySelector('input[name="' + name + '"]:checked'); return e ? e.value : ''; }
+
+  // ---------- الدخول ----------
+  // ---------- تصفح من غير تسجيل ----------
+  function getPend() { try { return JSON.parse(localStorage.getItem('pend-follow') || '[]'); } catch (e) { return []; } }
+  function setPend(l) { try { localStorage.setItem('pend-follow', JSON.stringify(l)); } catch (e) {} }
+  async function applyPending() {
+    var l = getPend(); if (!l.length || !S.me) return;
+    var cur = follow().slice(); l.forEach(function (x) { if (cur.indexOf(x) < 0 && uniById(x)) cur.push(x); });
+    try { await saveFollow(cur, S.me.main_uni || cur[0]); setPend([]); } catch (e) {}
+  }
+  function gateCard(msg) {
+    return '<section class="card gate-card"><h2>' + esc(msg || 'للرد أو متابعة الردود أو لتقديم أسئلة قم بالتسجيل') + '</h2><p class="muted">تابع إجابات زمايلك واستفيد من التطبيق.</p>' +
+      '<a class="btn primary block" href="#/signup">سجل</a><a class="btn secondary block" href="#/login">لديك حساب؟ دخول</a></section>';
+  }
+  function pendBar() {
+    var l = getPend(); if (!l.length) return '';
+    return '<div class="pend-bar"><span>اخترت ' + l.length + (l.length > 10 ? ' جامعة' : l.length === 1 ? ' جامعة' : ' جامعات') + '. عشان تبقى أكتف سجل</span><a class="btn primary small" href="#/signup">سجل</a><a class="btn link small" href="#/login">لديك حساب؟</a></div>';
+  }
+  function viewUnisPublic(areaId) {
+    var l = getPend();
+    areaId = areaId || (l[0] && uniById(l[0]) ? uniById(l[0]).area : AREAS[1].id);
+    var h = '<section class="hero"><h1>اسأل واعرف قبل ما تختار</h1><p>لطلاب الجامعات والثانوية العامة وأولياء الأمور. باسم مستعار بس.</p><p class="member-count" hidden></p></section>' +
+      '<section class="card"><h2>اختار منطقتك وجامعتك</h2><select id="areasel">';
+    AREAS.forEach(function (a) { h += '<option value="' + a.id + '"' + (a.id === areaId ? ' selected' : '') + '>' + esc(a.name) + '</option>'; });
+    h += '</select><ul class="list">';
+    UNIVERSITIES.filter(function (u) { return u.area === areaId; }).forEach(function (u) {
+      var on = l.indexOf(u.id) >= 0;
+      h += '<li><a class="row-link" href="#/u/' + esc(u.id) + '">' + esc(u.name) + '</a><div class="actions"><button class="btn small ' + (on ? 'secondary' : 'primary') + '" type="button" data-act="pend" data-id="' + esc(u.id) + '">' + (on ? 'اخترتها ✓' : 'تابع') + '</button></div></li>';
+    });
+    h += '</ul></section>' + gateCard() + pendBar();
+    page(h);
+    $('areasel').addEventListener('change', function () { viewUnisPublic(this.value); });
+  }
+  function viewUniPublic(id) {
+    var u = uniById(id); if (!u) return location.hash = '#/unis';
+    var h = back('#/unis', 'الجامعات') + '<h1>' + esc(u.name) + '</h1><ul class="list">';
+    TOPICS.forEach(function (t) { h += '<li><a class="row-link" href="#/u/' + esc(id) + '/' + t.id + '">' + esc(t.name) + '</a></li>'; });
+    h += '</ul>' + gateCard() + pendBar();
+    page(h);
+  }
+  async function viewTopicPublic(uid, tid) {
+    loading();
+    var rows = []; try { rows = await raw('POST', '/rest/v1/rpc/public_posts', { p_uni: uid, p_topic: tid }) || []; } catch (e) {}
+    var h = back('#/u/' + uid, uniName(uid)) + '<h1>' + esc(topicName(tid)) + '</h1><p class="muted">' + esc(uniName(uid)) + '</p>' + gateCard();
+    if (!rows.length) h += '<p class="muted">لسه مفيش أسئلة هنا. سجل واكتب أول سؤال.</p>';
+    rows.forEach(function (p) {
+      h += '<article class="post"><div class="post-head"><span class="muted">' + ago(p.created_at) + '</span>' + tags(p) + '</div><p class="post-text">' + esc(p.body) + '</p><p class="muted small-note">' + (p.replies ? p.replies + ' ردود. ' : '') + '<a href="#/signup">سجل عشان ' + (p.replies ? 'تتابع الردود وترد' : 'تفضل أول واحد يرد') + '</a></p></article>';
+    });
+    h += pendBar();
+    page(h);
+  }
+
+  // ---------- دخول بالإيميل (كود 6 أرقام، مفيش كلمة سر) ----------
+  function sendOtp(email, nick) {
+    var body = { email: email, create_user: true };
+    if (nick) body.data = { nickname: nick };
+    return raw('POST', '/auth/v1/otp', body);
+  }
+  function emailOk(em) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em); }
+  var SEND_ERR = 'حصل ضغط على الشبكة، جرب تاني بعد شوية.';
+  function viewLogin(mode) {
+    mode = mode || 'login';
+    var su = mode === 'signup';
+    page('<section class="entry-hero"><div class="entry-logo"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M24 9 3 19l21 10 17-8v11h3V19z" fill="#0f2557"/><path d="M12 26v8c0 3 5.4 6 12 6s12-3 12-6v-8l-12 5.6z" fill="#0f2557"/></svg></div><h1>اسأل واعرف قبل ما تختار</h1><p class="entry-sub">لطلاب الجامعات والثانوية العامة وأولياء الأمور.</p>' +
+      '<ul class="entry-points"><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ff8a5c"/><path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#0b1426" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> باسم مستعار، بدون رقم تليفون</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ff8a5c"/><path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#0b1426" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> المنشورات بتتفلتر تلقائيا</li></ul><p class="member-count" hidden></p></section>' +
+      '<section class="card entry-card"><div class="entry-tabs" role="tablist"><button type="button" role="tab" class="' + (su ? '' : 'on') + '" aria-selected="' + (!su) + '" data-act="to-login">دخول</button><button type="button" role="tab" class="' + (su ? 'on' : '') + '" aria-selected="' + su + '" data-act="to-signup">حساب جديد</button></div><form id="lf" novalidate>' +
+      (su ? '<label>اسمك المستعار (اتختارلك اسم، عدّله لو حابب)<input type="text" id="nick" autocomplete="username" maxlength="24" autocapitalize="off" value="' + esc(genNick()) + '"></label><button class="btn link small" type="button" id="rn">غيّر الاسم</button>' : '') +
+      '<label>الإيميل<input type="email" id="em" dir="ltr" autocomplete="email" inputmode="email" autocapitalize="off"></label>' +
+      '<p class="muted small-note">هنبعتلك كود من 6 أرقام على إيميلك عشان تدخل. مفيش كلمة سر، والإيميل للدخول بس: محدش بيشوفه ومنبعتش رسايل تانية.</p>' +
+      (su ? '<p class="muted small-note">اختياري (بيحمي الرسايل الخاصة):</p>' + chipRadios('sg', [['male', 'ذكر'], ['female', 'أنثى'], ['', 'بدون']]) : '') +
+      '<p class="error" id="lerr" role="alert"></p>' +
+      '<button class="btn primary block entry-go" type="submit">ابعت الكود</button></form>' +
+      (su ? '' : '<button class="btn link block" type="button" data-act="legacy">حسابك قديم بالاسم المستعار وكلمة سر؟ ادخل من هنا</button>') +
+      '</section>' +
+      '<p class="muted entry-about"><a href="#/about">فايدة التطبيق وشروطه</a></p>');
+    if ($('rn')) $('rn').addEventListener('click', function () { $('nick').value = genNick(); });
+    $('lf').addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var em = $('em').value.trim().toLowerCase(), er = $('lerr'); er.textContent = '';
+      var n = null;
+      if (su) {
+        n = $('nick').value.trim();
+        if (n.length < 3 || n.length > 24 || !/^[\p{L}\p{N}_.\-]+$/u.test(n)) { er.textContent = 'الاسم المستعار 3 إلى 24 حرف: حروف وأرقام و _ - . بس.'; return; }
+        if (hasContact(n)) { er.textContent = 'الاسم مينفعش يكون رقم تليفون أو إيميل.'; return; }
+      }
+      if (!emailOk(em)) { er.textContent = 'اكتب إيميل صحيح.'; return; }
+      var g = su ? radioVal('sg') : '';
+      try { await sendOtp(em, n); } catch (e) { er.textContent = SEND_ERR; return; }
+      viewCode(em, n, g);
+    });
+  }
+  function viewCode(email, nick, gender) {
+    page('<section class="card"><h2>اكتب الكود</h2><p>بعتنا كود من 6 أرقام على <strong dir="ltr">' + esc(email) + '</strong>. لو مش لاقيه شوف رسايل السبام.</p><form id="cf" novalidate>' +
+      '<label>الكود<input type="text" id="cc" dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="6" style="text-align:center;letter-spacing:6px;font-size:1.4rem"></label>' +
+      '<p class="error" id="ce" role="alert"></p><button class="btn primary block" type="submit">تأكيد</button></form>' +
+      '<button class="btn link block" type="button" id="rs">ما وصلش؟ ابعت كود جديد</button>' +
+      '<button class="btn secondary block" type="button" data-act="to-login">رجوع</button></section>');
+    $('cf').addEventListener('submit', async function (ev) {
+      ev.preventDefault(); var er = $('ce'); er.textContent = '';
+      var t = normDigits($('cc').value).replace(/\D/g, '');
+      if (t.length !== 6) { er.textContent = 'الكود 6 أرقام.'; return; }
+      try {
+        var j = await raw('POST', '/auth/v1/verify', { type: 'email', email: email, token: t });
+        saveSess({ access_token: j.access_token, refresh_token: j.refresh_token, user_id: j.user.id });
+        try { localStorage.removeItem('tg-legacy'); } catch (e0) {}
+        await loadMe();
+        await applyPending();
+        if (gender && S.me) { try { await api('PATCH', 'profiles?id=eq.' + S.sess.user_id, { gender: gender }); await loadMe(); } catch (e1) {} }
+        setNav(); toast('أهلا بيك!'); location.hash = '#/unis'; route();
+      } catch (e) {
+        er.textContent = /expired|invalid/i.test(e.message) ? 'الكود غلط أو خلص. اطلب كود جديد.' : SEND_ERR;
+      }
+    });
+    $('rs').addEventListener('click', async function () {
+      try { await sendOtp(email, nick); toast('اتبعت كود جديد.'); } catch (e) { toast(SEND_ERR); }
+    });
+  }
+  function viewLegacy() {
+    page('<section class="card"><h2>دخول بالاسم المستعار</h2><p class="muted">للحسابات القديمة بس (اللي اتعملت قبل دخول الإيميل).</p><form id="lf" novalidate>' +
+      '<label>الاسم المستعار<input type="text" id="nick" autocomplete="username" autocapitalize="off"></label>' +
+      '<label>كلمة السر<input type="password" id="pw" autocomplete="current-password"></label>' +
+      '<p class="error" id="lerr" role="alert"></p><button class="btn primary block" type="submit">دخول</button></form>' +
+      '<button class="btn link block" type="button" data-act="forgot">نسيت كلمة السر؟</button>' +
+      '<button class="btn secondary block" type="button" data-act="to-login">رجوع</button></section>');
+    $('lf').addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var n = $('nick').value.trim(), p = $('pw').value, er = $('lerr'); er.textContent = '';
+      try {
+        var j = await raw('POST', '/auth/v1/token?grant_type=password', { email: await emailFor(n), password: p });
+        saveSess({ access_token: j.access_token, refresh_token: j.refresh_token, user_id: j.user.id });
+        try { localStorage.setItem('tg-legacy', '1'); } catch (e0) {}
+        await loadMe(); await applyPending(); setNav(); location.hash = '#/unis'; route();
+      } catch (e) { er.textContent = friendly(e); }
+    });
+  }
+
+
+  function viewForgot() {
+    page('<section class="card"><h2>نسيت كلمة السر</h2><p class="muted">اكتب اسمك المستعار وكود الاسترجاع اللي خدته وقت التسجيل، وكلمة سر جديدة.</p><form id="ff" novalidate>' +
+      '<label>الاسم المستعار<input type="text" id="fn" autocapitalize="off"></label><label>كود الاسترجاع<input type="text" id="fc" dir="ltr" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX"></label>' +
+      '<label>كلمة سر جديدة (٦ حروف أو أرقام أو رموز)<input type="password" id="fp" autocomplete="new-password"></label><p class="error" id="fe" role="alert"></p>' +
+      '<button class="btn primary block" type="submit">استرجاع الحساب</button></form><p class="muted small-note">لو ضاع الكود ونسيت كلمة السر مفيش طريقة تانية، وهتحتاج حساب جديد.</p>' +
+      '<button class="btn secondary block" type="button" data-act="to-login">رجوع</button></section>');
+    $('ff').addEventListener('submit', async function (ev) {
+      ev.preventDefault(); var n = $('fn').value.trim(), c = $('fc').value.trim(), p = $('fp').value, er = $('fe'); er.textContent = '';
+      if (!n || c.replace(/[^A-Za-z0-9]/g, '').length < 16) { er.textContent = 'اكتب الاسم والكود كامل.'; return; }
+      if (p.length < 6) { er.textContent = 'كلمة السر 6 رموز على الأقل.'; return; }
+      try {
+        var ok = await raw('POST', '/rest/v1/rpc/recover_password', { nick: n, code: c, newpw: p });
+        if (ok !== true) { er.textContent = 'الاسم أو الكود غلط (أو محاولات كتير، جرب بعد ساعة).'; return; }
+        var j = await raw('POST', '/auth/v1/token?grant_type=password', { email: await emailFor(n), password: p });
+        saveSess({ access_token: j.access_token, refresh_token: j.refresh_token, user_id: j.user.id });
+        await loadMe(); var nc = await issueCode(); setNav();
+        showCode(nc, function () { location.hash = '#/unis'; route(); });
+      } catch (e) { er.textContent = /rate|attempt|many/i.test(e.message) ? 'محاولات كتير. جرب بعد ساعة.' : friendly(e); }
+    });
+  }
+
+  // ---------- الجامعات ----------
+  function viewUnis(areaId) {
+    var f = follow(), main = S.me.main_uni;
+    areaId = areaId || (main && uniById(main) ? uniById(main).area : AREAS[1].id);
+    var h = '<h1>الجامعات</h1><p class="member-count" hidden></p><section class="card"><h2>جامعاتي (' + f.length + ')</h2>';
+    if (!f.length) h += '<p class="muted">اتابع جامعة أو أكتر من القايمة اللي تحت. أول واحدة هتبقى الأساسية.</p>';
+    else { h += '<nav class="chips">'; f.forEach(function (id) { h += '<a class="chip' + (id === main ? ' on' : '') + '" href="#/u/' + esc(id) + '">' + (id === main ? '★ ' : '') + esc(uniName(id)) + '</a>'; }); h += '</nav><p class="muted small-note">النجمة = الجامعة الأساسية. اضغط على أي جامعة تحت لتغيير الأساسية.</p>'; }
+    h += '</section><section class="card"><h2>المنطقة</h2><select id="areasel">';
+    AREAS.forEach(function (a) { h += '<option value="' + a.id + '"' + (a.id === areaId ? ' selected' : '') + '>' + esc(a.name) + '</option>'; });
+    h += '</select><ul class="list">';
+    UNIVERSITIES.filter(function (u) { return u.area === areaId; }).forEach(function (u) {
+      var on = f.indexOf(u.id) >= 0;
+      h += '<li><a class="row-link" href="#/u/' + esc(u.id) + '">' + esc(u.name) + '</a><div class="actions"><button class="btn small ' + (on ? 'secondary' : 'primary') + '" type="button" data-act="follow" data-id="' + esc(u.id) + '">' + (on ? 'إلغاء المتابعة' : 'تابع') + '</button>' + (on && u.id !== main ? '<button class="btn small secondary" type="button" data-act="setmain" data-id="' + esc(u.id) + '">خليها الأساسية</button>' : '') + '</div></li>';
+    });
+    h += '</ul></section>' + '<div class="tiles"><a class="tile" href="#/groups"><strong>مجموعات المذاكرة</strong><small>لكل جامعة</small></a>' +
+      '<a class="tile" href="#/housing"><strong>سكن وشركاء</strong><small>ذكور مع ذكور وإناث مع إناث</small></a>' +
+      '<a class="tile" href="#/chats"><strong>رسايل الطلبة</strong><small>بالموافقة</small></a>' +
+      '<a class="tile" href="#/about"><strong>فايدة التطبيق وشروطه</strong><small>اقرا الأول</small></a></div>' + shareCard();
+    page(h);
+    $('areasel').addEventListener('change', function () { viewUnis(this.value); });
+  }
+  async function saveFollow(list, main) {
+    var m = main && list.indexOf(main) >= 0 ? main : (list[0] || null);
+    await api('PATCH', 'profiles?id=eq.' + S.me.id, { follow: list, main_uni: m });
+    await loadMe();
+  }
+
+  function viewUni(id) {
+    var u = uniById(id); if (!u) return location.hash = '#/unis';
+    var h = back('#/unis', 'الجامعات') + '<h1>' + esc(u.name) + '</h1><ul class="list">';
+    TOPICS.forEach(function (t) { h += '<li><a class="row-link" href="#/u/' + esc(id) + '/' + t.id + '">' + esc(t.name) + '</a></li>'; });
+    h += '</ul><div class="tiles"><a class="tile" href="#/groups/' + esc(id) + '"><strong>مجموعات المذاكرة</strong><small>' + esc(u.name) + '</small></a></div>';
+    page(h);
+  }
+
+  // ---------- المنشورات ----------
+  async function viewTopic(uid, tid, fc, fy) {
+    loading(); fc = fc || ''; fy = fy || '';
+    var posts = await api('GET', 'posts?uni=eq.' + encodeURIComponent(uid) + '&topic=eq.' + encodeURIComponent(tid) + (fc ? '&college=eq.' + fc : '') + (fy ? '&year=eq.' + fy : '') + '&select=id,body,author,created_at,hidden,college,year&order=created_at.desc&limit=50');
+    var ids = posts.map(function (p) { return p.id; }), reps = [];
+    if (ids.length) reps = await api('GET', 'replies?post_id=in.(' + ids.join(',') + ')&select=id,post_id,body,author,created_at,hidden&order=created_at.asc');
+    var nm = await names(posts.map(function (p) { return p.author; }).concat(reps.map(function (r) { return r.author; })));
+    var f = follow(), h = back('#/u/' + uid, uniName(uid)) + '<h1>' + esc(topicName(tid)) + '</h1><p class="muted">' + esc(uniName(uid)) + '</p>';
+    h += '<section class="card"><h2>فلتر</h2><div class="actions"><select id="fc"><option value="">كل الكليات</option>' + colOpts(fc) + '</select><select id="fy">' + yearOpts(fy) + '</select></div><p class="muted small-note">قايمة كليات عامة. مش معناها إن كل جامعة فيها كل كلية.</p></section>';
+    h += '<section class="card"><h2>اسأل أو شارك</h2><form id="pf" novalidate><div class="actions"><label>الكلية<select id="pc">' + colOpts(fc || 'general') + '</select></label><label>السنة<select id="py">' + yearOpts(fy) + '</select></label></div><label>سؤالك أو مشاركتك (من غير أرقام تليفون أو إيميلات أو لينكات)<textarea id="pbody" rows="3" maxlength="500"></textarea></label>';
+    var opts = f.slice(); if (opts.indexOf(uid) < 0) opts.unshift(uid);
+    if (opts.length > 1) { h += '<fieldset class="choice-group"><legend>انشر في (لحد 3)</legend>'; opts.forEach(function (o) { h += '<label class="radio"><input type="checkbox" name="pu" value="' + esc(o) + '"' + (o === uid ? ' checked' : '') + '> ' + esc(uniName(o)) + '</label>'; }); h += '</fieldset>'; }
+    h += '<p class="error" id="perr" role="alert"></p><button class="btn primary block" type="submit">انشر</button></form><p class="muted small-note">المنشور بيظهر على طول. بيتفلتر تلقائيا ومفيش مراجعة بشرية قبله.</p></section>';
+    if (!posts.length) h += emptyNote(true);
+    posts.forEach(function (p) {
+      h += '<article class="post"><div class="post-head"><strong>' + esc(nm[p.author] || '...') + '</strong> <span class="muted">' + ago(p.created_at) + '</span>' + tags(p) + hiddenTag(p) + '</div><p class="post-text">' + esc(p.body) + '</p>' + waitNote(p, reps);
+      reps.filter(function (r) { return r.post_id === p.id; }).forEach(function (r) {
+        h += '<div class="card" style="margin:6px 0 6px 0"><div class="post-head"><strong>' + esc(nm[r.author] || '...') + '</strong> <span class="muted">' + ago(r.created_at) + '</span>' + hiddenTag(r) + '</div><p class="post-text">' + esc(r.body) + '</p><div class="post-actions">' + reportBtn('reply', r.id, r.body) + (r.author === S.me.id ? '<button class="btn link small" type="button" data-act="del" data-t="replies" data-id="' + r.id + '">امسح</button>' : '') + '</div></div>';
+      });
+      h += '<form class="rf" data-post="' + p.id + '" novalidate><input type="text" maxlength="300" placeholder="اكتب ردك..." aria-label="رد"><button class="btn secondary small" type="submit">رد</button></form>';
+      h += '<div class="post-actions"><button class="btn share small" type="button" data-act="share-post" data-id="' + p.id + '" data-u="' + esc(uid) + '" data-t="' + esc(tid) + '">شارك</button>' + reportBtn('post', p.id, p.body) + (p.author === S.me.id ? '<button class="btn link small" type="button" data-act="del" data-t="posts" data-id="' + p.id + '">امسح</button>' : '') + '</div></article>';
+    });
+    page(h);
+    var refilter = function () { location.hash = '#/u/' + uid + '/' + tid + '/' + ($('fc').value || '-') + '/' + ($('fy').value || '-'); };
+    $('fc').addEventListener('change', refilter); $('fy').addEventListener('change', refilter);
+    $('pf').addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var b = $('pbody').value.trim(), er = $('perr'); er.textContent = '';
+      if (!b) { er.textContent = 'اكتب حاجة الأول.'; return; }
+      var sel = [].slice.call(document.querySelectorAll('input[name=pu]:checked')).map(function (x) { return x.value; });
+      if (!sel.length) sel = [uid];
+      if (sel.length > 3) { er.textContent = 'اختار 3 جامعات كحد أقصى.'; return; }
+      try {
+        var res = await api('POST', 'posts', sel.map(function (u) { return { uni: u, topic: tid, body: b, college: $('pc').value, year: $('py').value ? parseInt($('py').value, 10) : null }; }), 'return=representation');
+        if (res.some(function (r) { return r.hidden; })) { toast('المنشور ما اتنشرش: فيه رقم تليفون أو إيميل أو لينك، أو محتوى ممنوع (دين، سياسة، طلب تبرعات).'); } else toast('اتنشر.');
+        viewTopic(uid, tid).catch(showErr);
+      } catch (e) { er.textContent = friendly(e); }
+    });
+    [].forEach.call(document.querySelectorAll('form.rf'), function (fm) {
+      fm.addEventListener('submit', async function (ev) {
+        ev.preventDefault();
+        var inp = fm.querySelector('input'), b = inp.value.trim(); if (!b) return;
+        try {
+          var res = await api('POST', 'replies', { post_id: fm.getAttribute('data-post'), body: b }, 'return=representation');
+          toast(res[0] && res[0].hidden ? 'الرد ما اتنشرش: فيه رقم تليفون أو إيميل أو لينك، أو محتوى ممنوع (دين، سياسة، طلب تبرعات).' : 'اتبعت الرد.');
+          viewTopic(uid, tid).catch(showErr);
+        } catch (e) { toast(friendly(e)); }
+      });
+    });
+  }
+
+  // ---------- المجموعات ----------
+  async function viewGroups(uid) {
+    var f = follow(); uid = uid || S.me.main_uni || f[0];
+    if (!uid) return page(back('#/unis', 'الجامعات') + '<h1>مجموعات المذاكرة</h1><p class="notice">اتابع جامعة الأول.</p><a class="btn primary block" href="#/unis">اختار جامعة</a>');
+    loading();
+    var gs = await api('GET', 'groups?uni=eq.' + encodeURIComponent(uid) + '&select=id,name,subject,creator,created_at,hidden,college,year&order=created_at.desc&limit=50');
+    var mem = gs.length ? await api('GET', 'group_members?group_id=in.(' + gs.map(function (g) { return g.id; }).join(',') + ')&select=group_id,user_id') : [];
+    var opts = f.slice(); if (opts.indexOf(uid) < 0) opts.unshift(uid);
+    var h = back('#/unis', 'الجامعات') + '<h1>مجموعات المذاكرة</h1><select id="gu">' + opts.map(function (o) { return '<option value="' + esc(o) + '"' + (o === uid ? ' selected' : '') + '>' + esc(uniName(o)) + '</option>'; }).join('') + '</select>';
+    h += '<section class="card"><h2>عمل مجموعة جديدة</h2><form id="gf" novalidate><label>اسم المجموعة<input type="text" id="gname" maxlength="50"></label><label>المادة أو الموضوع<input type="text" id="gsub" maxlength="60"></label><div class="actions"><label>الكلية<select id="gc">' + colOpts('general') + '</select></label><label>السنة<select id="gy">' + yearOpts('') + '</select></label></div><p class="error" id="gerr" role="alert"></p><button class="btn primary block" type="submit">اعمل المجموعة</button></form></section>';
+    if (!gs.length) h += emptyNote(false);
+    gs.forEach(function (g) {
+      var ms = mem.filter(function (m) { return m.group_id === g.id; }), joined = ms.some(function (m) { return m.user_id === S.me.id; });
+      h += '<article class="card"><h3>' + esc(g.name) + tags(g) + hiddenTag(g) + '</h3><p class="muted">' + esc(g.subject) + ' · ' + ms.length + ' عضو</p><div class="actions">' +
+        (joined ? '<a class="btn primary small" href="#/g/' + g.id + '">افتح</a><button class="btn secondary small" type="button" data-act="leave" data-id="' + g.id + '" data-u="' + esc(uid) + '">اطلع</button>' : '<button class="btn primary small" type="button" data-act="join" data-id="' + g.id + '" data-u="' + esc(uid) + '">انضم</button>') + reportBtn('group', g.id, g.name + ' - ' + g.subject) + '</div></article>';
+    });
+    page(h);
+    $('gu').addEventListener('change', function () { location.hash = '#/groups/' + this.value; });
+    $('gf').addEventListener('submit', async function (ev) {
+      ev.preventDefault(); var n = $('gname').value.trim(), s = $('gsub').value.trim(), er = $('gerr'); er.textContent = '';
+      if (!n || !s) { er.textContent = 'اكتب الاسم والمادة.'; return; }
+      try {
+        var r = await api('POST', 'groups', { uni: uid, name: n, subject: s, college: $('gc').value, year: $('gy').value ? parseInt($('gy').value, 10) : null }, 'return=representation');
+        if (r[0].hidden) { er.textContent = 'المجموعة ما اتعملتش: فيها رقم تليفون أو إيميل أو لينك.'; return; }
+        await api('POST', 'group_members', { group_id: r[0].id });
+        location.hash = '#/g/' + r[0].id;
+      } catch (e) { er.textContent = friendly(e); }
+    });
+  }
+  async function viewGroup(id) {
+    loading();
+    var g = (await api('GET', 'groups?id=eq.' + id + '&select=id,name,subject,uni'))[0];
+    if (!g) return page(back('#/groups', 'المجموعات') + '<p class="notice">المجموعة مش موجودة.</p>');
+    page(back('#/groups/' + g.uni, 'المجموعات') + '<h1>' + esc(g.name) + '</h1><p class="muted">' + esc(g.subject) + '</p><div id="msgs"></div>' +
+      '<form id="mf" class="rf" novalidate><input type="text" id="mbody" maxlength="400" placeholder="اكتب رسالة للمجموعة..."><button class="btn primary small" type="submit">ابعت</button></form><p class="muted small-note">من غير أرقام أو إيميلات أو لينكات. الرسايل بتظهر على طول وبتتفلتر تلقائيا.</p>');
+    var load = async function () {
+      try {
+        var ms = await api('GET', 'group_msgs?group_id=eq.' + id + '&select=id,body,author,created_at,hidden&order=created_at.asc&limit=200');
+        var nm = await names(ms.map(function (m) { return m.author; }));
+        var el = $('msgs'); if (!el) return;
+        el.innerHTML = ms.length ? ms.map(function (m) { return '<div class="post"><div class="post-head"><strong>' + esc(nm[m.author] || '...') + '</strong> <span class="muted">' + ago(m.created_at) + '</span>' + hiddenTag(m) + '</div><p class="post-text">' + esc(m.body) + '</p><div class="post-actions">' + (m.author === S.me.id ? '' : reportBtn('gmsg', m.id, m.body)) + '</div></div>'; }).join('') : '<p class="muted">ابدأ المحادثة.</p>';
+      } catch (e) {}
+    };
+    await load(); timers.push(setInterval(load, 15000));
+    $('mf').addEventListener('submit', async function (ev) {
+      ev.preventDefault(); var b = $('mbody').value.trim(); if (!b) return;
+      try { var r = await api('POST', 'group_msgs', { group_id: id, body: b }, 'return=representation'); $('mbody').value = ''; if (r[0].hidden) toast('الرسالة ما اتبعتتش: فيها رقم تليفون أو إيميل أو لينك.'); load(); } catch (e) { toast(friendly(e)); }
+    });
+  }
+
+  // ---------- السكن ----------
+  async function viewHousing(areaId, gf) {
+    gf = gf || '';
+    areaId = areaId || (S.me.area && AREAS.some(function (a) { return a.id === S.me.area; }) ? S.me.area : AREAS[1].id);
+    loading();
+    var rows = await api('GET', 'housing?area=eq.' + encodeURIComponent(areaId) + '&select=*&order=created_at.desc&limit=50');
+    if (gf) rows = rows.filter(function (r) { return r.gender === gf; });
+    var nm = await names(rows.map(function (r) { return r.author; }));
+    var h = back('#/unis', 'الجامعات') + '<h1>سكن وشركاء</h1><select id="ha">' + AREAS.map(function (a) { return '<option value="' + a.id + '"' + (a.id === areaId ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select>' +
+      '<label>اعرض إعلانات<select id="hgf"><option value="">الكل</option><option value="male"' + (gf === 'male' ? ' selected' : '') + '>ذكور بس</option><option value="female"' + (gf === 'female' ? ' selected' : '') + '>إناث بس</option></select></label>';
+    h += '<section class="card"><h2>انشر إعلان</h2><form id="hf" novalidate><label>النوع<select id="hk"><option value="seek">بدور على سكن أو شريك</option><option value="offer">عندي سكن أو سرير</option></select></label>' +
+      '<label>الميزانية الشهرية بالجنيه (اختياري)<input type="text" inputmode="numeric" id="hb"></label>' +
+      '<label>النوع (اختياري، بيظهر في الإعلان)<select id="hg"><option value="">بدون</option><option value="male">ذكر</option><option value="female">أنثى</option></select></label>' +
+      '<label>التفاصيل (من غير أرقام أو إيميلات أو لينكات أو عنوان دقيق)<textarea id="hbody" rows="3" maxlength="300"></textarea></label><p class="error" id="herr" role="alert"></p><button class="btn primary block" type="submit">انشر</button></form></section>';
+    if (!rows.length) h += emptyNote(false);
+    rows.forEach(function (r) {
+      h += '<article class="card"><div class="post-head"><strong>' + esc(nm[r.author] || '...') + '</strong> <span class="tag">' + (r.kind === 'offer' ? 'عندي سكن' : 'بدور على سكن') + '</span>' + (r.gender ? ' <span class="tag">' + (r.gender === 'male' ? 'ذكر' : 'أنثى') + '</span>' : '') + hiddenTag(r) + '</div>' +
+        '<p class="post-text">' + esc(r.body) + '</p><p class="muted">' + (r.budget != null ? 'الميزانية: ' + r.budget + ' جنيه · ' : '') + ago(r.created_at) + '</p><div class="actions">' +
+        (r.author === S.me.id ? '<button class="btn link small" type="button" data-act="del" data-t="housing" data-id="' + r.id + '">امسح</button>' : '<button class="btn primary small" type="button" data-act="dmreq" data-id="' + r.author + '">ابعت طلب رسالة</button>' + reportBtn('housing', r.id, r.body)) + '</div></article>';
+    });
+    page(h);
+    $('ha').addEventListener('change', function () { viewHousing(this.value, gf).catch(showErr); });
+    $('hgf').addEventListener('change', function () { viewHousing(areaId, this.value).catch(showErr); });
+    $('hf').addEventListener('submit', async function (ev) {
+      ev.preventDefault(); var b = $('hbody').value.trim(), er = $('herr'); er.textContent = '';
+      if (!b) { er.textContent = 'اكتب التفاصيل.'; return; }
+      var bud = normDigits($('hb').value).replace(/[^\d]/g, ''), rec = { kind: $('hk').value, area: areaId, body: b };
+      if (bud) rec.budget = parseInt(bud, 10); if ($('hg').value) rec.gender = $('hg').value;
+      try { var r = await api('POST', 'housing', rec, 'return=representation'); toast(r[0].hidden ? 'الإعلان ما اتنشرش: فيه رقم تليفون أو إيميل أو لينك، أو محتوى ممنوع (دين، سياسة، طلب تبرعات).' : 'اتنشر.'); viewHousing(areaId).catch(showErr); } catch (e) { er.textContent = friendly(e); }
+    });
+  }
+
+  // ---------- الرسايل ----------
+  async function viewChats() {
+    loading();
+    var ts = await api('GET', 'dm_threads?select=*&order=created_at.desc&limit=60');
+    var nm = await names(ts.map(function (t) { return t.a === S.me.id ? t.b : t.a; }));
+    var inc = ts.filter(function (t) { return t.b === S.me.id && t.status === 'requested'; }), acc = ts.filter(function (t) { return t.status === 'accepted'; }), out = ts.filter(function (t) { return t.a === S.me.id && t.status === 'requested'; });
+    var h = back('#/unis', 'الجامعات') + '<h1>رسايل الطلبة</h1><p class="muted">أي حد يبعتلك طلب الأول، ولازم توافق قبل أي رسايل. تقدر تحظر أي حد. مفيش دليل أسماء: الطلب بيبدأ من إعلان سكن. الطلب بيتقبل بس بين نفس النوع المعلن، أو نفس الجامعة الأساسية ونفس السنة لو النوع مش معلن.</p>';
+    h += '<section class="card"><h2>طلبات وصلتلك (' + inc.length + ')</h2>';
+    inc.forEach(function (t) { h += '<div class="post"><strong>' + esc(nm[t.a] || '...') + '</strong><p class="post-text">' + esc(t.first_msg) + '</p><div class="actions"><button class="btn primary small" type="button" data-act="dmacc" data-id="' + t.id + '">موافق</button><button class="btn secondary small" type="button" data-act="dmdec" data-id="' + t.id + '">رفض</button></div></div>'; });
+    if (!inc.length) h += '<p class="muted">مفيش.</p>';
+    h += '</section><section class="card"><h2>محادثاتي</h2>';
+    acc.forEach(function (t) { h += '<a class="row-link" href="#/dm/' + t.id + '">' + esc(nm[t.a === S.me.id ? t.b : t.a] || '...') + '</a>'; });
+    if (!acc.length) h += emptyNote(false);
+    h += '</section>';
+    if (out.length) h += '<section class="card"><h2>طلبات بعتها (' + out.length + ')</h2>' + out.map(function (t) { return '<p>' + esc(nm[t.b] || '...') + ' <span class="tag">مستني الموافقة</span></p>'; }).join('') + '</section>';
+    page(h);
+  }
+  async function viewDm(id) {
+    loading();
+    var t = (await api('GET', 'dm_threads?id=eq.' + id + '&select=*'))[0];
+    if (!t || t.status !== 'accepted') return page(back('#/chats', 'الرسايل') + '<p class="notice">المحادثة مش متاحة.</p>');
+    var other = t.a === S.me.id ? t.b : t.a, nm = await names([other]);
+    page(back('#/chats', 'الرسايل') + '<h1>' + esc(nm[other] || '...') + '</h1><div class="actions"><button class="btn secondary small" type="button" data-act="block" data-id="' + other + '">حظر</button></div><div id="msgs"></div>' +
+      '<form id="mf" class="rf" novalidate><input type="text" id="mbody" maxlength="300" placeholder="اكتب رسالة..."><button class="btn primary small" type="submit">ابعت</button></form><p class="muted small-note">من غير أرقام أو إيميلات أو لينكات.</p>');
+    var load = async function () {
+      try {
+        var ms = await api('GET', 'dm_msgs?thread_id=eq.' + id + '&select=id,body,author,created_at,hidden&order=created_at.asc&limit=200');
+        var el = $('msgs'); if (!el) return;
+        el.innerHTML = ms.length ? ms.map(function (m) { var me = m.author === S.me.id; return '<div class="post"><div class="post-head"><strong>' + (me ? 'أنا' : esc(nm[other] || '...')) + '</strong> <span class="muted">' + ago(m.created_at) + '</span>' + hiddenTag(m) + '</div><p class="post-text">' + esc(m.body) + '</p>' + (me ? '' : '<div class="post-actions">' + reportBtn('dm', m.id, m.body) + '</div>') + '</div>'; }).join('') : '<p class="muted">ابدأ المحادثة.</p>';
+      } catch (e) {}
+    };
+    await load(); timers.push(setInterval(load, 15000));
+    $('mf').addEventListener('submit', async function (ev) {
+      ev.preventDefault(); var b = $('mbody').value.trim(); if (!b) return;
+      try { var r = await api('POST', 'dm_msgs', { thread_id: id, body: b }, 'return=representation'); $('mbody').value = ''; if (r[0].hidden) toast('الرسالة ما اتبعتتش: فيها رقم تليفون أو إيميل أو لينك.'); load(); } catch (e) { toast(friendly(e)); }
+    });
+  }
+
+  // ---------- حسابي ----------
+  function viewMe() {
+    var legacy = false; try { legacy = localStorage.getItem('tg-legacy') === '1'; } catch (e) {}
+    page(back('#/unis', 'الجامعات') + '<h1>حسابي</h1><section class="card"><p>الاسم المستعار: <strong>' + esc(S.me.nickname) + '</strong></p><p class="muted">النوع: ' + (S.me.gender === 'male' ? 'ذكر' : S.me.gender === 'female' ? 'أنثى' : 'غير معلن') + ' · السنة: ' + (S.me.year || 'غير معلنة') + '</p>' +
+      '<label>النوع<select id="mg"><option value="">بدون</option><option value="male">ذكر</option><option value="female">أنثى</option></select></label>' +
+      '<label>السنة الدراسية<select id="my"><option value="">غير معلنة</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>' +
+      '<button class="btn secondary block" type="button" id="msv">احفظ</button>' +
+      (legacy ? '<p class="muted small-note" id="rcs"></p><button class="btn secondary block" type="button" id="rcn">كود استرجاع جديد</button>' +
+      '<form id="pwf" novalidate><label>كلمة سر جديدة (٦ حروف أو أرقام أو رموز)<input type="password" id="npw" autocomplete="new-password"></label><p class="error" id="pwe" role="alert"></p><button class="btn secondary block" type="submit">غيّر كلمة السر</button></form>'
+      : '<p class="muted small-note">الدخول بكود على إيميلك، مفيش كلمة سر ولا كود استرجاع.</p>') +
+      '<a class="btn secondary block" href="#/problem">بلّغ عن مشكلة</a><button class="btn danger block" type="button" data-act="logout">خروج</button></section>');
+    $('mg').value = S.me.gender || ''; $('my').value = S.me.year || '';
+    $('msv').addEventListener('click', async function () { try { await api('PATCH', 'profiles?id=eq.' + S.me.id, { gender: $('mg').value || null, year: $('my').value ? parseInt($('my').value, 10) : null }); await loadMe(); toast('اتحفظ.'); } catch (e) { toast(friendly(e)); } });
+    if (legacy) {
+      api('POST', 'rpc/has_recovery', {}).then(function (h) { $('rcs').textContent = h === true ? 'كود الاسترجاع: متفعّل.' : 'كود الاسترجاع: مش متفعّل. اعمل واحد جديد.'; }).catch(function () {});
+      $('rcn').addEventListener('click', async function () { if (!confirm('الكود القديم هيبطل. تكمل؟')) return; try { var c = await issueCode(); showCode(c, function () { location.hash = '#/me'; route(); }); } catch (e) { toast(friendly(e)); } });
+      $('pwf').addEventListener('submit', async function (ev) {
+        ev.preventDefault(); var p = $('npw').value; if (p.length < 6) { $('pwe').textContent = 'كلمة السر 6 رموز على الأقل.'; return; }
+        try { await raw('PUT', '/auth/v1/user', { password: p }, null, S.sess.access_token); toast('اتغيرت كلمة السر.'); $('npw').value = ''; } catch (e) { $('pwe').textContent = friendly(e); }
+      });
+    }
+  }
+
+  // ---------- الإدارة ----------
+  var KT = { post: 'posts', reply: 'replies', housing: 'housing', gmsg: 'group_msgs', dm: 'dm_msgs', group: 'groups' };
+  var KN = { post: 'منشور', reply: 'رد', housing: 'إعلان سكن', gmsg: 'رسالة مجموعة', dm: 'رسالة خاصة', group: 'مجموعة' };
+  async function viewAdmin() {
+    if (!S.me.is_admin) return location.hash = '#/unis';
+    loading();
+    var rs = await api('GET', 'reports?status=eq.open&select=*&order=created_at.desc&limit=100');
+    var h = back('#/unis', 'الجامعات') + '<h1>البلاغات (' + rs.length + ')</h1><p class="muted">المحتوى بيظهر على طول، وبيتخفى لوحده بعد 3 بلاغات من ناس مختلفة. هنا بتراجع المبلغ عنه بعدين.</p>';
+    if (!rs.length) h += '<p class="muted">مفيش بلاغات مفتوحة.</p>';
+    var bs = await api('GET', 'bug_reports?status=eq.open&select=*&order=created_at.desc&limit=100');
+    var bh = '<h2>مشاكل تقنية (' + bs.length + ')</h2>' + (bs.length ? '' : '<p class="muted">مفيش مشاكل مفتوحة.</p>');
+    bs.forEach(function (b) { bh += '<article class="card"><p><span class="tag">' + (b.kind === 'delete' ? 'طلب مسح رسالة' : 'مشكلة في التطبيق') + '</span> <span class="muted">' + ago(b.created_at) + '</span></p><p class="muted">' + (b.where_text ? 'مكان الرسالة: ' + esc(b.where_text) + ' · ' : '') + 'صفحة: ' + esc(b.page || '') + (b.contact ? ' · تواصل: ' + esc(b.contact) : '') + '</p><p class="post-text">' + esc(b.message) + '</p><p class="muted small-note">' + esc(b.device || '') + '</p><div class="actions"><button class="btn link small" type="button" data-act="bug-close" data-id="' + b.id + '">تم</button></div></article>'; });
+    rs.forEach(function (r) {
+      h += '<article class="card"><p><span class="tag">' + esc(KN[r.kind] || r.kind) + '</span> <span class="muted">' + esc((REASONS[r.reason] || r.reason || '')) + ' · ' + ago(r.created_at) + '</span></p><p class="post-text">' + esc(r.snapshot || '') + '</p><div class="actions">' +
+        '<button class="btn danger small" type="button" data-act="ad-hide" data-k="' + r.kind + '" data-ref="' + r.ref_id + '" data-id="' + r.id + '">إخفاء</button>' +
+        '<button class="btn secondary small" type="button" data-act="ad-show" data-k="' + r.kind + '" data-ref="' + r.ref_id + '" data-id="' + r.id + '">إظهار وإغلاق</button>' +
+        '<button class="btn secondary small" type="button" data-act="ad-del" data-k="' + r.kind + '" data-ref="' + r.ref_id + '" data-id="' + r.id + '">مسح المحتوى</button>' +
+        '<button class="btn link small" type="button" data-act="ad-close" data-id="' + r.id + '">إغلاق البلاغ</button></div></article>';
+    });
+    page(h + bh);
+  }
+
+  // ---------- بلّغ عن مشكلة ----------
+  function viewProblem() {
+    page(back(S.me ? '#/unis' : '#/', 'رجوع') + '<h1>بلّغ عن مشكلة</h1><section class="card"><p class="muted">مش بنطلب اسمك. بنسجل بس الصفحة ونوع الجهاز عشان نعرف نصلّح.</p>' +
+      '<form id="bgf" novalidate><fieldset class="reasons"><legend>نوع البلاغ</legend><label class="radio"><input type="radio" name="bgk" value="app" checked> مشكلة في التطبيق</label><label class="radio"><input type="radio" name="bgk" value="delete"> طلب مسح رسالة</label></fieldset>' +
+      '<label id="bgwl" hidden>مكان الرسالة (اختياري، مثلا: شات أو منشور في جامعة كذا)<input type="text" id="bgw" maxlength="300" autocomplete="off"></label>' +
+      '<label>اكتب التفاصيل<textarea id="bgm" rows="5" maxlength="2000"></textarea></label>' +
+      '<label>طريقة تواصل (اختياري)<input type="text" id="bgc" maxlength="200" autocomplete="off"></label>' +
+      '<p class="error" id="bge" role="alert"></p><button class="btn primary block" type="submit">ابعت</button></form></section>');
+        var bgk = function () { return document.querySelector('input[name=bgk]:checked').value; };
+    Array.prototype.forEach.call(document.querySelectorAll('input[name=bgk]'), function (r) { r.addEventListener('change', function () { $('bgwl').hidden = bgk() !== 'delete'; }); });
+    $('bgf').addEventListener('submit', async function (ev) {
+      ev.preventDefault(); var m = $('bgm').value.trim(); if (m.length < 5) { $('bge').textContent = 'اكتب المشكلة في 5 حروف على الأقل.'; return; }
+      var c = $('bgc').value.trim();
+      try { await api('POST', 'bug_reports', { kind: bgk(), where_text: bgk() === 'delete' ? ($('bgw').value.trim().slice(0, 300) || null) : null, message: m, contact: c || null, page: (window.__lastPage || '').slice(0, 300) || null, device: (navigator.userAgent || '').slice(0, 400) }); toast('وصلت. شكرا.'); location.hash = S.me ? '#/unis' : '#/'; } catch (e) { $('bge').textContent = friendly(e); }
+    });
+  }
+
+  // ---------- فايدة التطبيق ----------
+  function viewAbout() {
+    page(back(S.me ? '#/unis' : '#/', 'رجوع') + '<h1>فايدة التطبيق وشروطه</h1>' +
+      '<section class="card"><h2>التطبيق ده لإيه؟</h2><p>مكان لطلبة الثانوية العامة وطلبة الجامعات وأولياء الأمور، تسأل فيه وتعرف قبل ما تختار جامعتك أو تحوّل.</p><h3>هتستفيد إيه</h3><ul>' +
+      '<li>أسئلة القبول والتنسيق والتحويل والدراسة والسكن والأكل والمواصلات لكل جامعة، وردود من الطلبة.</li>' +
+      '<li>تتابع أي عدد من الجامعات، وتنشر سؤالك في الجامعة الأساسية ولحد جامعتين تانيين.</li>' +
+      '<li>مجموعات مذاكرة لكل جامعة.</li><li>سكن وشركاء سكن.</li><li>رسايل بين الطلبة بنظام الطلب الأول والموافقة.</li></ul></section>' +
+      '<section class="card"><h2>الخصوصية</h2><ul><li>بتدخل بكود بييجي على إيميلك. مفيش كلمة سر ولا رقم تليفون.</li><li>إيميلك للدخول بس: محدش بيشوفه ومنبعتش عليه أي حاجة غير كود الدخول.</li><li>اسمك المستعار هو اللي بيظهر للناس. مفيش دليل بيعرض الأعضاء.</li></ul></section>' +
+      '<section class="card"><h2>شروط الاستخدام</h2><ul>' +
+      '<li><strong>المحتوى بيظهر على طول:</strong> المنشورات والردود والمجموعات والإعلانات والرسايل بتظهر فورا ومفيش مراجعة بشرية قبلها.</li>' +
+      '<li><strong>فلتر تلقائي:</strong> أرقام التليفون والإيميلات واللينكات، وكمان المحتوى الديني والسياسي وطلبات التبرع والتسوّل (بالفصحى والعامية المصرية)، بتتمنع تلقائيا، والمحتوى اللي فيه ده بيتخفى. الفلتر آلي: ممكن يفوّت صياغات ملتوية أو يمنع جملة بريئة بالغلط، ولهذا فيه زر الإبلاغ. بعد 3 محاولات في اليوم الإرسال بيتقفل ليوم.</li>' +
+      '<li><strong>البلاغات:</strong> أي محتوى تقدر تبلغ عنه. لما 3 ناس مختلفين يبلغوا عن حاجة بتتخفى لوحدها، والإدارة بتراجع المبلغ عنه بعدين.</li>' +
+      '<li><strong>حد للإرسال:</strong> فيه حد لعدد المنشورات والرسايل في الساعة، منعا للسبام.</li>' +
+      '<li><strong>احترام:</strong> ممنوع الإساءة والتحرش والكلام في السياسة والدين.</li>' +
+      '<li><strong>السن والسلامة:</strong> التطبيق مفتوح لكل الطلبة من 16 سنة ومفيش تحقق من السن. عشان كده الرسايل الخاصة محمية للكل بنفس القاعدة: طلب الرسالة بيتقبل بس لو الاتنين معلنين نفس النوع (ذكر مع ذكر، أنثى مع أنثى)، ولو النوع مش معلن عند أي واحد فيهم، بس لو نفس الجامعة الأساسية ونفس السنة الدراسية (حددهم من جامعاتي وحسابي). إعلانات السكن من غير أي وسيلة تواصل خارجية.</li>' +
+      '<li><strong>الحسابات القديمة:</strong> اللي سجل قبل دخول الإيميل بيدخل بالاسم المستعار وكلمة السر، وكود الاسترجاع بتاعه شغال زي ما هو.</li>' +
+      '<li><strong>الرسايل الخاصة:</strong> بالموافقة بس، وتقدر تحظر أي حد.</li>' +
+      '<li><strong>النوع (ذكر أو أنثى):</strong> بيظهر في إعلانات السكن بس، وبإختيار صاحب الإعلان.</li>' +
+      '<li><strong>مفيش تحقق إن حد طالب فعلا.</strong> خد المعلومات بحذر وراجعها من الجامعة نفسها.</li></ul></section>' +
+      '<a class="btn primary block" href="' + (S.me ? '#/unis' : '#/') + '">رجوع</a>');
+  }
+
+  // ---------- الإبلاغ ----------
+  function reportDialog(kind, id, snap) {
+    var d = document.createElement('dialog'); d.className = 'dialog';
+    d.innerHTML = '<form class="dialog-body" method="dialog"><h2>إبلاغ</h2><fieldset class="reasons"><legend>اختار السبب</legend>' + Object.keys(REASONS).map(function (k, i) { return '<label class="radio"><input type="radio" name="rs" value="' + k + '"' + (i === 0 ? ' checked' : '') + '> ' + esc(REASONS[k]) + '</label>'; }).join('') + '</fieldset><div class="actions"><button type="button" class="btn secondary" id="rc">إلغاء</button><button type="submit" class="btn primary">ابعت البلاغ</button></div></form>';
+    document.body.appendChild(d); d.showModal();
+    d.querySelector('#rc').onclick = function () { d.close(); d.remove(); };
+    d.querySelector('form').onsubmit = async function () {
+      var r = d.querySelector('input[name=rs]:checked').value; d.close(); d.remove();
+      try { await api('POST', 'reports', { kind: kind, ref_id: id, snapshot: snap, reason: r }); toast('وصل البلاغ. شكرا.'); } catch (e) { toast(/duplicate|23505/.test(e.message) ? 'بلغت عنه قبل كده.' : friendly(e)); }
+    };
+  }
+
+  // ---------- الأوامر ----------
+  async function act(el) {
+    var a = el.getAttribute('data-act'), id = el.getAttribute('data-id');
+    if (a === 'pend') { var pl = getPend(), pi = pl.indexOf(id); if (pi >= 0) pl.splice(pi, 1); else pl.push(id); setPend(pl); return viewUnisPublic(uniById(id).area); }
+    if (a === 'to-signup') return viewLogin('signup');
+    if (a === 'to-login') return viewLogin('login');
+    if (a === 'legacy') return viewLegacy();
+    if (a === 'forgot') return viewForgot();
+    if (a === 'share-app') return shareApp();
+    if (a === 'share-wa') { prefetchVideo(); return window.open('https://wa.me/?text=' + encodeURIComponent(shareFull()), '_blank'); }
+    if (a === 'copy-fb') return copyText(shareFull(), 'اتنسخ النص. الصقه في الجروب.');
+    if (a === 'share-post') return shareLink('نساعد بعضنا', 'سؤال على نساعد بعضنا', appUrl() + '#/u/' + el.getAttribute('data-u') + '/' + el.getAttribute('data-t'));
+    if (a === 'logout') { try { await raw('POST', '/auth/v1/logout', {}, null, S.sess.access_token); } catch (e) {} saveSess(null); S.me = null; setNav(); location.hash = '#/'; return route(); }
+    try {
+      if (a === 'follow') {
+        var f = follow().slice(), i = f.indexOf(id);
+        if (i >= 0) f.splice(i, 1); else { f.push(id); }
+        await saveFollow(f, S.me.main_uni); return viewUnis(uniById(id).area);
+      }
+      if (a === 'setmain') { await saveFollow(follow(), id); return viewUnis(uniById(id).area); }
+      if (a === 'report') return reportDialog(el.getAttribute('data-kind'), id, el.getAttribute('data-snap'));
+      if (a === 'del') { if (!confirm('تمسح؟')) return; await api('DELETE', el.getAttribute('data-t') + '?id=eq.' + id); return route(); }
+      if (a === 'join') { await api('POST', 'group_members', { group_id: id }); return viewGroups(el.getAttribute('data-u')); }
+      if (a === 'leave') { await api('DELETE', 'group_members?group_id=eq.' + id + '&user_id=eq.' + S.me.id); return viewGroups(el.getAttribute('data-u')); }
+      if (a === 'dmreq') {
+        var m = prompt('اكتب رسالة قصيرة للطلب (من غير أرقام أو لينكات):', 'أهلا! حابب نتعرف.'); if (m === null) return;
+        var r; try { r = await api('POST', 'dm_threads', { b: id, first_msg: m.trim() || 'أهلا!' }, 'return=representation'); } catch (e2) { return toast(/row-level|permission|42501/.test(e2.message) ? 'مش متاح تبعت طلب للشخص ده (قواعد الحماية: نفس النوع المعلن، أو نفس الجامعة الأساسية والسنة).' : friendly(e2)); }
+        return toast(r[0].hidden ? 'الطلب ما اتبعتش: فيه رقم تليفون أو إيميل أو لينك، أو محتوى ممنوع (دين، سياسة، طلب تبرعات).' : 'اتبعت الطلب. لما يوافق هتقدر تتراسلوا.');
+      }
+      if (a === 'dmacc' || a === 'dmdec') { await api('PATCH', 'dm_threads?id=eq.' + id, { status: a === 'dmacc' ? 'accepted' : 'declined' }); return viewChats(); }
+      if (a === 'block') { if (!confirm('تحظر الشخص ده؟ مش هتشوف رسايله ولا إعلاناته.')) return; await api('POST', 'blocks', { blocked: id }); toast('اتحظر.'); return (location.hash = '#/chats'); }
+      if (a === 'bug-close') { await api('PATCH', 'bug_reports?id=eq.' + id, { status: 'closed' }); return viewAdmin(); }
+      if (a.indexOf('ad-') === 0) {
+        var k = el.getAttribute('data-k'), ref = el.getAttribute('data-ref'), t = KT[k];
+        if (a === 'ad-hide') await api('PATCH', t + '?id=eq.' + ref, { hidden: true });
+        if (a === 'ad-show') { await api('PATCH', t + '?id=eq.' + ref, { hidden: false }); await api('PATCH', 'reports?id=eq.' + id, { status: 'closed' }); }
+        if (a === 'ad-del') { if (!confirm('تمسح المحتوى نهائيا؟')) return; await api('DELETE', t + '?id=eq.' + ref); }
+        if (a === 'ad-close') await api('PATCH', 'reports?id=eq.' + id, { status: 'closed' });
+        return viewAdmin();
+      }
+    } catch (e) { toast(friendly(e)); }
+  }
+  function showErr(e) { page('<p class="notice lock">' + esc(friendly(e)) + '</p><a class="btn primary block" href="#/unis">الرئيسية</a>'); }
+
+  // ---------- المسارات ----------
+  async function route() {
+    clearTimers();
+    var p = location.hash.replace(/^#\/?/, '').split('/');
+    if (p[0] !== 'problem') window.__lastPage = location.hash || '#/';
+    try {
+      if (p[0] === 'about') return viewAbout();
+      if (p[0] === 'problem') return viewProblem();
+      if (!S.me) {
+        if (p[0] === 'login') return viewLogin('login');
+        if (p[0] === 'signup') return viewLogin('signup');
+        if (p[0] === 'legacy') return viewLegacy();
+        if (p[0] === 'forgot') return viewForgot();
+        if (p[0] === 'u' && p[1] && uniById(p[1])) return p[2] ? viewTopicPublic(p[1], p[2]) : viewUniPublic(p[1]);
+        if (p[0] === '' || p[0] === 'unis') return viewUnisPublic();
+        return viewLogin('login');
+      }
+      switch (p[0]) {
+        case 'u': return p[2] ? await viewTopic(p[1], p[2], p[3] === '-' ? '' : p[3], p[4] === '-' ? '' : p[4]) : viewUni(p[1]);
+        case 'groups': return await viewGroups(p[1]);
+        case 'g': return await viewGroup(p[1]);
+        case 'housing': return await viewHousing();
+        case 'chats': return await viewChats();
+        case 'dm': return await viewDm(p[1]);
+        case 'me': return viewMe();
+        case 'admin': return await viewAdmin();
+        default: return viewUnis();
+      }
+    } catch (e) { showErr(e); }
+  }
+
+  async function init() {
+    initTheme(); loadSess();
+    var tsb = document.querySelector('.top-share'); if (tsb) tsb.addEventListener('click', function () { shareApp(); });
+    $app.addEventListener('click', function (ev) { var el = ev.target.closest('[data-act]'); if (el) { ev.preventDefault(); act(el); } });
+    window.addEventListener('hashchange', route);
+    if (S.sess) { try { await loadMe(); } catch (e) { try { await refresh(); await loadMe(); } catch (e2) { saveSess(null); S.me = null; } } }
+    setNav(); route();
+  }
+  init();
+})();
+
+</script></body></html>
