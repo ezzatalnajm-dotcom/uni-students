@@ -762,7 +762,7 @@ var REASONS = {
       if (!showAll && a.id !== areaId) return;
       var us = UNIVERSITIES.filter(function (u) { return u.area === a.id; });
       if (!us.length) return;
-      h += '<h3 class="area-head">جامعات ' + esc(a.name) + '</h3><ul class="list">';
+      h += '<h3 class="area-head">جامعات ' + esc(a.name.replace(/^جامعة\s+/, '')) + '</h3><ul class="list">';
       us.forEach(function (u) { h += rowFn(u); });
       h += '</ul>';
     });
