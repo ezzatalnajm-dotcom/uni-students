@@ -409,6 +409,10 @@ fieldset{border:0;padding:0;margin:8px 0}
 [hidden]{display:none!important}
 .member-count{font-weight:700;color:#0f2557;margin:6px 0}
 .hero .member-count{color:#ffb089}
+.sug-card{border:2px solid #ff8a5c}
+.btn.accent{background:#ff8a5c;color:#0a1a40;font-weight:700}
+.intro-card{border:2px dashed var(--line)}
+.join-card{border:2px solid #0f2557}
 
 </style></head><body>
 <header class="topbar"><a class="brand" href="#/unis">نساعد بعضنا</a><div class="top-actions"><button class="top-share" type="button" data-act="share-app">شارك</button><nav id="topnav" class="topnav"></nav><button id="theme-btn" class="theme-btn" type="button">وضع داكن</button></div></header>
@@ -621,6 +625,15 @@ var REASONS = {
     prefetchVideo();
     shareLink('نساعد بعضنا', shareFull(), appUrl());
   }
+  // ---------- مشاركة جامعة ----------
+  function uniUrl(id) { return appUrl() + '#/u/' + id; }
+  function uniShareText(id) { return uniName(id) + ' على نساعد بعضنا 🎓\nاسأل طلبة الجامعة واعرف قبل ما تختار: القبول والتنسيق والتحويل والسكن.\n' + uniUrl(id); }
+  function shareUni(id) { shareLink(uniName(id), uniShareText(id), uniUrl(id)); }
+  function shareUniWa(id) { window.open('https://wa.me/?text=' + encodeURIComponent(uniShareText(id)), '_blank'); }
+  function shareUniBtns(id) {
+    return '<div class="actions"><button class="btn wa block" type="button" data-act="share-uni-wa" data-id="' + esc(id) + '">شارك الصفحة على واتساب</button>' +
+      '<button class="btn share block" type="button" data-act="share-uni" data-id="' + esc(id) + '">شارك صفحة الجامعة</button></div>';
+  }
   var WAIT_MS = 120000;
   function waitNote(p, reps) {
     if (!S.me || p.author !== S.me.id) return '';
@@ -648,7 +661,7 @@ var REASONS = {
 
   // ---------- مساعدات العرض ----------
   function setNav() {
-    $nav.innerHTML = S.me ? '<a href="#/unis">الجامعات</a><a href="#/me">حسابي</a>' + (S.me.is_admin ? '<a href="#/admin">الإدارة</a>' : '') : '<a href="#/unis">الجامعات</a><a href="#/login">دخول</a>';
+    $nav.innerHTML = S.me ? '<a href="#/unis">الجامعات</a><a href="#/me">حسابي</a>' + (S.me.is_admin ? '<a href="#/admin">الإدارة</a>' : '') : '<a href="#/unis">الجامعات</a><a href="#/signup">سجل مجانا</a><a href="#/login">دخول</a>';
   }
   function page(html) { $app.innerHTML = (BANNER ? '<div class="notice demo">' + BANNER + '</div>' : '') + html; window.scrollTo(0, 0); if ($app.querySelector('.member-count')) showCount(); }
   function back(h, t) { return '<p class="crumbs"><a href="' + h + '">← ' + esc(t) + '</a></p>'; }
@@ -685,6 +698,42 @@ var REASONS = {
   }
   function radioVal(name) { var e = document.querySelector('input[name="' + name + '"]:checked'); return e ? e.value : ''; }
 
+  // ---------- اقتراح جامعة ----------
+  async function mergeApproved() {
+    try {
+      var rows = await raw('GET', '/rest/v1/uni_suggestions?status=eq.approved&select=uni_id,name,area', undefined, null, S.sess && S.sess.access_token);
+      (rows || []).forEach(function (r) { if (r.uni_id && r.area && !uniById(r.uni_id)) UNIVERSITIES.push({ id: r.uni_id, area: r.area, name: r.name }); });
+    } catch (e) {}
+  }
+  function sugCard() {
+    return '<section class="card sug-card"><h2>مش لاقي جامعتك؟</h2><p class="muted">لو جامعتك مش في القايمة، اقترحها هنا باسمها والمدينة. الإدارة بتراجع كل اقتراح بنفسها، ولو اتوافق عليه بيظهر في القايمة لكل الطلبة.</p><a class="btn accent block" href="#/suggest">اقترح جامعتك من هنا</a></section>';
+  }
+  function introCard() {
+    var seen = false; try { seen = !!localStorage.getItem('tg-intro'); } catch (e) {}
+    if (seen) return '';
+    return '<section class="card intro-card" id="intro"><h2>أول مرة هنا؟</h2><p>التطبيق ده بيجمع طلبة الجامعات يجاوبوا على أسئلتك: القبول والتنسيق والتحويل والسكن والمواصلات. بتتصفح من غير تسجيل، وباسم مستعار لما تسجل. ولو جامعتك مش موجودة، اقترحها من الزرار اللي تحت وهنضيفها بعد المراجعة.</p><button class="btn secondary block" type="button" data-act="intro-ok">فهمت، كمّل</button></section>';
+  }
+  function viewSuggest() {
+    page(back(S.me ? '#/unis' : '#/', 'رجوع') + '<h1>اقترح جامعة</h1><section class="card">' +
+      '<p class="muted">اكتب اسم الجامعة والمدينة، وهوصل اقتراحك للإدارة. لو اتوافق عليه، الجامعة هتظهر في القايمة لكل الطلبة. مش محتاج تسجل ولا تكتب أي بيانات عنك.</p>' +
+      '<form id="sgf" novalidate>' +
+      '<label>اسم الجامعة<input type="text" id="sgn" maxlength="120" autocomplete="off" placeholder="مثال: جامعة حورس"></label>' +
+      '<label>المدينة<input type="text" id="sgc" maxlength="80" autocomplete="off" placeholder="مثال: دمياط"></label>' +
+      '<p class="error" id="sge" role="alert"></p><button class="btn primary block" type="submit">ابعت الاقتراح</button></form></section>');
+    $('sgf').addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var n = $('sgn').value.trim(), c = $('sgc').value.trim();
+      if (n.length < 3) { $('sge').textContent = 'اكتب اسم الجامعة كامل.'; return; }
+      if (c.length < 2) { $('sge').textContent = 'اكتب المدينة.'; return; }
+      if (hasContact(n) || hasContact(c)) { $('sge').textContent = 'من غير لينكات أو أرقام تليفون أو إيميلات.'; return; }
+      if (UNIVERSITIES.some(function (u) { return u.name.trim() === n; })) { $('sge').textContent = 'الجامعة دي موجودة في القايمة أصلا.'; return; }
+      try {
+        await api('POST', 'uni_suggestions', { name: n, city: c, nickname: S.me ? S.me.nickname : null, suggested_by: S.me ? S.me.id : null });
+        page('<section class="card"><h2>وصل اقتراحك ✅</h2><p class="muted">شكرا! اقتراح «' + esc(n) + '» بقى عند الإدارة. لو اتوافق عليه هتلاقيها ضافت للقايمة، فارجع بعد شوية وشوف.</p><a class="btn primary block" href="' + (S.me ? '#/unis' : '#/') + '">ارجع للجامعات</a></section>');
+      } catch (e) { $('sge').textContent = friendly(e); }
+    });
+  }
+
   // ---------- الدخول ----------
   // ---------- تصفح من غير تسجيل ----------
   function getPend() { try { return JSON.parse(localStorage.getItem('pend-follow') || '[]'); } catch (e) { return []; } }
@@ -698,6 +747,10 @@ var REASONS = {
     return '<section class="card gate-card"><h2>' + esc(msg || 'للرد أو متابعة الردود أو لتقديم أسئلة قم بالتسجيل') + '</h2><p class="muted">تابع إجابات زمايلك واستفيد من التطبيق.</p>' +
       '<a class="btn primary block" href="#/signup">سجل</a><a class="btn secondary block" href="#/login">لديك حساب؟ دخول</a></section>';
   }
+  function joinCard() {
+    return '<section class="card gate-card join-card"><h2>سجل حسابك المجاني</h2><p class="muted">عشان تسأل وتتابع الردود في ' + 'الجامعة دي وأي جامعة تانية. التسجيل بإيميلك بس، وباسم مستعار: اسمك ورقمك مش بيظهروا لحد.</p>' +
+      '<a class="btn primary block" href="#/signup">سجل حسابك المجاني</a><a class="btn secondary block" href="#/login">عندك حساب؟ دخول</a></section>';
+  }
   function pendBar() {
     var l = getPend(); if (!l.length) return '';
     return '<div class="pend-bar"><span>اخترت ' + l.length + (l.length > 10 ? ' جامعة' : l.length === 1 ? ' جامعة' : ' جامعات') + '. عشان تبقى أكتف سجل</span><a class="btn primary small" href="#/signup">سجل</a><a class="btn link small" href="#/login">لديك حساب؟</a></div>';
@@ -705,7 +758,7 @@ var REASONS = {
   function viewUnisPublic(areaId) {
     var l = getPend();
     areaId = areaId || (l[0] && uniById(l[0]) ? uniById(l[0]).area : AREAS[1].id);
-    var h = '<section class="hero"><h1>اسأل واعرف قبل ما تختار</h1><p>لطلاب الجامعات والثانوية العامة وأولياء الأمور. باسم مستعار بس.</p><p class="member-count" hidden></p></section>' +
+    var h = '<section class="hero"><h1>اسأل واعرف قبل ما تختار</h1><p>لطلاب الجامعات والثانوية العامة وأولياء الأمور. باسم مستعار بس.</p><p class="member-count" hidden></p></section>' + introCard() +
       '<section class="card"><h2>اختار منطقتك وجامعتك</h2><select id="areasel">';
     AREAS.forEach(function (a) { h += '<option value="' + a.id + '"' + (a.id === areaId ? ' selected' : '') + '>' + esc(a.name) + '</option>'; });
     h += '</select><ul class="list">';
@@ -713,21 +766,21 @@ var REASONS = {
       var on = l.indexOf(u.id) >= 0;
       h += '<li><a class="row-link" href="#/u/' + esc(u.id) + '">' + esc(u.name) + '</a><div class="actions"><button class="btn small ' + (on ? 'secondary' : 'primary') + '" type="button" data-act="pend" data-id="' + esc(u.id) + '">' + (on ? 'اخترتها ✓' : 'تابع') + '</button></div></li>';
     });
-    h += '</ul></section>' + gateCard() + pendBar();
+    h += '</ul></section>' + sugCard() + gateCard() + pendBar();
     page(h);
     $('areasel').addEventListener('change', function () { viewUnisPublic(this.value); });
   }
   function viewUniPublic(id) {
     var u = uniById(id); if (!u) return location.hash = '#/unis';
-    var h = back('#/unis', 'الجامعات') + '<h1>' + esc(u.name) + '</h1><ul class="list">';
+    var h = back('#/unis', 'الجامعات') + '<h1>' + esc(u.name) + '</h1>' + shareUniBtns(id) + '<ul class="list">';
     TOPICS.forEach(function (t) { h += '<li><a class="row-link" href="#/u/' + esc(id) + '/' + t.id + '">' + esc(t.name) + '</a></li>'; });
-    h += '</ul>' + gateCard() + pendBar();
+    h += '</ul>' + joinCard() + pendBar();
     page(h);
   }
   async function viewTopicPublic(uid, tid) {
     loading();
     var rows = []; try { rows = await raw('POST', '/rest/v1/rpc/public_posts', { p_uni: uid, p_topic: tid }) || []; } catch (e) {}
-    var h = back('#/u/' + uid, uniName(uid)) + '<h1>' + esc(topicName(tid)) + '</h1><p class="muted">' + esc(uniName(uid)) + '</p>' + gateCard();
+    var h = back('#/u/' + uid, uniName(uid)) + '<h1>' + esc(topicName(tid)) + '</h1><p class="muted">' + esc(uniName(uid)) + '</p>' + joinCard();
     if (!rows.length) h += '<p class="muted">لسه مفيش أسئلة هنا. سجل واكتب أول سؤال.</p>';
     rows.forEach(function (p) {
       h += '<article class="post"><div class="post-head"><span class="muted">' + ago(p.created_at) + '</span>' + tags(p) + '</div><p class="post-text">' + esc(p.body) + '</p><p class="muted small-note">' + (p.replies ? p.replies + ' ردود. ' : '') + '<a href="#/signup">سجل عشان ' + (p.replies ? 'تتابع الردود وترد' : 'تفضل أول واحد يرد') + '</a></p></article>';
@@ -847,7 +900,7 @@ var REASONS = {
   function viewUnis(areaId) {
     var f = follow(), main = S.me.main_uni;
     areaId = areaId || (main && uniById(main) ? uniById(main).area : AREAS[1].id);
-    var h = '<h1>الجامعات</h1><p class="member-count" hidden></p><section class="card"><h2>جامعاتي (' + f.length + ')</h2>';
+    var h = '<h1>الجامعات</h1><p class="member-count" hidden></p>' + (S.me.is_admin ? '<section class="card sug-card" id="admin-sug-note" hidden><p>فيه <b></b> اقتراح جامعة مستني مراجعتك.</p><a class="btn primary block" href="#/admin">راجع الاقتراحات</a></section>' : '') + '<section class="card"><h2>جامعاتي (' + f.length + ')</h2>';
     if (!f.length) h += '<p class="muted">اتابع جامعة أو أكتر من القايمة اللي تحت. أول واحدة هتبقى الأساسية.</p>';
     else { h += '<nav class="chips">'; f.forEach(function (id) { h += '<a class="chip' + (id === main ? ' on' : '') + '" href="#/u/' + esc(id) + '">' + (id === main ? '★ ' : '') + esc(uniName(id)) + '</a>'; }); h += '</nav><p class="muted small-note">النجمة = الجامعة الأساسية. اضغط على أي جامعة تحت لتغيير الأساسية.</p>'; }
     h += '</section><section class="card"><h2>المنطقة</h2><select id="areasel">';
@@ -857,12 +910,16 @@ var REASONS = {
       var on = f.indexOf(u.id) >= 0;
       h += '<li><a class="row-link" href="#/u/' + esc(u.id) + '">' + esc(u.name) + '</a><div class="actions"><button class="btn small ' + (on ? 'secondary' : 'primary') + '" type="button" data-act="follow" data-id="' + esc(u.id) + '">' + (on ? 'إلغاء المتابعة' : 'تابع') + '</button>' + (on && u.id !== main ? '<button class="btn small secondary" type="button" data-act="setmain" data-id="' + esc(u.id) + '">خليها الأساسية</button>' : '') + '</div></li>';
     });
-    h += '</ul></section>' + '<div class="tiles"><a class="tile" href="#/groups"><strong>مجموعات المذاكرة</strong><small>لكل جامعة</small></a>' +
+    h += '</ul></section>' + sugCard() + '<div class="tiles"><a class="tile" href="#/groups"><strong>مجموعات المذاكرة</strong><small>لكل جامعة</small></a>' +
       '<a class="tile" href="#/housing"><strong>سكن وشركاء</strong><small>ذكور مع ذكور وإناث مع إناث</small></a>' +
       '<a class="tile" href="#/chats"><strong>رسايل الطلبة</strong><small>بالموافقة</small></a>' +
       '<a class="tile" href="#/about"><strong>فايدة التطبيق وشروطه</strong><small>اقرا الأول</small></a></div>' + shareCard();
     page(h);
     $('areasel').addEventListener('change', function () { viewUnis(this.value); });
+    if (S.me.is_admin) raw('GET', '/rest/v1/uni_suggestions?status=eq.pending&select=id', undefined, null, S.sess && S.sess.access_token).then(function (rows) {
+      var n = (rows || []).length; if (!n) return;
+      var e = document.getElementById('admin-sug-note'); if (e) { e.hidden = false; e.querySelector('b').textContent = n; }
+    }).catch(function () {});
   }
   async function saveFollow(list, main) {
     var m = main && list.indexOf(main) >= 0 ? main : (list[0] || null);
@@ -872,7 +929,7 @@ var REASONS = {
 
   function viewUni(id) {
     var u = uniById(id); if (!u) return location.hash = '#/unis';
-    var h = back('#/unis', 'الجامعات') + '<h1>' + esc(u.name) + '</h1><ul class="list">';
+    var h = back('#/unis', 'الجامعات') + '<h1>' + esc(u.name) + '</h1>' + shareUniBtns(id) + '<ul class="list">';
     TOPICS.forEach(function (t) { h += '<li><a class="row-link" href="#/u/' + esc(id) + '/' + t.id + '">' + esc(t.name) + '</a></li>'; });
     h += '</ul><div class="tiles"><a class="tile" href="#/groups/' + esc(id) + '"><strong>مجموعات المذاكرة</strong><small>' + esc(u.name) + '</small></a></div>';
     page(h);
@@ -1078,8 +1135,16 @@ var REASONS = {
   async function viewAdmin() {
     if (!S.me.is_admin) return location.hash = '#/unis';
     loading();
+    var sgs = await api('GET', 'uni_suggestions?status=eq.pending&select=*&order=created_at.asc&limit=100');
+    var sh = back('#/unis', 'الجامعات') + '<h1>الإدارة</h1><h2>اقتراحات جامعات (' + sgs.length + ')</h2><p class="muted">راجع كل اقتراح: اختار المنطقة واضغط موافقة فتظهر الجامعة في القايمة للكل، أو ارفضه.</p>' + (sgs.length ? '' : '<p class="muted">مفيش اقتراحات مستنية.</p>');
+    sgs.forEach(function (g) {
+      sh += '<article class="card"><p><strong>' + esc(g.name) + '</strong> <span class="muted">· ' + esc(g.city) + ' · ' + ago(g.created_at) + (g.nickname ? ' · من: ' + esc(g.nickname) : ' · زائر مش مسجل') + '</span></p>' +
+        '<form class="rf" onsubmit="return false"><select id="sugar-' + g.id + '">' + AREAS.map(function (a2) { return '<option value="' + a2.id + '">' + esc(a2.name) + '</option>'; }).join('') + '</select>' +
+        '<button class="btn primary small" type="button" data-act="sug-ok" data-id="' + g.id + '" data-name="' + esc(g.name) + '">موافقة</button>' +
+        '<button class="btn secondary small" type="button" data-act="sug-no" data-id="' + g.id + '">رفض</button></form></article>';
+    });
     var rs = await api('GET', 'reports?status=eq.open&select=*&order=created_at.desc&limit=100');
-    var h = back('#/unis', 'الجامعات') + '<h1>البلاغات (' + rs.length + ')</h1><p class="muted">المحتوى بيظهر على طول، وبيتخفى لوحده بعد 3 بلاغات من ناس مختلفة. هنا بتراجع المبلغ عنه بعدين.</p>';
+    var h = '<h2>البلاغات (' + rs.length + ')</h2><p class="muted">المحتوى بيظهر على طول، وبيتخفى لوحده بعد 3 بلاغات من ناس مختلفة. هنا بتراجع المبلغ عنه بعدين.</p>';
     if (!rs.length) h += '<p class="muted">مفيش بلاغات مفتوحة.</p>';
     var bs = await api('GET', 'bug_reports?status=eq.open&select=*&order=created_at.desc&limit=100');
     var bh = '<h2>مشاكل تقنية (' + bs.length + ')</h2>' + (bs.length ? '' : '<p class="muted">مفيش مشاكل مفتوحة.</p>');
@@ -1091,7 +1156,7 @@ var REASONS = {
         '<button class="btn secondary small" type="button" data-act="ad-del" data-k="' + r.kind + '" data-ref="' + r.ref_id + '" data-id="' + r.id + '">مسح المحتوى</button>' +
         '<button class="btn link small" type="button" data-act="ad-close" data-id="' + r.id + '">إغلاق البلاغ</button></div></article>';
     });
-    page(h + bh);
+    page(sh + h + bh);
   }
 
   // ---------- بلّغ عن مشكلة ----------
@@ -1151,6 +1216,9 @@ var REASONS = {
     if (a === 'pend') { var pl = getPend(), pi = pl.indexOf(id); if (pi >= 0) pl.splice(pi, 1); else pl.push(id); setPend(pl); return viewUnisPublic(uniById(id).area); }
     if (a === 'to-signup') return viewLogin('signup');
     if (a === 'to-login') return viewLogin('login');
+    if (a === 'intro-ok') { try { localStorage.setItem('tg-intro', '1'); } catch (e) {} var ic = $('intro'); if (ic) ic.remove(); return; }
+    if (a === 'share-uni') return shareUni(id);
+    if (a === 'share-uni-wa') return shareUniWa(id);
     if (a === 'legacy') return viewLegacy();
     if (a === 'forgot') return viewForgot();
     if (a === 'share-app') return shareApp();
@@ -1177,6 +1245,15 @@ var REASONS = {
       if (a === 'dmacc' || a === 'dmdec') { await api('PATCH', 'dm_threads?id=eq.' + id, { status: a === 'dmacc' ? 'accepted' : 'declined' }); return viewChats(); }
       if (a === 'block') { if (!confirm('تحظر الشخص ده؟ مش هتشوف رسايله ولا إعلاناته.')) return; await api('POST', 'blocks', { blocked: id }); toast('اتحظر.'); return (location.hash = '#/chats'); }
       if (a === 'bug-close') { await api('PATCH', 'bug_reports?id=eq.' + id, { status: 'closed' }); return viewAdmin(); }
+      if (a === 'sug-ok') {
+        var sel = $('sugar-' + id), nm2 = el.getAttribute('data-name') || '';
+        var uid2 = 'u-sug-' + id.replace(/-/g, '').slice(0, 12);
+        await api('PATCH', 'uni_suggestions?id=eq.' + id, { status: 'approved', area: sel.value, uni_id: uid2, reviewed_at: new Date().toISOString() });
+        if (!uniById(uid2)) UNIVERSITIES.push({ id: uid2, area: sel.value, name: nm2 });
+        toast('اتوافق عليها وظهرت في القايمة للكل.');
+        return viewAdmin();
+      }
+      if (a === 'sug-no') { if (!confirm('ترفض الاقتراح ده؟ مش هيظهر لحد.')) return; await api('PATCH', 'uni_suggestions?id=eq.' + id, { status: 'rejected', reviewed_at: new Date().toISOString() }); return viewAdmin(); }
       if (a.indexOf('ad-') === 0) {
         var k = el.getAttribute('data-k'), ref = el.getAttribute('data-ref'), t = KT[k];
         if (a === 'ad-hide') await api('PATCH', t + '?id=eq.' + ref, { hidden: true });
@@ -1197,6 +1274,7 @@ var REASONS = {
     try {
       if (p[0] === 'about') return viewAbout();
       if (p[0] === 'problem') return viewProblem();
+      if (p[0] === 'suggest') return viewSuggest();
       if (!S.me) {
         if (p[0] === 'login') return viewLogin('login');
         if (p[0] === 'signup') return viewLogin('signup');
@@ -1226,6 +1304,7 @@ var REASONS = {
     $app.addEventListener('click', function (ev) { var el = ev.target.closest('[data-act]'); if (el) { ev.preventDefault(); act(el); } });
     window.addEventListener('hashchange', route);
     if (S.sess) { try { await loadMe(); } catch (e) { try { await refresh(); await loadMe(); } catch (e2) { saveSess(null); S.me = null; } } }
+    await mergeApproved();
     setNav(); route();
   }
   init();
