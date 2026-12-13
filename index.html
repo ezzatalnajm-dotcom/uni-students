@@ -379,7 +379,7 @@ select { width: 100%; padding: 10px; border-radius: 12px; border: 1px solid var(
 
 /* شاشة الدخول الجديدة */
 .entry-hero { position: relative; overflow: hidden; text-align: center; background: radial-gradient(circle at 85% -10%, rgba(255,138,92,.45), transparent 55%), radial-gradient(circle at 5% 110%, rgba(255,138,92,.22), transparent 50%), linear-gradient(160deg, #0a1a40, #12306b); color: #fff; border-radius: 26px; padding: 26px 18px 22px; margin: 14px 0; box-shadow: 0 10px 28px rgba(10,26,64,.28); }
-.entry-logo { width: 68px; height: 68px; margin: 0 auto 12px; border-radius: 22px; background: #ff8a5c; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(255,138,92,.45); transform: rotate(-6deg); }
+.entry-logo { width: 68px; height: 68px; margin: 0 auto 12px; border-radius: 22px; background: #0f2557; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 20px rgba(10,26,64,.5); border: 2px solid rgba(255,255,255,.35); transform: rotate(-6deg); }
 .entry-hero h1 { color: #fff; margin: 0 0 8px; font-size: 1.9rem; line-height: 1.3; }
 .entry-sub { margin: 0 0 14px; opacity: .9; }
 .entry-points { list-style: none; margin: 0 auto; padding: 0; display: flex; flex-direction: column; gap: 8px; align-items: stretch; max-width: 340px; }
@@ -821,7 +821,7 @@ var REASONS = {
   }
   function viewLogin(mode) {
     var su = mode === 'signup';
-    page('<section class="entry-hero"><div class="entry-logo"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M24 9 3 19l21 10 17-8v11h3V19z" fill="#0f2557"/><path d="M12 26v8c0 3 5.4 6 12 6s12-3 12-6v-8l-12 5.6z" fill="#0f2557"/></svg></div><h1>اسأل واعرف قبل ما تختار</h1><p class="entry-sub">لطلاب الجامعات والثانوية العامة وأولياء الأمور.</p>' +
+    page('<section class="entry-hero"><div class="entry-logo"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M24 9 3 19l21 10 17-8v11h3V19z" fill="#ffffff"/><path d="M12 26v8c0 3 5.4 6 12 6s12-3 12-6v-8l-12 5.6z" fill="#ffffff"/></svg></div><h1>اسأل واعرف قبل ما تختار</h1><p class="entry-sub">لطلاب الجامعات والثانوية العامة وأولياء الأمور.</p>' +
       '<ul class="entry-points"><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ff8a5c"/><path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#0b1426" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> باسم مستعار، من غير إيميل ولا رقم تليفون</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ff8a5c"/><path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#0b1426" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> المنشورات بتتفلتر تلقائيا</li></ul><p class="member-count" hidden></p></section>' +
       '<section class="card entry-card"><div class="entry-tabs" role="tablist"><button type="button" role="tab" class="' + (su ? '' : 'on') + '" aria-selected="' + (!su) + '" data-act="to-login">دخول</button><button type="button" role="tab" class="' + (su ? 'on' : '') + '" aria-selected="' + su + '" data-act="to-signup">حساب جديد</button></div><form id="lf" novalidate>' +
       '<label>الاسم المستعار<input type="text" id="nick" autocomplete="username" maxlength="24" autocapitalize="off"' + (su ? ' value="' + esc(genNick()) + '"' : '') + '></label>' +
