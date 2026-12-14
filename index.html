@@ -432,7 +432,7 @@ fieldset{border:0;padding:0;margin:8px 0}
 <main id="app" class="container" tabindex="-1"></main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <footer class="footer"><p>التطبيق معمول لمساعدة الطلبة. مجاني، من غير إعلانات أو مكسب لصاحب التطبيق. شاركه مع زمايلك عشان نستفيد من تجارب بعض</p><p>الاسم المستعار بس. المحتوى بيتفلتر تلقائيا وفيه زرار إبلاغ. <a href="#/problem">بلّغ عن مشكلة</a></p></footer>
-<meta name="na3ed-release" content="20261215011500"><script>window.__BANNER__="";</script>
+<meta name="na3ed-release" content="20261215012500"><script>window.__BANNER__="";</script>
 <script>
 /*
   seed.js - بيانات تجريبية ثابتة (DEMO DATA).
@@ -706,7 +706,7 @@ var REASONS = {
 
   // ---------- المشاركة ----------
   function appUrl() { return location.origin + location.pathname.replace(/[^\/]*$/, ''); }
-  function shareFull() { return "نساعد بعضنا 🤝\nمحتار تختار جامعتك؟ اسأل واعرف قبل ما تختار.\n\nتطبيق مجاني للطالب وأولياء الأمور، من غير إعلانات: أدلة جامعات محدثة في مصر وقطر وسوريا والأردن والإمارات والبحرين والكويت، معلومات عن القبول والتسجيل والسكن الجامعي والمدن الجامعية، وأسئلة وإجابات من تجارب الطلبة نفسهم، وباسم مستعار بس.\n\nجرّبه وشاركه مع اللي يحتاجه، يمكن كلمة منك توفّر على طالب حيرة كبيرة:\n" + appUrl() + "\n\n#نساعد_بعضنا #جامعات #ثانوية_عامة #طلاب_الجامعات"; }
+  function shareFull() { return "نساعد بعضنا 🤝\nمحتار تختار جامعتك؟ اسأل واعرف قبل ما تختار.\n\nتطبيق مجاني للطالب وأولياء الأمور، من غير إعلانات: أدلة جامعات محدثة في مصر وقطر وسوريا والأردن والإمارات والبحرين والكويت وتونس، معلومات عن القبول والتسجيل والسكن الجامعي والمدن الجامعية، وأسئلة وإجابات من تجارب الطلبة نفسهم، وباسم مستعار بس.\n\nجرّبه وشاركه مع اللي يحتاجه، يمكن كلمة منك توفّر على طالب حيرة كبيرة:\n" + appUrl() + "\n\n#نساعد_بعضنا #جامعات #ثانوية_عامة #طلاب_الجامعات"; }
   function copyFallback(t) { var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} document.body.removeChild(a); return ok; }
   function copyText(t, msg) {
     var d = function (ok) { toast(ok ? (msg || 'اتنسخ.') : 'ما قدرناش ننسخ. انسخه يدوي.'); };
