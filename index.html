@@ -421,12 +421,18 @@ fieldset{border:0;padding:0;margin:8px 0}
 .glist .muted { font-size: .92rem; line-height: 1.55; }
 .tag.gprice { background: var(--info); color: var(--green-dark); font-size: .78rem; padding: 2px 10px; border-radius: 99px; font-weight: 600; }
 .greport { padding: 2px 8px !important; min-height: 0 !important; font-size: .8rem !important; }
-.country-tile{background:var(--card)!important;color:var(--text)!important;grid-column:auto!important;text-align:center;min-height:68px;justify-content:center}.country-tile small{margin-top:3px}.country-choice{padding:14px;border:1px solid var(--border);border-radius:12px;margin-bottom:16px}.country-choice h3{margin-top:0}.country-choice-actions{display:flex;flex-wrap:wrap;gap:8px}.country-choice-actions .btn{flex:1;min-height:44px;white-space:nowrap}</style></head><body>
+.country-tile{background:var(--card)!important;color:var(--text)!important;grid-column:auto!important;text-align:center;min-height:68px;justify-content:center}.country-tile small{margin-top:3px}.country-choice{padding:14px;border:1px solid var(--border);border-radius:12px;margin-bottom:16px}.country-choice h3{margin-top:0}.country-choice-actions{display:flex;flex-wrap:wrap;gap:8px}.country-choice-actions .btn{flex:1;min-height:44px;white-space:nowrap}
+.update-bar{background:#ffdf58;color:#271b00;border-bottom:2px solid #ad7800;text-align:center;padding:10px 14px;line-height:1.55}
+.update-bar button{background:#362600;color:white;border:0;border-radius:8px;font:inherit;font-weight:700;padding:9px 12px;margin-inline-start:6px;min-height:44px}
+.update-bar #refresh-update:not([hidden]){display:block;margin-top:4px}.update-bar a{color:#271b00;text-decoration:underline}
+.owner-counts{display:flex;gap:12px;flex-wrap:wrap;margin:0}.owner-counts div{flex:1 1 120px}.owner-counts dd{margin:0;font-size:1.45rem;font-weight:700}
+</style></head><body>
 <header class="topbar"><a class="brand" href="#/unis">نساعد بعضنا</a><div class="top-actions"><button class="top-share" type="button" data-act="share-app">شارك التطبيق</button><nav id="topnav" class="topnav"></nav><button id="theme-btn" class="theme-btn" type="button">وضع داكن</button></div></header>
+<section id="update-strip" class="update-bar" aria-label="تحديث التطبيق"><strong>تحديث جديد في نساعد بعضنا:</strong> أضفنا أدلة جامعات جديدة. <a href="#/guide">شوف دليل الطالب</a><span id="refresh-update" hidden> <span role="status">فيه نسخة أحدث.</span><button id="refresh-app" type="button">حدّث الصفحة</button></span></section>
 <main id="app" class="container" tabindex="-1"></main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <footer class="footer"><p>التطبيق معمول لمساعدة الطلبة. مجاني، من غير إعلانات أو مكسب لصاحب التطبيق. شاركه مع زمايلك عشان نستفيد من تجارب بعض</p><p>الاسم المستعار بس. المحتوى بيتفلتر تلقائيا وفيه زرار إبلاغ. <a href="#/problem">بلّغ عن مشكلة</a></p></footer>
-<script>window.__BANNER__="";</script>
+<meta name="na3ed-release" content="20261214204500"><script>window.__BANNER__="";</script>
 <script>
 /*
   seed.js - بيانات تجريبية ثابتة (DEMO DATA).
@@ -1553,7 +1559,23 @@ var REASONS = {
     } catch (e) { showErr(e); }
   }
 
+  function initUpdateBar() {
+    var version=document.querySelector('meta[name="na3ed-release"]').content;
+    var lastCheck=0, pending=false;
+    function check() {
+      if(document.visibilityState!=='visible' || pending || Date.now()-lastCheck<60000)return;
+      pending=true; lastCheck=Date.now();
+      fetch(appUrl()+'?check-update='+lastCheck,{cache:'no-store',credentials:'omit'}).then(function(r){if(!r.ok)throw new Error('offline');return r.text();}).then(function(html){
+        var next=new DOMParser().parseFromString(html,'text/html').querySelector('meta[name="na3ed-release"]');
+        if(next&&/^[0-9]{14}$/.test(next.content)&&next.content>version)$('refresh-update').hidden=false;
+      }).catch(function(){}).finally(function(){pending=false;});
+    }
+    document.addEventListener('visibilitychange',check);
+    window.addEventListener('pageshow',function(e){if(e.persisted)check();});
+    $('refresh-app').addEventListener('click',function(){var u=new URL(location.href);u.searchParams.set('updated',Date.now());location.replace(u.href);});
+  }
   async function init() {
+    initUpdateBar();
     initTheme(); loadSess();
     var tsb = document.querySelector('.top-share'); if (tsb) tsb.addEventListener('click', function () { shareApp(); });
     $app.addEventListener('click', function (ev) { var el = ev.target.closest('[data-act]'); if (el) { ev.preventDefault(); act(el); } });
