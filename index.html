@@ -681,8 +681,7 @@ var REASONS = {
 
   // ---------- المشاركة ----------
   function appUrl() { return location.origin + location.pathname.replace(/[^\/]*$/, ''); }
-  function shareMessage() { return "📚 «نساعد بعضنا» معمول عشان الطلبة يساعدوا بعض. اسأل طلبة الجامعة وشوف دليلها، مجانًا ومن غير إعلانات. ابعت الرابط لزمايلك. كل ما طلبة أكتر يشاركوا بتجاربهم، كلنا هنستفيد أكتر."; }
-  function shareFull() { return shareMessage() + '\n' + appUrl(); }
+  function shareFull() { return "نساعد بعضنا 🤝\nمحتار تختار جامعتك؟ اسأل واعرف قبل ما تختار.\n\nتطبيق مجاني للطالب وأولياء الأمور، من غير إعلانات: أدلة جامعات محدثة في مصر وقطر وسوريا، وصفحات جامعات في الأردن، معلومات عن القبول والتسجيل والسكن الجامعي والمدن الجامعية، وأسئلة وإجابات من تجارب الطلبة نفسهم، وباسم مستعار بس.\n\nجرّبه وشاركه مع اللي يحتاجه، يمكن كلمة منك توفّر على طالب حيرة كبيرة:\n" + appUrl() + "\n\n#نساعد_بعضنا #جامعات #ثانوية_عامة #طلاب_الجامعات"; }
   function copyFallback(t) { var a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} document.body.removeChild(a); return ok; }
   function copyText(t, msg) {
     var d = function (ok) { toast(ok ? (msg || 'اتنسخ.') : 'ما قدرناش ننسخ. انسخه يدوي.'); };
