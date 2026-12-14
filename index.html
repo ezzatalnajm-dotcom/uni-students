@@ -426,13 +426,13 @@ fieldset{border:0;padding:0;margin:8px 0}
 .update-bar button{background:#362600;color:white;border:0;border-radius:8px;font:inherit;font-weight:700;padding:9px 12px;margin-inline-start:6px;min-height:44px}
 .update-bar #refresh-update:not([hidden]){display:block;margin-top:4px}.update-bar a{color:#271b00;text-decoration:underline}
 .owner-counts{display:flex;gap:12px;flex-wrap:wrap;margin:0}.owner-counts div{flex:1 1 120px}.owner-counts dd{margin:0;font-size:1.45rem;font-weight:700}
-</style></head><body>
+.restaurant-actions{display:flex;flex-wrap:wrap;gap:8px}.restaurant-actions .btn{min-height:44px}#restaurant-section summary{cursor:pointer;font-weight:700;margin-top:12px}#restaurant-form label{display:block;margin-top:10px}</style></head><body>
 <header class="topbar"><a class="brand" href="#/unis">نساعد بعضنا</a><div class="top-actions"><button class="top-share" type="button" data-act="share-app">شارك التطبيق</button><nav id="topnav" class="topnav"></nav><button id="theme-btn" class="theme-btn" type="button">وضع داكن</button></div></header>
 <section id="update-strip" class="update-bar" aria-label="تحديث التطبيق"><strong>تحديث جديد في نساعد بعضنا:</strong> أضفنا أدلة جامعات جديدة. <a href="#/guide">شوف دليل الطالب</a><span id="refresh-update" hidden> <span role="status">فيه نسخة أحدث.</span><button id="refresh-app" type="button">حدّث الصفحة</button></span></section>
 <main id="app" class="container" tabindex="-1"></main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <footer class="footer"><p>التطبيق معمول لمساعدة الطلبة. مجاني، من غير إعلانات أو مكسب لصاحب التطبيق. شاركه مع زمايلك عشان نستفيد من تجارب بعض</p><p>الاسم المستعار بس. المحتوى بيتفلتر تلقائيا وفيه زرار إبلاغ. <a href="#/problem">بلّغ عن مشكلة</a></p></footer>
-<meta name="na3ed-release" content="20261214204825"><script>window.__BANNER__="";</script>
+<meta name="na3ed-release" content="20261214221400"><script>window.__BANNER__="";</script>
 <script>
 /*
   seed.js - بيانات تجريبية ثابتة (DEMO DATA).
@@ -819,6 +819,50 @@ var REASONS = {
   function gsPath(uid) { return '#/u/'+encodeURIComponent(uid)+'/guide'; }
   function gsUuid(id) { return /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id || ''); }
   function gsItem(uid,cat,id) { return gsItems(uid,cat).find(function(r){return r[0]===id;}); }
+  var restaurantLabels={pending:'في انتظار مراجعة الإدارة',community:'معلومة من طالب · محتاجة تأكيد',approved:'معلومة من طالب · راجعتها الإدارة',rejected:'مرفوضة أو مخفية'};
+  var restaurantViews={pending:'بانتظار المراجعة',visible:'ظاهرة للطلاب',rejected:'مرفوضة أو مخفية'};
+  var restaurantQueue='pending', restaurantOffset=0;
+  async function restaurantSection(uid) {
+    var head='<section class="card" id="restaurant-section"><h2>اقتراحات المطاعم من الطلبة</h2><p class="muted">اختيارات مجانية من تجارب الطلبة، مش إعلانات. تأكيد الطلبة غير مراجعة الإدارة.</p>';
+    try {
+      var rows=await api('GET','rpc/guide_restaurants?p_campus='+encodeURIComponent(uid));
+      var box=head+(!rows.length?'<p>لسه مفيش اقتراحات منشورة هنا.</p>':'');
+      rows.filter(function(r){return gsUuid(r.id)&&['community','approved'].includes(r.status);}).forEach(function(r){
+        box+='<article class="card" data-restaurant-id="'+esc(r.id)+'"><span class="tag">'+esc(restaurantLabels[r.status])+'</span><h3>'+esc(r.title)+'</h3><p>'+esc(r.area)+'</p>'+(r.note?'<p class="post-text">'+esc(r.note)+'</p>':'');
+        if(r.can_vote)box+='<div class="restaurant-actions">'+[[1,'أكّد المعلومة'],[-1,'المعلومة مش صحيحة']].map(function(v){return '<button class="btn '+(r.my_vote===v[0]?'accent':'secondary')+'" type="button" data-act="restaurant-vote" data-id="'+esc(r.id)+'" data-vote="'+v[0]+'" aria-pressed="'+(r.my_vote===v[0])+'">'+v[1]+'</button>';}).join('')+'</div>';
+        box+='</article>';
+      });
+      if(S.me&&!S.me.is_admin)box+='<details><summary>اقترح مطعم قريب</summary><form id="restaurant-form"><p>اقتراحك هيروح للإدارة أولًا للمراجعة. من غير أرقام أو روابط أو بيانات شخصية.</p><label>اسم المطعم<input name="title" required minlength="2" maxlength="80"></label><label>المنطقة أو البوابة القريبة<input name="area" required minlength="2" maxlength="100"></label><label>معلومة مفيدة (اختياري)<textarea name="note" maxlength="240"></textarea></label><button class="btn primary" type="submit">إرسال الاقتراح</button><p id="restaurant-result" role="status"></p></form></details>';
+      else if(!S.me)box+='<p><a href="#/login">سجّل دخولك</a> عشان تقترح مطعم أو تساعد في مراجعة اقتراحات الطلبة.</p>';
+      return box+'</section>';
+    }catch(e){return head+'<p>اقتراحات المطاعم مش متاحة دلوقتي.</p></section>';}
+  }
+  function bindRestaurantForm(uid) {
+    var frm=$('restaurant-form');if(!frm)return;
+    frm.addEventListener('submit',async function(ev){
+      ev.preventDefault();var out=$('restaurant-result'),btn=frm.querySelector('button'),v=new FormData(frm);if(btn.disabled)return;
+      var title=v.get('title').trim(),area=v.get('area').trim(),note=v.get('note').trim();
+      if(title.length<2||area.length<2||hasContact([title,area,note].join(' '))){out.textContent='اكتب اسم المطعم والمنطقة من غير أرقام أو روابط أو بيانات تواصل.';return;}
+      btn.disabled=true;try{await api('POST','rpc/submit_guide_restaurant',{p_campus:uid,p_title:title,p_area:area,p_note:note});frm.reset();out.textContent='وصل اقتراحك للإدارة. مش هيظهر قبل المراجعة.';}catch(e){out.textContent=e.status===429?'وصلت للحد اليومي للاقتراحات. جرّب بكرة.':'مقدرناش نبعت الاقتراح. راجع البيانات وجرب تاني.';}finally{btn.disabled=false;}
+    });
+  }
+  async function adminRestaurantPanel() {
+    try {
+      var rows=await api('GET','rpc/owner_guide_restaurants?p_queue='+restaurantQueue+'&p_offset='+restaurantOffset);
+      var h='<section class="card" id="restaurant-admin"><h2>اقتراحات المطاعم من الطلبة</h2><p class="muted">الأعداد خاصة بيك. إظهار الاقتراح للطلاب لا يعني اعتماده.</p><div class="restaurant-actions">';
+      Object.keys(restaurantViews).forEach(function(k){h+='<button type="button" class="btn '+(k===restaurantQueue?'accent':'secondary')+'" data-act="restaurant-queue" data-id="'+k+'">'+restaurantViews[k]+'</button>';});
+      h+='</div>';
+      if(!rows.length)h+='<p>مفيش اقتراحات في القائمة دي.</p>';
+      rows.forEach(function(r){if(!gsUuid(r.id))return;
+        var options={pending:[['community','إظهار كمعلومة من طالب'],['approved','اعتماد ونشر'],['rejected','رفض']],community:[['approved','اعتماد'],['rejected','إخفاء']],approved:[['rejected','إخفاء']],rejected:[['pending','إعادة للمراجعة']]};
+        h+='<article class="card"><strong>'+esc(r.title)+'</strong><p>'+esc(uniName(r.campus))+' · '+esc(r.area)+'</p><p class="post-text">'+esc(r.note||'')+'</p><p>'+esc(restaurantLabels[r.status]||'')+'</p><p>تأكيد: '+esc(String(r.confirms))+' · اعتراض: '+esc(String(r.disputes))+'</p><div class="restaurant-actions">';
+        (options[r.status]||[]).forEach(function(o){h+='<button type="button" class="btn secondary" data-act="restaurant-review" data-id="'+esc(r.id)+'" data-review="'+o[0]+'">'+o[1]+'</button>';});h+='</div></article>';
+      });
+      if(restaurantOffset)h+='<button type="button" class="btn secondary" data-act="restaurant-page" data-id="prev">السابق</button> ';
+      if(rows.length===20)h+='<button type="button" class="btn secondary" data-act="restaurant-page" data-id="next">التالي</button>';
+      return h+'</section>';
+    }catch(e){return e.status===401||e.status===403?'':'<p>اقتراحات المطاعم مش متاحة دلوقتي.</p>';}
+  }
   async function viewGuide(uid) {
     var u=uniById(uid); if(!u || !SAFE_GUIDE[uid]) {location.hash='#/guide';return;}
     var hash=location.hash, screen=back('#/u/'+encodeURIComponent(uid),u.name)+'<h1>دليل الطالب: '+esc(u.name)+'</h1><p class="muted">معلومات مجانية من مصادر معلنة، من غير إعلانات أو حجوزات.</p>';
@@ -838,7 +882,9 @@ var REASONS = {
         screen+='</section>';
       });
     } catch(e) {if(location.hash!==hash)return;screen+='<p class="notice">الدليل مش متاح دلوقتي. جرب تاني بعد شوية.</p>';}
-    page(screen+'<a class="btn accent block" href="'+gsPath(uid)+'/suggest">اقترح إضافة أو تصحيح</a>');
+    var restaurants=await restaurantSection(uid); if(location.hash!==hash)return;
+    page(screen+restaurants+'<a class="btn accent block" href="'+gsPath(uid)+'/suggest">اقترح إضافة أو تصحيح</a>');
+    bindRestaurantForm(uid);
   }
   function viewGuideReport(uid,cat,id) { viewGuideForm(uid,cat,id); }
   function viewGuideSuggest(uid) { viewGuideForm(uid); }
@@ -1396,6 +1442,7 @@ var REASONS = {
         '<button class="btn secondary small" type="button" data-act="sug-no" data-id="' + g.id + '">رفض</button></form></article>';
     });
     var summary = await activityPanel();
+    var restaurants=await adminRestaurantPanel();
     var gh = await gsAdminPanel();
     var rs = await api('GET', 'reports?status=eq.open&select=*&order=created_at.desc&limit=100');
     var h = '<h2>البلاغات (' + rs.length + ')</h2><p class="muted">المحتوى بيظهر على طول، وبيتخفى لوحده بعد 3 بلاغات من ناس مختلفة. هنا بتراجع المبلغ عنه بعدين.</p>';
@@ -1410,7 +1457,7 @@ var REASONS = {
         '<button class="btn secondary small" type="button" data-act="ad-del" data-k="' + r.kind + '" data-ref="' + r.ref_id + '" data-id="' + r.id + '">مسح المحتوى</button>' +
         '<button class="btn link small" type="button" data-act="ad-close" data-id="' + r.id + '">إغلاق البلاغ</button></div></article>';
     });
-    if(location.hash==='#/admin') page(sh.replace('<h1>الإدارة</h1>', '<h1>الإدارة</h1>'+summary) + gh + h + bh);
+    if(location.hash==='#/admin') page(sh.replace('<h1>الإدارة</h1>', '<h1>الإدارة</h1>'+summary+restaurants) + gh + h + bh);
   }
 
   // ---------- بلّغ عن مشكلة ----------
@@ -1481,6 +1528,20 @@ var REASONS = {
     if (a === 'share-post') return shareLink('نساعد بعضنا', 'سؤال على نساعد بعضنا', appUrl() + '#/u/' + el.getAttribute('data-u') + '/' + el.getAttribute('data-t'));
     if (a === 'logout') { try { await raw('POST', '/auth/v1/logout', {}, null, S.sess.access_token); } catch (e) {} saveSess(null); S.me = null; setNav(); location.hash = '#/'; return route(); }
     try {
+      if (a==='restaurant-queue' && Object.hasOwn(restaurantViews,id)) { restaurantQueue=id; restaurantOffset=0; return viewAdmin(); }
+      if (a==='restaurant-page') { restaurantOffset=Math.max(0,Math.min(10000,restaurantOffset+(id==='next'?20:-20))); return viewAdmin(); }
+      if (a==='restaurant-review') {
+        if(!S.me||!S.me.is_admin||!gsUuid(id)||el.disabled)return;
+        var review=el.getAttribute('data-review');
+        if(!confirm('تأكيد: '+el.textContent+'؟'))return;
+        el.disabled=true;try{await api('POST','rpc/review_guide_restaurant',{p_entry:id,p_action:review});return viewAdmin();}finally{el.disabled=false;}
+      }
+      if (a==='restaurant-vote') {
+        if(!S.me||S.me.is_admin||!gsUuid(id)||el.disabled)return;
+        var vote=Number(el.getAttribute('data-vote')),card=el.closest('[data-restaurant-id]');
+        var buttons=Array.from(card.querySelectorAll('button'));buttons.forEach(function(b){b.disabled=true;});
+        try{await api('POST','rpc/vote_guide_restaurant',{p_entry:id,p_vote:vote});buttons.forEach(function(b){var selected=Number(b.getAttribute('data-vote'))===vote;b.setAttribute('aria-pressed',String(selected));b.classList.toggle('accent',selected);b.classList.toggle('secondary',!selected);});toast('رأيك اتسجل.');}finally{buttons.forEach(function(b){b.disabled=false;});}return;
+      }
       if (a === 'follow') {
         var f = follow().slice(), i = f.indexOf(id);
         if (i >= 0) f.splice(i, 1); else { f.push(id); }
