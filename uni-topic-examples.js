@@ -2720,5 +2720,46 @@ var UNI_TOPIC_EXAMPLES={
     "https://www.minia.edu.eg/mnureg"
    ]
   ]
+ },
+ "u-east-5": {
+  "housing": [
+   [
+    "فيه سكن طلابي في الألمانية بالقاهرة (GUC)؟",
+    "الجامعة بتعلن مساكن للطلاب (GUC Hostels). راجع صفحة السكن للتفاصيل والتقديم.",
+    "https://guc.edu.eg/en/facilities_services/accommodation.aspx"
+   ]
+  ],
+  "study": [
+   [
+    "فين مكتبة الألمانية بالقاهرة؟",
+    "مكتبة الجامعة بتقدم خدماتها للطلاب. راجع صفحة المكتبة بالموقع الرسمي.",
+    "https://www.guc.edu.eg/en/facilities_services/library.aspx"
+   ]
+  ]
+ },
+ "u-east-6": {
+  "housing": [
+   [
+    "فيه سكن جامعي في الأمريكية بالقاهرة (AUC)؟",
+    "الجامعة بتعلن مساكن للطلاب ضمن صفحة السكن والأكل. راجعها للتفاصيل والتقديم.",
+    "https://www.aucegypt.edu/student-life/residences"
+   ]
+  ]
+ },
+ "u-east-2": {
+  "housing": [
+   [
+    "فيه سكن جامعي في البريطانية في مصر (BUE)؟",
+    "الجامعة بتعلن مساكن (dorms) ضمن مرافقها. راجع صفحة السكن للتفاصيل والتقديم.",
+    "https://www.bue.edu.eg/university-services-facilities/dorms-bue"
+   ]
+  ],
+  "study": [
+   [
+    "فين مكتبة البريطانية في مصر؟",
+    "للجامعة مكتبة بخدماتها للطلاب. راجع صفحة المكتبة بالموقع الرسمي.",
+    "https://lib.bue.edu.eg/"
+   ]
+  ]
  }
 };
