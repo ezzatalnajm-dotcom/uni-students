@@ -7,7 +7,9 @@
 <meta name="theme-color" content="#0f2557"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 details.gcard>summary{cursor:pointer;font-weight:700}
-/* style.css - تصميم الموبايل الأول (mobile-first) لتطبيق طلبة الجامعات التجريبي */
+.uni-guide-head,.uni-members-head{color:#fff;padding:.8rem 1rem;border-radius:14px;margin:1.1rem 0 .6rem}
+   .uni-guide-head{background:#155867}.uni-members-head{background:#633c77}
+   /* style.css - تصميم الموبايل الأول (mobile-first) لتطبيق طلبة الجامعات التجريبي */
 
 /* الوضع الفاتح هو الأساس. الوضع الداكن بيتطبق لو الموبايل داكن (لو المستخدم ماختارش)،
    أو لو المستخدم ضغط زرار الوضع في الشريط العلوي (data-theme على الصفحة). */
@@ -1175,10 +1177,10 @@ page(h);
 bindCountryDeck(false);
 }
 function guideLinkCard(id) {
-return '<section class="card sug-card"><h2>دليل الطالب للجامعة</h2><p class="muted">معلومات متأكدين منها حسب الجامعة. الأقسام اللي لسه ناقصة هنضيفها لما نراجعها.</p><a class="btn accent block" href="#/u/' + esc(id) + '/guide">افتح دليل الطالب</a></section>';
+return '<section class="card sug-card"><h2 class="uni-guide-head">دليل الطالب للجامعة</h2><p class="muted">معلومات متأكدين منها حسب الجامعة. الأقسام اللي لسه ناقصة هنضيفها لما نراجعها.</p><a class="btn accent block" href="#/u/' + esc(id) + '/guide">افتح دليل الطالب</a></section>';
 }
 function guideEmptyCard() {
-return '<section class="card sug-card"><h2>دليل الطالب للجامعة</h2><p class="muted">هذه الأقسام تعتمد على مشاركة الطلاب وأولياء الأمور لعدم وجود مصادر رسمية للمعلومات.</p></section>';
+return '<section class="card sug-card"><h2 class="uni-guide-head">دليل الطالب للجامعة</h2><p class="muted">هذه الأقسام تعتمد على مشاركة الطلاب وأولياء الأمور لعدم وجود مصادر رسمية للمعلومات.</p></section>';
 }
 async function guideInlineHtml(uid) {
 var rows = await api('GET', 'student_guide_state?select=listing_id,hidden,title_override,description_override');
@@ -1186,8 +1188,8 @@ var visibility = new Map((rows || []).map(function (r) { return [r.listing_id, r
 var screen = '';
 GUIDE_SECTIONS.forEach(function (s) {
 var items = gsItems(uid, s[0]).filter(function (r) { return visibility.get(r[0]) && visibility.get(r[0]).hidden === false; });
-screen += '<section class="card"><h2>' + esc(s[1]) + '</h2>';
-if (!items.length) screen += '<p class="muted">هذه الأقسام تعتمد على مشاركة الطلاب وأولياء الأمور لعدم وجود مصادر رسمية للمعلومات.</p>';
+screen += '<section class="card"><h2>' + esc(s[0] === 'credits' ? 'القبول والتحويل ونظام الدراسة' : s[1]) + '</h2>';
+   if (!items.length) screen += '<p class="muted">هذه الأقسام تعتمد على مشاركة الطلاب وأولياء الأمور لعدم وجود مصادر رسمية للمعلومات.</p>';
 items.forEach(function (r) { var v = visibility.get(r[0]); screen += '<article class="glist"><h3>' + esc(v.title_override || r[1]) + '</h3><p>' + esc(v.description_override || r[2]) + '</p>' + (r[3] && /^https:\/\//.test(r[3]) ? '<a href="' + esc(r[3]) + '" target="_blank" rel="noopener noreferrer">' + (r[4] ? 'المصدر: ' + esc(r[4]) : 'المصدر الرسمي') + '</a> · ' : '') + '<a href="' + gsPath(uid) + '/report/' + s[0] + '/' + r[0] + '">إبلاغ</a></article>'; });
 if (s[0] === 'housing') screen += '<aside class="hint"><strong>نصيحة عامة للسكن الخاص</strong><p>شوف السكن قبل ما تدفع، وجرب طريقك للجامعة، واتفق كتابةً على الإيجار والتأمين والفواتير. ده مش إعلان عن سكن متاح.</p></aside>';
 screen += '</section>';
@@ -1199,7 +1201,7 @@ var u = uniById(id); if (!u) return location.hash = '#/unis';
 var hash = location.hash;
 var h = back('#/unis', 'الجامعات') + '<h1>' + esc(u.name) + '</h1>' + shareUniBtns(id);
 if (SAFE_GUIDE[id]) {
-try { h += '<h2>دليل الطالب للجامعة</h2>' + await guideInlineHtml(id); }
+try { h += '<h2 class="uni-guide-head">دليل الطالب للجامعة</h2>' + await guideInlineHtml(id); }
 catch (e) { h += guideLinkCard(id); }
 } else { h += guideEmptyCard(); }
 if (location.hash !== hash) return;
@@ -1368,8 +1370,8 @@ var MEMBER_GROUPED = [
 async function guideCardsHtml(uid) {
 var rows = await api('GET', 'student_guide_state?select=listing_id,hidden,title_override,description_override');
 var visibility = new Map((rows || []).map(function (r) { return [r.listing_id, r]; }));
-var secs = [['housing', 'السكن'], ['food', 'الأكل'], ['transport', 'المواصلات'], ['studylike', 'نظام الدراسة والساعات المعتمدة']];
-var screen = '';
+var secs = [['housing', 'السكن'], ['food', 'الأكل'], ['transport', 'المواصلات'], ['studylike', 'القبول والتحويل ونظام الدراسة']];
+   var screen = '';
 secs.forEach(function (s) {
 var cats = s[0] === 'studylike' ? ['credits', 'copy'] : [s[0]];
 var items = [];
@@ -1386,18 +1388,18 @@ async function viewUni(id) {
 var u = uniById(id); if (!u) return location.hash = '#/unis';
 var hash = location.hash;
 var h = back('#/unis', 'الجامعات') + '<h1>' + esc(u.name) + '</h1>' + shareUniBtns(id);
-h += '<h2>دليل الطالب للجامعة</h2>';
 if (SAFE_GUIDE[id]) {
-try { h += await guideCardsHtml(id); }
+try { h += '<h2 class="uni-guide-head">دليل الطالب للجامعة</h2>' + await guideCardsHtml(id); }
 catch (e) { h += guideLinkCard(id); }
 } else { h += guideEmptyCard(); }
 if (location.hash !== hash) return;
-h += '<h2>مشاركات الأعضاء</h2>';
-h += '<details class="card gcard"><summary>القبول والتحويل ونظام الدراسة</summary>' + MEMBER_GROUPED.map(function (t) {
-return '<h3>' + esc(t[1]) + '</h3>' + qaCard(id, t[0]) + '<p><a class="row-link" href="#/u/' + esc(id) + '/' + t[0] + '">شوف المشاركات واسأل سؤال</a></p>';
+h += '<h2 class="uni-members-head">مشاركات الأعضاء</h2>';
+   var academicCard = '<details class="card gcard"><summary>القبول والتحويل ونظام الدراسة</summary>' + MEMBER_GROUPED.map(function (t) {
+      return '<h3>' + esc(t[1]) + '</h3>' + qaCard(id, t[0]) + '<p><a class="row-link" href="#/u/' + esc(id) + '/' + t[0] + '">شوف المشاركات واسأل سؤال</a></p>';
 }).join('') + '</details>';
 MEMBER_TOPICS.forEach(function (t) {
 h += '<details class="card gcard"><summary>' + esc(t[1]) + '</summary>' + qaCard(id, t[0]) + '<p><a class="row-link" href="#/u/' + esc(id) + '/' + t[0] + '">شوف المشاركات واسأل سؤال</a></p></details>';
+if (t[0] === 'transport') h += academicCard;
 });
 var near = UNIVERSITIES.filter(function (x) { return x.area === u.area && x.id !== id; });
 if (near.length) {
