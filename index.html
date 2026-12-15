@@ -1137,9 +1137,36 @@ var REASONS = {
     page(h);
     bindCountryDeck(false);
   }
-  function viewUniPublic(id) {
+  function guideLinkCard(id) {
+    return '<section class="card sug-card"><h2>دليل الطالب حوالين الجامعة</h2><p class="muted">معلومات متأكدين منها حسب الجامعة. الأقسام اللي لسه ناقصة هنضيفها لما نراجعها.</p><a class="btn accent block" href="#/u/' + esc(id) + '/guide">افتح دليل الطالب</a></section>';
+  }
+  function guideEmptyCard() {
+    return '<section class="card sug-card"><h2>دليل الطالب حوالين الجامعة</h2><p class="muted">هذه الأقسام تعتمد على مشاركة الطلاب وأولياء الأمور لعدم وجود مصادر رسمية للمعلومات.</p></section>';
+  }
+  async function guideInlineHtml(uid) {
+    var rows = await api('GET', 'student_guide_state?select=listing_id,hidden,title_override,description_override');
+    var visibility = new Map((rows || []).map(function (r) { return [r.listing_id, r]; }));
+    var screen = '';
+    GUIDE_SECTIONS.forEach(function (s) {
+      var items = gsItems(uid, s[0]).filter(function (r) { return visibility.get(r[0]) && visibility.get(r[0]).hidden === false; });
+      screen += '<section class="card"><h2>' + esc(s[1]) + '</h2>';
+      if (!items.length) screen += '<p class="muted">هذه الأقسام تعتمد على مشاركة الطلاب وأولياء الأمور لعدم وجود مصادر رسمية للمعلومات.</p>';
+      items.forEach(function (r) { var v = visibility.get(r[0]); screen += '<article class="glist"><h3>' + esc(v.title_override || r[1]) + '</h3><p>' + esc(v.description_override || r[2]) + '</p>' + (r[3] && /^https:\/\//.test(r[3]) ? '<a href="' + esc(r[3]) + '" target="_blank" rel="noopener noreferrer">' + (r[4] ? 'المصدر: ' + esc(r[4]) : 'المصدر الرسمي') + '</a> · ' : '') + '<a href="' + gsPath(uid) + '/report/' + s[0] + '/' + r[0] + '">إبلاغ</a></article>'; });
+      if (s[0] === 'housing') screen += '<aside class="hint"><strong>نصيحة عامة للسكن الخاص</strong><p>شوف السكن قبل ما تدفع، وجرب طريقك للجامعة، واتفق كتابةً على الإيجار والتأمين والفواتير. ده مش إعلان عن سكن متاح.</p></aside>';
+      screen += '</section>';
+    });
+    return screen;
+  }
+  async function viewUniPublic(id) {
     var u = uniById(id); if (!u) return location.hash = '#/unis';
-    var h = back('#/unis', 'الجامعات') + '<h1>' + esc(u.name) + '</h1>' + shareUniBtns(id) + (SAFE_GUIDE[id] ? '<section class="card sug-card"><h2>دليل الطالب حوالين الجامعة</h2><p class="muted">معلومات متأكدين منها حسب الجامعة. الأقسام اللي لسه ناقصة هنضيفها لما نراجعها.</p><a class="btn accent block" href="#/u/' + esc(id) + '/guide">افتح دليل الطالب</a></section>' : '') + '<ul class="list">';
+    var hash = location.hash;
+    var h = back('#/unis', 'الجامعات') + '<h1>' + esc(u.name) + '</h1>' + shareUniBtns(id);
+    if (SAFE_GUIDE[id]) {
+      try { h += '<h2>دليل الطالب حوالين الجامعة</h2>' + await guideInlineHtml(id); }
+      catch (e) { h += guideLinkCard(id); }
+    } else { h += guideEmptyCard(); }
+    if (location.hash !== hash) return;
+    h += '<h2>المواضيع</h2><ul class="list">';
     TOPICS.forEach(function (t) { h += '<li><a class="row-link" href="#/u/' + esc(id) + '/' + t.id + '">' + esc(t.name) + '</a></li>'; });
     h += '</ul>' + joinCard() + pendBar();
     page(h);
@@ -1279,9 +1306,16 @@ var REASONS = {
     await loadMe();
   }
 
-  function viewUni(id) {
+  async function viewUni(id) {
     var u = uniById(id); if (!u) return location.hash = '#/unis';
-    var h = back('#/unis', 'الجامعات') + '<h1>' + esc(u.name) + '</h1>' + shareUniBtns(id) + (SAFE_GUIDE[id] ? '<section class="card sug-card"><h2>دليل الطالب حوالين الجامعة</h2><p class="muted">معلومات متأكدين منها حسب الجامعة. الأقسام اللي لسه ناقصة هنضيفها لما نراجعها.</p><a class="btn accent block" href="#/u/' + esc(id) + '/guide">افتح دليل الطالب</a></section>' : '') + '<ul class="list">';
+    var hash = location.hash;
+    var h = back('#/unis', 'الجامعات') + '<h1>' + esc(u.name) + '</h1>' + shareUniBtns(id);
+    if (SAFE_GUIDE[id]) {
+      try { h += '<h2>دليل الطالب حوالين الجامعة</h2>' + await guideInlineHtml(id); }
+      catch (e) { h += guideLinkCard(id); }
+    } else { h += guideEmptyCard(); }
+    if (location.hash !== hash) return;
+    h += '<h2>المواضيع</h2><ul class="list">';
     TOPICS.forEach(function (t) { h += '<li><a class="row-link" href="#/u/' + esc(id) + '/' + t.id + '">' + esc(t.name) + '</a></li>'; });
     h += '</ul><div class="tiles"><a class="tile" href="#/groups/' + esc(id) + '"><strong>مجموعات المذاكرة</strong><small>' + esc(u.name) + '</small></a></div>';
     page(h);
