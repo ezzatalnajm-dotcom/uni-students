@@ -2083,5 +2083,39 @@ var UNI_TOPIC_EXAMPLES={
     "https://www.jpu.edu.jo/jpu/en/library.php"
    ]
   ]
+ },
+ "u-tn-utunis": {
+  "general": [
+   [
+    "أعرف الحياة الجامعية في جامعة تونس منين؟",
+    "صفحة «الحياة في الحرم» بالموقع الرسمي فيها معلومات الحياة الجامعية ووسائل التواصل. راجعها للتفاصيل الحالية.",
+    "https://www.utunis.rnu.tn/fr/universite/vie-estudiantine/vie-sur-le-campus"
+   ]
+  ]
+ },
+ "u-tn-ucar": {
+  "general": [
+   [
+    "أعرف عن جامعة قرطاج وهياكلها منين؟",
+    "صفحة «كيف تعمل الجامعة والكليات» بالموقع الرسمي بتشرح تنظيم الجامعة. راجعها للتفاصيل.",
+    "https://ucar.rnu.tn/how-the-university-and-college-work/"
+   ]
+  ]
+ },
+ "u-tn-uma": {
+  "credits": [
+   [
+    "أسجل موادي في جامعة المنوبة منين؟",
+    "مصلحة التمدرس (scolarité) بإدارة الشؤون الأكاديمية هي مرجع التسجيل والمعاملات. راجع صفحة الطلبة بالموقع الرسمي.",
+    "https://uma.rnu.tn/index.php/fr/students-home"
+   ]
+  ],
+  "general": [
+   [
+    "أعرف عن الحياة الطلابية في جامعة المنوبة منين؟",
+    "صفحة الطلبة بالموقع الرسمي مجمعة الخدمات والأنشطة. راجعها للتفاصيل.",
+    "https://uma.rnu.tn/index.php/fr/students-home"
+   ]
+  ]
  }
 };
