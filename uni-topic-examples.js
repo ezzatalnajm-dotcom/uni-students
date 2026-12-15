@@ -2597,5 +2597,53 @@ var UNI_TOPIC_EXAMPLES={
     "https://lnu.edu.eg/custom/Housing"
    ]
   ]
+ },
+ "u-jo-zu": {
+  "credits": [
+   [
+    "أسجل موادي في جامعة الزرقاء منين؟",
+    "دائرة القبول والتسجيل هي مرجع التسجيل والمعاملات، وطلب الالتحاق إلكتروني. راجع صفحة الدائرة.",
+    "https://www.zu.edu.jo/ar/AdmissionAndRegisteration/AboutAdmission.aspx?id=65&page=12"
+   ]
+  ],
+  "study": [
+   [
+    "فين مكتبة جامعة الزرقاء؟",
+    "للجامعة نظام مكتبة بخدماته للطلاب. راجع صفحة المكتبة بالموقع الرسمي.",
+    "https://www.zu.edu.jo/ar/administrativedepartments/LibrarySystem/index.aspx?page=1"
+   ]
+  ]
+ },
+ "u-jo-anu": {
+  "credits": [
+   [
+    "أسجل موادي في جامعة عجلون الوطنية منين؟",
+    "دائرة القبول والتسجيل هي مرجع التسجيل والمعاملات. راجع صفحة الدائرة للتعليمات والمواعيد.",
+    "https://www.anu.edu.jo/admission-and-registration-department/"
+   ]
+  ],
+  "study": [
+   [
+    "فين مكتبة جامعة عجلون الوطنية؟",
+    "للجامعة مكتبة بتخدم الطلاب. راجع صفحة المكتبة بالموقع الرسمي.",
+    "https://www.anu.edu.jo/the-library/"
+   ]
+  ]
+ },
+ "u-jo-amsu": {
+  "credits": [
+   [
+    "أسجل موادي في العقبة للعلوم الطبية منين؟",
+    "دائرة القبول والتسجيل هي مرجع التسجيل والمعاملات. راجع صفحة القبول والتسجيل.",
+    "https://www.amsu.edu.jo/administration-services/admission-registration"
+   ]
+  ],
+  "study": [
+   [
+    "فين مكتبة جامعة العقبة للعلوم الطبية؟",
+    "للجامعة مكتبة بتخدم الطلاب. راجع صفحة المكتبة بالموقع الرسمي.",
+    "https://www.amsu.edu.jo/administration-services/library"
+   ]
+  ]
  }
 };
