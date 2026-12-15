@@ -2220,5 +2220,67 @@ var UNI_TOPIC_EXAMPLES={
     "https://latakia-univ.edu.sy/ar/General/StudentGuide"
    ]
   ]
+ },
+ "u-east-1": {
+  "admission": [
+   [
+    "أقدّم في جامعة المستقبل (FUE) إزاي؟",
+    "التقديم أونلاين من بوابة القبول بالجامعة. راجع المتطلبات العامة وخطوات التقديم.",
+    "https://admissions.fue.edu.eg/"
+   ]
+  ],
+  "housing": [
+   [
+    "فيه سكن طلابي في جامعة المستقبل؟",
+    "الجامعة بتعلن عن سكن طلابي ضمن مرافقها. راجع صفحة السكن الطلابي للتفاصيل والأسعار الحالية.",
+    "https://fue.edu.eg/facilities/student_accommodation"
+   ]
+  ],
+  "general": [
+   [
+    "أعرف عن مرافق جامعة المستقبل منين؟",
+    "صفحة المرافق بالموقع الرسمي مجمعة المنشآت والخدمات. راجعها للتفاصيل.",
+    "https://www.fue.edu.eg/campus_facilities"
+   ]
+  ]
+ },
+ "u-east-3": {
+  "admission": [
+   [
+    "أقدّم في جامعة بدر (BUC) إزاي؟",
+    "التقديم بيتم من صفحة القبول بالجامعة. راجع الشروط والمواعيد الحالية.",
+    "https://buc.edu.eg/admission/"
+   ]
+  ],
+  "study": [
+   [
+    "فين المكتبة المركزية في جامعة بدر؟",
+    "للجامعة مكتبة مركزية وليها دليل استخدام. راجع دليل المكتبة المركزية.",
+    "https://buc.edu.eg/wp-content/uploads/2021/08/Central-Library-Guide.pdf"
+   ]
+  ],
+  "general": [
+   [
+    "أعرف عن مرافق وحياة الحرم في BUC منين؟",
+    "صفحة المرافق بالموقع الرسمي مجمعة المنشآت والخدمات. راجعها للتفاصيل.",
+    "https://buc.edu.eg/campus-life/facilities/"
+   ]
+  ]
+ },
+ "u-east-9": {
+  "admission": [
+   [
+    "أقدّم في جامعة مصر الدولية (MIU) إزاي؟",
+    "التقديم بيتم من صفحة القبول بالجامعة. راجع شروط القبول والأسئلة الشائعة.",
+    "http://www.miuegypt.edu.eg/admissions/"
+   ]
+  ],
+  "general": [
+   [
+    "عندي سؤال عن القبول في MIU. أبدأ منين؟",
+    "صفحة الأسئلة الشائعة للقبول بالجامعة مجمعة أغلب الاستفسارات.",
+    "https://www.miuegypt.edu.eg/admission-requirements/frequently-asked-questions/"
+   ]
+  ]
  }
 };
