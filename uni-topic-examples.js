@@ -2460,5 +2460,60 @@ var UNI_TOPIC_EXAMPLES={
     "https://www.aut.edu.jo/ar/student-life"
    ]
   ]
+ },
+ "u-jo-aum": {
+  "admission": [
+   [
+    "أقدّم في الجامعة الأمريكية في مادبا إزاي؟",
+    "التقديم بيتم من صفحة القبول بالجامعة. راجع الشروط والمواعيد الحالية.",
+    "https://www.aum.edu.jo/admissions/admission"
+   ]
+  ],
+  "study": [
+   [
+    "فين مكتبة الجامعة الأمريكية في مادبا؟",
+    "مكتبة الجامعة بفهرسها الإلكتروني بتخدم الطلاب. راجع صفحة المكتبة.",
+    "http://library.aum.edu.jo/"
+   ]
+  ]
+ },
+ "u-jo-uop": {
+  "admission": [
+   [
+    "أقدّم في جامعة البترا إزاي؟",
+    "إرشادات تسجيل الطلبة المستجدين معلنة من الجامعة. راجعها لخطوات التقديم والقبول.",
+    "https://www.uop.edu.jo/Ar/VicePresident/Pages/GuidelinesRegisteringNewStudents.aspx"
+   ]
+  ],
+  "housing": [
+   [
+    "فيه سكن للطالبات في جامعة البترا؟",
+    "الجامعة بتعلن سكن للطالبات. راجع صفحة سكن الطالبات للتفاصيل والتقديم.",
+    "https://www.uop.edu.jo/ar/StudentsAffairs/Pages/FemaleStudentHousing.aspx"
+   ]
+  ],
+  "study": [
+   [
+    "فين مكتبة جامعة البترا؟",
+    "مكتبة الجامعة بتقدم خدماتها المكتبية للطلاب. راجع صفحة المكتبة.",
+    "https://lib.uop.edu.jo/"
+   ]
+  ]
+ },
+ "u-jo-inu": {
+  "admission": [
+   [
+    "أقدّم في جامعة إربد الأهلية إزاي؟",
+    "الوثائق المطلوبة للقبول والتسجيل معلنة من دائرة القبول والتسجيل. راجعها وجهز أوراقك.",
+    "https://inu.edu.jo/admissions-registration-department-required-documents/"
+   ]
+  ],
+  "study": [
+   [
+    "فين مكتبة جامعة إربد الأهلية؟",
+    "للجامعة مكتبة بأقسامها ومهامها معلنة. راجع صفحة المكتبة.",
+    "https://inu.edu.jo/library-about/"
+   ]
+  ]
  }
 };
