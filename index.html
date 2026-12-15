@@ -432,7 +432,7 @@ fieldset{border:0;padding:0;margin:8px 0}
 <main id="app" class="container" tabindex="-1"></main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <footer class="footer"><p>التطبيق معمول لمساعدة الطلبة. مجاني، من غير إعلانات أو مكسب لصاحب التطبيق. شاركه مع زمايلك عشان نستفيد من تجارب بعض</p><p>الاسم المستعار بس. المحتوى بيتفلتر تلقائيا وفيه زرار إبلاغ. <a href="#/problem">بلّغ عن مشكلة</a></p></footer>
-<meta name="na3ed-release" content="20261215014500"><script>window.__BANNER__="";</script>
+<meta name="na3ed-release" content="20261215052133"><script>window.__BANNER__="";</script>
 <script>
 /*
   seed.js - بيانات تجريبية ثابتة (DEMO DATA).
@@ -772,6 +772,32 @@ var REASONS = {
     }
     prefetchVideo();
     shareLink('نساعد بعضنا', shareFull(), appUrl());
+  }
+  // ---------- مشاركة قسم الجامعة ----------
+  function topicPath(uid, tid) {
+    return uniById(uid) && TOPICS.some(function (t) { return t.id === tid; }) ? '#/u/' + uid + '/' + tid : '';
+  }
+  function topicAuthPath(mode, path) {
+    return '#/' + mode + (path ? path.slice(1) : '');
+  }
+  function topicShare(uid, tid) {
+    var path = topicPath(uid, tid);
+    if (!path) return;
+    var title = topicName(tid) + ' | ' + uniName(uid), url = appUrl() + path;
+    var text = title + '\n' + url;
+    if (navigator.share) {
+      navigator.share({ title: title, text: title, url: url }).catch(function (e) {
+        if (!e || e.name !== 'AbortError') copyText(text, 'رابط القسم اتنسخ.');
+      });
+    } else copyText(text, 'رابط القسم اتنسخ.');
+  }
+  function topicActions(uid, tid) {
+    var path = topicPath(uid, tid);
+    if (!path) return '';
+    var share = '<button class="btn share" type="button" data-act="share-topic" data-u="' + esc(uid) + '" data-t="' + esc(tid) + '">شارك القسم</button>';
+    if (!S.me) return '<div class="actions">' + share + '</div><section class="card gate-card"><h2>تابع الجامعة باختيارك</h2><p class="muted">تقدر تقرأ القسم من غير حساب. لو سجلت أو دخلت، هترجع للقسم ده وتقدر تختار متابعة الجامعة.</p><a class="btn primary block" href="' + topicAuthPath('signup', path) + '">سجل حسابك المجاني</a><a class="btn secondary block" href="' + topicAuthPath('login', path) + '">عندك حساب؟ دخول</a></section>';
+    var following = follow().indexOf(uid) >= 0;
+    return '<div class="actions">' + share + (following ? '<span class="muted">بتتابع الجامعة</span>' : '<button class="btn secondary" type="button" data-act="topic-follow" data-id="' + esc(uid) + '">تابع الجامعة</button>') + '</div>';
   }
   // ---------- مشاركة جامعة ----------
   function uniUrl(id) { return appUrl() + '#/u/' + id; }
@@ -1182,12 +1208,14 @@ var REASONS = {
     return h + '</section>';
   }
   async function viewTopicPublic(uid, tid) {
+    var routeHash = location.hash;
     loading();
     var rows = []; try { rows = await raw('POST', '/rest/v1/rpc/public_posts', { p_uni: uid, p_topic: tid }) || []; } catch (e) {}
-    var h = back('#/u/' + uid, uniName(uid)) + '<h1>' + esc(topicName(tid)) + '</h1><p class="muted">' + esc(uniName(uid)) + '</p>' + joinCard() + qaCard(uid, tid);
+    if (location.hash !== routeHash) return;
+    var h = back('#/u/' + esc(uid), uniName(uid)) + '<h1>' + esc(topicName(tid)) + '</h1><p class="muted">' + esc(uniName(uid)) + '</p>' + topicActions(uid, tid) + qaCard(uid, tid);
     if (!rows.length) h += (SAFE_QA[uid]?.[tid]?.length ? '<p class="muted">لسه مفيش أسئلة من الطلبة هنا. سجل واكتب أول سؤال.</p>' : '<p class="muted">لسه مفيش أسئلة هنا. سجل واكتب أول سؤال.</p>');
     rows.forEach(function (p) {
-      h += '<article class="post"><div class="post-head"><span class="muted">' + ago(p.created_at) + '</span>' + tags(p) + '</div><p class="post-text">' + esc(p.body) + '</p><p class="muted small-note">' + (p.replies ? p.replies + ' ردود. ' : '') + '<a href="#/signup">سجل عشان ' + (p.replies ? 'تتابع الردود وترد' : 'تفضل أول واحد يرد') + '</a></p></article>';
+      h += '<article class="post"><div class="post-head"><span class="muted">' + ago(p.created_at) + '</span>' + tags(p) + '</div><p class="post-text">' + esc(p.body) + '</p><p class="muted small-note">' + (p.replies ? p.replies + ' ردود. ' : '') + '<a href="' + topicAuthPath('signup', topicPath(uid, tid)) + '">سجل عشان ' + (p.replies ? 'تتابع الردود وترد' : 'تفضل أول واحد يرد') + '</a></p></article>';
     });
     h += pendBar();
     page(h);
@@ -1201,23 +1229,23 @@ var REASONS = {
     if (/failed to fetch|networkerror/i.test(m)) return 'مفيش نت أو السيرفر مش بيرد. جرب تاني.';
     return 'مقدرناش نكمّل العملية. جرب تاني بعد شوية.';
   }
-  function finishNicknameEntry() {
-    setNav(); location.hash = '#/unis'; route();
+  function finishNicknameEntry(path) {
+    setNav(); location.replace(path || '#/unis');
   }
   function nicknameSession(j) {
     saveSess({ access_token: j.access_token, refresh_token: j.refresh_token, user_id: j.user.id });
   }
-  function viewLogin(mode) {
+  function viewLogin(mode, returnPath) {
     var su = mode === 'signup';
-    page('<section class="entry-hero"><div class="entry-logo"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M24 9 3 19l21 10 17-8v11h3V19z" fill="#ffffff"/><path d="M12 26v8c0 3 5.4 6 12 6s12-3 12-6v-8l-12 5.6z" fill="#ffffff"/></svg></div><h1>اسأل واعرف قبل ما تختار</h1><p class="entry-sub">لطلاب الجامعات والثانوية العامة وأولياء الأمور.</p>' +
+    page((returnPath ? back(returnPath, 'ارجع للقسم') : '') + '<section class="entry-hero"><div class="entry-logo"><svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true"><path d="M24 9 3 19l21 10 17-8v11h3V19z" fill="#ffffff"/><path d="M12 26v8c0 3 5.4 6 12 6s12-3 12-6v-8l-12 5.6z" fill="#ffffff"/></svg></div><h1>اسأل واعرف قبل ما تختار</h1><p class="entry-sub">لطلاب الجامعات والثانوية العامة وأولياء الأمور.</p>' +
       '<ul class="entry-points"><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ff8a5c"/><path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#0b1426" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> باسم مستعار، من غير إيميل ولا رقم تليفون</li><li><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="#ff8a5c"/><path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#0b1426" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> المنشورات بتتفلتر تلقائيا</li></ul></section>' +
-      '<section class="card entry-card"><div class="entry-tabs" role="tablist"><button type="button" role="tab" class="' + (su ? '' : 'on') + '" aria-selected="' + (!su) + '" data-act="to-login">دخول</button><button type="button" role="tab" class="' + (su ? 'on' : '') + '" aria-selected="' + su + '" data-act="to-signup">حساب جديد</button></div><form id="lf" novalidate>' +
+      '<section class="card entry-card"><div class="entry-tabs" role="tablist"><button type="button" role="tab" class="' + (su ? '' : 'on') + '" aria-selected="' + (!su) + '" data-act="to-login" data-return="' + esc(returnPath || '') + '">دخول</button><button type="button" role="tab" class="' + (su ? 'on' : '') + '" aria-selected="' + su + '" data-act="to-signup" data-return="' + esc(returnPath || '') + '">حساب جديد</button></div><form id="lf" novalidate>' +
       '<label>الاسم المستعار<input type="text" id="nick" autocomplete="username" maxlength="24" autocapitalize="off"' + (su ? ' value="' + esc(genNick()) + '"' : '') + '></label>' +
       (su ? '<button class="btn link small" type="button" id="rn">اقترح اسم تاني</button>' : '') +
       '<label>كلمة السر<input type="password" id="pw" dir="ltr" autocomplete="' + (su ? 'new-password' : 'current-password') + '"></label>' +
       (su ? '<p class="muted small-note">كلمة السر ٦ رموز على الأقل. بعد التسجيل هتاخد كود استرجاع. احفظه في مكان آمن.</p><p class="muted small-note">النوع اختياري (بيحمي الرسايل الخاصة):</p>' + chipRadios('sg', [['male', 'ذكر'], ['female', 'أنثى'], ['', 'بدون']]) : '') +
       '<p class="error" id="lerr" role="alert"></p><button class="btn primary block entry-go" type="submit">' + (su ? 'إنشاء الحساب' : 'دخول') + '</button></form>' +
-      (su ? '' : '<a class="btn link block" href="#/forgot">نسيت كلمة السر؟</a>') + '</section>' +
+      (su ? '' : '<a class="btn link block" href="' + topicAuthPath('forgot', returnPath) + '">نسيت كلمة السر؟</a>') + '</section>' +
       '<p class="muted entry-about"><a href="#/about">فايدة التطبيق وشروطه</a></p>');
     if ($('rn')) $('rn').addEventListener('click', function () { $('nick').value = genNick(); });
     $('lf').addEventListener('submit', async function (ev) {
@@ -1246,13 +1274,13 @@ var REASONS = {
             var code = await issueCode();
             if (g) { try { await api('PATCH', 'profiles?id=eq.' + S.sess.user_id, { gender: g }); await loadMe(); } catch (e0) { toast('النوع ما اتحفظش. تقدر تضيفه من حسابي.'); } }
             await applyPending(); setNav();
-            return showCode(code, finishNicknameEntry);
+            return showCode(code, function () { finishNicknameEntry(returnPath); });
           } catch (e1) {
             await applyPending(); setNav(); location.hash = '#/me'; route();
             return toast('حسابك اتعمل، لكن كود الاسترجاع ما اتحفظش. اعمل كود جديد من حسابي.');
           }
         }
-        await applyPending(); finishNicknameEntry();
+        await applyPending(); finishNicknameEntry(returnPath);
       } catch (e) {
         er.textContent = su && /already|registered|duplicate/i.test(e.message) ? 'الاسم ده واخده حد. جرّب اسم تاني.' : authError(e);
       } finally { btn.disabled = false; }
@@ -1260,12 +1288,12 @@ var REASONS = {
   }
 
 
-  function viewForgot() {
+  function viewForgot(returnPath) {
     page('<section class="card"><h2>نسيت كلمة السر</h2><p class="muted">اكتب اسمك المستعار وكود الاسترجاع اللي خدته وقت التسجيل، وكلمة سر جديدة.</p><form id="ff" novalidate>' +
       '<label>الاسم المستعار<input type="text" id="fn" autocapitalize="off"></label><label>كود الاسترجاع<input type="text" id="fc" dir="ltr" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX"></label>' +
       '<label>كلمة سر جديدة (٦ حروف أو أرقام أو رموز)<input type="password" id="fp" autocomplete="new-password"></label><p class="error" id="fe" role="alert"></p>' +
       '<button class="btn primary block" type="submit">استرجاع الحساب</button></form><p class="muted small-note">لو ضاع الكود ونسيت كلمة السر، اعمل حساب جديد. هتشوف النقاشات العامة، لكن رسايل حسابك القديم الخاصة مش هتتنقل.</p>' +
-      '<button class="btn secondary block" type="button" data-act="to-login">رجوع</button></section>');
+      '<button class="btn secondary block" type="button" data-act="to-login" data-return="' + esc(returnPath || '') + '">رجوع</button></section>');
     $('ff').addEventListener('submit', async function (ev) {
       ev.preventDefault(); var n = $('fn').value.trim(), c = $('fc').value.trim(), p = $('fp').value, er = $('fe'); er.textContent = '';
       if (!n || c.replace(/[^A-Za-z0-9]/g, '').length < 16) { er.textContent = 'اكتب الاسم والكود كامل.'; return; }
@@ -1276,7 +1304,7 @@ var REASONS = {
         var j = await raw('POST', '/auth/v1/token?grant_type=password', { email: await emailFor(n), password: p });
         saveSess({ access_token: j.access_token, refresh_token: j.refresh_token, user_id: j.user.id });
         await loadMe(); await applyPending(); setNav();
-        try { showCode(await issueCode(), finishNicknameEntry); }
+        try { showCode(await issueCode(), function () { finishNicknameEntry(returnPath); }); }
         catch (e0) {
           location.hash = '#/me'; route();
           toast('كلمة السر اتغيرت، لكن كود الاسترجاع الجديد ما اتحفظش. اعمل كود جديد من حسابي.');
@@ -1333,13 +1361,15 @@ var REASONS = {
 
   // ---------- المنشورات ----------
   async function viewTopic(uid, tid, fc, fy) {
+    var routeHash = location.hash;
     loading(); fc = fc || ''; fy = fy || '';
     var posts = await api('GET', 'posts?uni=eq.' + encodeURIComponent(uid) + '&topic=eq.' + encodeURIComponent(tid) + (fc ? '&college=eq.' + fc : '') + (fy ? '&year=eq.' + fy : '') + '&select=id,body,author,created_at,hidden,college,year&order=created_at.desc&limit=50');
     var ids = posts.map(function (p) { return p.id; }), reps = [];
     if (ids.length) reps = await api('GET', 'replies?post_id=in.(' + ids.join(',') + ')&select=id,post_id,body,author,created_at,hidden&order=created_at.asc');
     var nm = await names(posts.map(function (p) { return p.author; }).concat(reps.map(function (r) { return r.author; })));
-    var f = follow(), h = back('#/u/' + uid, uniName(uid)) + '<h1>' + esc(topicName(tid)) + '</h1><p class="muted">' + esc(uniName(uid)) + '</p>';
-    h += qaCard(uid, tid);
+    if (location.hash !== routeHash) return;
+    var f = follow(), h = back('#/u/' + esc(uid), uniName(uid)) + '<h1>' + esc(topicName(tid)) + '</h1><p class="muted">' + esc(uniName(uid)) + '</p>';
+    h += topicActions(uid, tid) + qaCard(uid, tid);
     h += '<section class="card"><h2>فلتر</h2><div class="actions"><select id="fc"><option value="">كل الكليات</option>' + colOpts(fc) + '</select><select id="fy">' + yearOpts(fy) + '</select></div><p class="muted small-note">قايمة كليات عامة. مش معناها إن كل جامعة فيها كل كلية.</p></section>';
     h += '<section class="card"><h2>اسأل أو شارك</h2><form id="pf" novalidate><div class="actions"><label>الكلية<select id="pc">' + colOpts(fc || 'general') + '</select></label><label>السنة<select id="py">' + yearOpts(fy) + '</select></label></div><label>سؤالك أو مشاركتك (من غير أرقام تليفون أو إيميلات أو لينكات)<textarea id="pbody" rows="3" maxlength="500"></textarea></label>';
     var opts = f.slice(); if (opts.indexOf(uid) < 0) opts.unshift(uid);
@@ -1622,8 +1652,11 @@ var REASONS = {
   async function act(el) {
     var a = el.getAttribute('data-act'), id = el.getAttribute('data-id');
     if (a === 'pend') { var pl = getPend(), pi = pl.indexOf(id); if (pi >= 0) pl.splice(pi, 1); else pl.push(id); setPend(pl); return viewUnisPublic(uniById(id).area); }
-    if (a === 'to-signup') { location.hash = '#/signup'; return; }
-    if (a === 'to-login') { location.hash = '#/login'; return; }
+    if (a === 'to-signup' || a === 'to-login') {
+      var entry = (el.getAttribute('data-return') || '').split('/');
+      location.hash = topicAuthPath(a === 'to-signup' ? 'signup' : 'login', entry[1] === 'u' && entry.length === 4 ? topicPath(entry[2], entry[3]) : '');
+      return;
+    }
     if (a === 'intro-ok') { try { localStorage.setItem('tg-intro', '1'); } catch (e) {} var ic = $('intro'); if (ic) ic.remove(); return; }
     if (a === 'share-uni') return shareUni(id);
     if (a === 'share-uni-wa') return shareUniWa(id);
@@ -1632,7 +1665,20 @@ var REASONS = {
     if (a === 'share-app') return shareApp();
     if (a === 'share-wa') { prefetchVideo(); return window.open('https://wa.me/?text=' + encodeURIComponent(shareFull()), '_blank'); }
     if (a === 'copy-fb') return copyText(shareFull(), 'اتنسخ النص. الصقه في الجروب.');
-    if (a === 'share-post') return shareLink('نساعد بعضنا', 'سؤال على نساعد بعضنا', appUrl() + '#/u/' + el.getAttribute('data-u') + '/' + el.getAttribute('data-t'));
+    if (a === 'share-topic' || a === 'share-post') return topicShare(el.getAttribute('data-u'), el.getAttribute('data-t'));
+    if (a === 'topic-follow' && S.me && uniById(id) && !el.disabled && follow().indexOf(id) < 0) {
+      var origin = location.hash;
+      el.disabled = true;
+      try {
+        var current = follow().slice(); current.push(id);
+        await saveFollow(current, S.me.main_uni || current[0]);
+        if (follow().indexOf(id) < 0) throw new Error('Follow was not saved');
+        toast('بقيت بتتابع الجامعة.');
+        if (location.hash === origin) route();
+      } catch (e) { toast('المتابعة ما اتحفظتش. جرّب تاني.'); }
+      finally { el.disabled = false; }
+      return;
+    }
     if (a === 'logout') { try { await raw('POST', '/auth/v1/logout', {}, null, S.sess.access_token); } catch (e) {} saveSess(null); S.me = null; setNav(); location.hash = '#/'; return route(); }
     try {
       if (a==='restaurant-queue' && Object.hasOwn(restaurantViews,id)) { restaurantQueue=id; restaurantOffset=0; return viewAdmin(); }
@@ -1706,11 +1752,13 @@ var REASONS = {
       if (p[0] === 'about') return viewAbout();
       if (p[0] === 'problem') return viewProblem();
       if (p[0] === 'suggest') return viewSuggest();
+      var topicReturn = p.length === 4 && p[1] === 'u' ? topicPath(p[2], p[3]) : '';
+      if (S.me && topicReturn && (p[0] === 'login' || p[0] === 'signup' || p[0] === 'forgot')) return finishNicknameEntry(topicReturn);
       if (!S.me) {
-        if (p[0] === 'login') return viewLogin('login');
-        if (p[0] === 'signup') return viewLogin('signup');
+        if (p[0] === 'login') return viewLogin('login', topicReturn);
+        if (p[0] === 'signup') return viewLogin('signup', topicReturn);
         if (p[0] === 'legacy') return viewLogin('login');
-        if (p[0] === 'forgot') return viewForgot();
+        if (p[0] === 'forgot') return viewForgot(topicReturn);
         if (p[0] === 'guide') return viewGuidePick(p[1]);
         if (p[0] === 'u' && p[1] && uniById(p[1])) return p[2] ? (p[2] === 'guide' ? (p[3] === 'suggest' ? viewGuideSuggest(p[1]) : (p[3] === 'report' ? viewGuideReport(p[1], p[4], p[5]) : viewGuide(p[1]))) : viewTopicPublic(p[1], p[2])) : viewUniPublic(p[1]);
         if (p[0] === '' || p[0] === 'unis') return viewUnisPublic(p[1]);
