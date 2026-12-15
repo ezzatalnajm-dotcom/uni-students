@@ -425,7 +425,18 @@ fieldset{border:0;padding:0;margin:8px 0}
 .tag.gprice { background: var(--info); color: var(--green-dark); font-size: .78rem; padding: 2px 10px; border-radius: 99px; font-weight: 600; }
 .greport { padding: 2px 8px !important; min-height: 0 !important; font-size: .8rem !important; }
 .country-tile{background:var(--card)!important;color:var(--text)!important;grid-column:auto!important;text-align:center;min-height:68px;justify-content:center}.country-tile small{margin-top:3px}.country-choice{padding:14px;border:1px solid var(--border);border-radius:12px;margin-bottom:16px}.country-choice h3{margin-top:0}.country-choice-actions{display:flex;flex-wrap:wrap;gap:8px}.country-choice-actions .btn{flex:1;min-height:44px;white-space:nowrap}
-.owner-counts{display:flex;gap:12px;flex-wrap:wrap;margin:0}.owner-counts div{flex:1 1 120px}.owner-counts dd{margin:0;font-size:1.45rem;font-weight:700}
+.top-actions,.topnav{flex-wrap:nowrap;gap:8px;white-space:nowrap}
+   .topnav a,.top-share{min-height:44px;display:inline-flex;align-items:center;padding:0 4px}
+   .topnav a:first-child{background:#ff8a5c;color:#0b1426;border-radius:999px;font-weight:800;padding:0 9px}
+   .top-actions .top-share{background:transparent;color:#fff;font-weight:600}
+   #theme-btn{width:44px;height:44px;padding:0;font-size:1rem}
+   .topnav{display:contents}.topnav a[href="#/admin"]{order:1}
+   #pf .actions{flex-wrap:nowrap;gap:8px}
+   #pf .actions label{flex:1;min-width:0;margin:0}
+   #pf .actions select{width:100%;min-width:0;padding:7px 4px}
+   #pf label:has(> #pbody){font-size:.9rem}
+   @media(max-width:520px){.topbar .brand{flex-basis:100%}.top-actions,.topnav{gap:4px}.top-actions{font-size:.85rem}.top-actions .top-share{font-size:inherit}}
+   .owner-counts{display:flex;gap:12px;flex-wrap:wrap;margin:0}.owner-counts div{flex:1 1 120px}.owner-counts dd{margin:0;font-size:1.45rem;font-weight:700}
 .restaurant-actions{display:flex;flex-wrap:wrap;gap:8px}.restaurant-actions .btn{min-height:44px}#restaurant-section summary{cursor:pointer;font-weight:700;margin-top:12px}#restaurant-form label{display:block;margin-top:10px}</style></head><body>
 <header class="topbar"><a class="brand" href="#/unis">نساعد بعضنا</a><div class="top-actions"><button class="top-share" type="button" data-act="share-app">شارك التطبيق</button><nav id="topnav" class="topnav"></nav><button id="theme-btn" class="theme-btn" type="button">وضع داكن</button></div></header>
 <main id="app" class="container" tabindex="-1"></main>
@@ -766,8 +777,8 @@ var t = null; try { t = localStorage.getItem('tg-theme'); } catch (e) {}
 if (t) document.documentElement.setAttribute('data-theme', t);
 var b = $('theme-btn');
 function cur() { var a = document.documentElement.getAttribute('data-theme'); return a || (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); }
-function lab() { b.textContent = cur() === 'dark' ? 'وضع فاتح' : 'وضع داكن'; }
-b.addEventListener('click', function () { var n = cur() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', n); try { localStorage.setItem('tg-theme', n); } catch (e) {} lab(); });
+function lab() { var dark = cur() === 'dark'; b.textContent = dark ? '☀' : '☾'; b.setAttribute('aria-label', dark ? 'وضع فاتح' : 'وضع داكن'); b.setAttribute('aria-pressed', String(dark)); }
+   b.addEventListener('click', function () { var n = cur() === 'dark' ? 'light' : 'dark'; document.documentElement.setAttribute('data-theme', n); try { localStorage.setItem('tg-theme', n); } catch (e) {} lab(); });
 lab();
 }
 
@@ -1432,8 +1443,8 @@ if (location.hash !== routeHash) return;
 var f = follow(), h = back('#/u/' + esc(uid), uniName(uid)) + '<h1>' + esc(topicName(tid)) + '</h1><p class="muted">' + esc(uniName(uid)) + '</p>';
 h += topicActions(uid, tid) + qaCard(uid, tid);
 h += '<section class="card"><h2>فلتر</h2><div class="actions"><select id="fc"><option value="">كل الكليات</option>' + colOpts(fc) + '</select><select id="fy">' + yearOpts(fy) + '</select></div><p class="muted small-note">قايمة كليات عامة. مش معناها إن كل جامعة فيها كل كلية.</p></section>';
-h += '<section class="card"><h2>اسأل أو شارك</h2><form id="pf" novalidate><div class="actions"><label>الكلية<select id="pc">' + colOpts(fc || 'general') + '</select></label><label>السنة<select id="py">' + yearOpts(fy) + '</select></label></div><label>سؤالك أو مشاركتك (من غير أرقام تليفون أو إيميلات أو لينكات)<textarea id="pbody" rows="3" maxlength="500"></textarea></label>';
-var opts = f.slice(); if (opts.indexOf(uid) < 0) opts.unshift(uid);
+h += '\x3csection class="card">\x3ch2>اسأل أو شارك\x3c/h2>\x3cform id="pf" novalidate>\x3cdiv class="actions">\x3clabel>الكلية\x3cselect id="pc">' + colOpts(fc || 'general') + '\x3c/select>\x3c/label>\x3clabel>السنة\x3cselect id="py">' + yearOpts(fy) + '\x3c/select>\x3c/label>\x3c/div>\x3clabel>سؤالك أو مشاركتك (من غير رقم تليفون)\x3ctextarea id="pbody" rows="3" maxlength="500">\x3c/textarea>\x3c/label>';
+   var opts = f.slice(); if (opts.indexOf(uid) < 0) opts.unshift(uid);
 if (opts.length > 1) { h += '<fieldset class="choice-group"><legend>انشر في (لحد 3)</legend>'; opts.forEach(function (o) { h += '<label class="radio"><input type="checkbox" name="pu" value="' + esc(o) + '"' + (o === uid ? ' checked' : '') + '> ' + esc(uniName(o)) + '</label>'; }); h += '</fieldset>'; }
 h += '<p class="error" id="perr" role="alert"></p><button class="btn primary block" type="submit">انشر</button></form><p class="muted small-note">المنشور بيظهر على طول. بيتفلتر تلقائيا ومفيش مراجعة بشرية قبله.</p></section>';
 if (!posts.length) h += emptyNote(true);
@@ -1833,7 +1844,8 @@ default: return viewUnis();
 
 async function init() {
 initTheme(); loadSess();
-var tsb = document.querySelector('.top-share'); if (tsb) tsb.addEventListener('click', function () { shareApp(); });
+$nav.parentNode.insertBefore($nav, document.querySelector('.top-share'));
+   var tsb = document.querySelector('.top-share'); if (tsb) tsb.addEventListener('click', function () { shareApp(); });
 $app.addEventListener('click', function (ev) { var el = ev.target.closest('[data-act]'); if (el) { ev.preventDefault(); act(el); } });
 window.addEventListener('hashchange', route);
 if (S.sess) { try { await loadMe(); } catch (e) { try { await refresh(); await loadMe(); } catch (e2) { saveSess(null); S.me = null; } } }
