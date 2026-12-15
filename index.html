@@ -1342,10 +1342,12 @@ var MEMBER_TOPICS = [
 ['housing', 'السكن'],
 ['food', 'الأكل'],
 ['transport', 'المواصلات'],
+['military', 'التجنيد والأنشطة الطلابية']
+];
+var MEMBER_GROUPED = [
 ['admission', 'القبول والتنسيق'],
 ['transfer', 'التحويل بين الجامعات والكليات'],
-['study', 'نظام الدراسة والساعات المعتمدة'],
-['military', 'التجنيد والأنشطة الطلابية']
+['study', 'نظام الدراسة والساعات المعتمدة']
 ];
 async function guideCardsHtml(uid) {
 var rows = await api('GET', 'student_guide_state?select=listing_id,hidden,title_override,description_override');
@@ -1375,6 +1377,9 @@ catch (e) { h += guideLinkCard(id); }
 } else { h += guideEmptyCard(); }
 if (location.hash !== hash) return;
 h += '<h2>مشاركات الأعضاء</h2>';
+h += '<details class="card gcard"><summary>القبول والتحويل ونظام الدراسة</summary>' + MEMBER_GROUPED.map(function (t) {
+return '<h3>' + esc(t[1]) + '</h3>' + qaCard(id, t[0]) + '<p><a class="row-link" href="#/u/' + esc(id) + '/' + t[0] + '">شوف المشاركات واسأل سؤال</a></p>';
+}).join('') + '</details>';
 MEMBER_TOPICS.forEach(function (t) {
 h += '<details class="card gcard"><summary>' + esc(t[1]) + '</summary>' + qaCard(id, t[0]) + '<p><a class="row-link" href="#/u/' + esc(id) + '/' + t[0] + '">شوف المشاركات واسأل سؤال</a></p></details>';
 });
