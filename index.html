@@ -1346,7 +1346,14 @@ catch (e) { h += guideLinkCard(id); }
 if (location.hash !== hash) return;
 h += '<h2>المواضيع</h2><ul class="list">';
 TOPICS.forEach(function (t) { h += '<li><a class="row-link" href="#/u/' + esc(id) + '/' + t.id + '">' + esc(t.name) + '</a></li>'; });
-h += '</ul><div class="tiles"><a class="tile" href="#/groups/' + esc(id) + '"><strong>مجموعات المذاكرة</strong><small>' + esc(u.name) + '</small></a></div>';
+h += '</ul>';
+var near = UNIVERSITIES.filter(function (x) { return x.area === u.area && x.id !== id; });
+if (near.length) {
+h += '<h2>تابع أيضاً جامعات قريبة</h2><p class="muted">السكن والمواصلات غالباً مشتركة بين الجامعات المتقاربة.</p><ul class="list">';
+near.forEach(function (x) { var on = follow().indexOf(x.id) >= 0; h += '<li><a class="row-link" href="#/u/' + esc(x.id) + '">' + esc(x.name) + '</a><div class="actions"><button class="btn small ' + (on ? 'secondary' : 'primary') + '" type="button" data-act="follow" data-id="' + esc(x.id) + '">' + (on ? 'إلغاء المتابعة' : 'تابع') + '</button></div></li>'; });
+h += '</ul>';
+}
+h += '<div class="tiles"><a class="tile" href="#/groups/' + esc(id) + '"><strong>مجموعات المذاكرة</strong><small>' + esc(u.name) + '</small></a></div>';
 page(h);
 }
 
