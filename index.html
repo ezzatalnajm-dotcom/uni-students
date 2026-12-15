@@ -1159,10 +1159,10 @@ page(h);
 bindCountryDeck(false);
 }
 function guideLinkCard(id) {
-return '<section class="card sug-card"><h2>دليل الطالب حوالين الجامعة</h2><p class="muted">معلومات متأكدين منها حسب الجامعة. الأقسام اللي لسه ناقصة هنضيفها لما نراجعها.</p><a class="btn accent block" href="#/u/' + esc(id) + '/guide">افتح دليل الطالب</a></section>';
+return '<section class="card sug-card"><h2>دليل الطالب</h2><p class="muted">معلومات متأكدين منها حسب الجامعة. الأقسام اللي لسه ناقصة هنضيفها لما نراجعها.</p><a class="btn accent block" href="#/u/' + esc(id) + '/guide">افتح دليل الطالب</a></section>';
 }
 function guideEmptyCard() {
-return '<section class="card sug-card"><h2>دليل الطالب حوالين الجامعة</h2><p class="muted">هذه الأقسام تعتمد على مشاركة الطلاب وأولياء الأمور لعدم وجود مصادر رسمية للمعلومات.</p></section>';
+return '<section class="card sug-card"><h2>دليل الطالب</h2><p class="muted">هذه الأقسام تعتمد على مشاركة الطلاب وأولياء الأمور لعدم وجود مصادر رسمية للمعلومات.</p></section>';
 }
 async function guideInlineHtml(uid) {
 var rows = await api('GET', 'student_guide_state?select=listing_id,hidden,title_override,description_override');
@@ -1183,7 +1183,7 @@ var u = uniById(id); if (!u) return location.hash = '#/unis';
 var hash = location.hash;
 var h = back('#/unis', 'الجامعات') + '<h1>' + esc(u.name) + '</h1>' + shareUniBtns(id);
 if (SAFE_GUIDE[id]) {
-try { h += '<h2>دليل الطالب حوالين الجامعة</h2>' + await guideInlineHtml(id); }
+try { h += '<h2>دليل الطالب</h2>' + await guideInlineHtml(id); }
 catch (e) { h += guideLinkCard(id); }
 } else { h += guideEmptyCard(); }
 if (location.hash !== hash) return;
@@ -1368,7 +1368,7 @@ async function viewUni(id) {
 var u = uniById(id); if (!u) return location.hash = '#/unis';
 var hash = location.hash;
 var h = back('#/unis', 'الجامعات') + '<h1>' + esc(u.name) + '</h1>' + shareUniBtns(id);
-h += '<h2>دليل الطالب حوالين الجامعة</h2>';
+h += '<h2>دليل الطالب</h2>';
 if (SAFE_GUIDE[id]) {
 try { h += await guideCardsHtml(id); }
 catch (e) { h += guideLinkCard(id); }
