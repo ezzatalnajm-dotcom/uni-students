@@ -6,6 +6,7 @@
 <meta property="og:image" content="https://ezzatalnajm-dotcom.github.io/uni-students/og.png">
 <meta name="theme-color" content="#0f2557"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
+details.gcard>summary{cursor:pointer;font-weight:700}
 /* style.css - تصميم الموبايل الأول (mobile-first) لتطبيق طلبة الجامعات التجريبي */
 
 /* الوضع الفاتح هو الأساس. الوضع الداكن بيتطبق لو الموبايل داكن (لو المستخدم ماختارش)،
@@ -1192,6 +1193,7 @@ page(h);
 function qaCard(uid, tid) {
 var qa = (SAFE_QA[uid] || {})[tid];
 if (tid === 'study') qa = (qa || []).concat((SAFE_QA[uid] || {})['credits'] || []);
+if (tid === 'military') qa = (qa || []).concat((SAFE_QA[uid] || {})['activities'] || []);
 if (!qa || !qa.length) return '';
 var h = '<section class="card sug-card"><h2>أمثلة توضيحية: أسئلة وإجابات</h2><p class="muted">دي أمثلة من دليل الطالب عشان تعرف تسأل إزاي، مش منشورات من الطلبة.</p>';
 qa.forEach(function (r) {
@@ -1334,18 +1336,44 @@ await api('PATCH', 'profiles?id=eq.' + S.me.id, { follow: list, main_uni: m });
 await loadMe();
 }
 
+var MEMBER_TOPICS = [
+['housing', 'السكن'],
+['food', 'الأكل'],
+['transport', 'المواصلات'],
+['study', 'نظام الدراسة والساعات المعتمدة'],
+['military', 'التجنيد والأنشطة الطلابية']
+];
+async function guideCardsHtml(uid) {
+var rows = await api('GET', 'student_guide_state?select=listing_id,hidden,title_override,description_override');
+var visibility = new Map((rows || []).map(function (r) { return [r.listing_id, r]; }));
+var secs = [['housing', 'السكن'], ['food', 'الأكل'], ['transport', 'المواصلات'], ['studylike', 'نظام الدراسة والساعات المعتمدة']];
+var screen = '';
+secs.forEach(function (s) {
+var cats = s[0] === 'studylike' ? ['credits', 'copy'] : [s[0]];
+var items = [];
+cats.forEach(function (c) { gsItems(uid, c).forEach(function (r) { if (visibility.get(r[0]) && visibility.get(r[0]).hidden === false) items.push([c, r]); }); });
+screen += '<details class="card gcard"><summary>' + esc(s[1]) + '</summary>';
+if (!items.length) screen += '<p class="muted">هذه الأقسام تعتمد على مشاركة الطلاب وأولياء الأمور لعدم وجود مصادر رسمية للمعلومات.</p>';
+items.forEach(function (pair) { var c = pair[0], r = pair[1]; var v = visibility.get(r[0]); screen += '<article class="glist"><h3>' + esc(v.title_override || r[1]) + '</h3><p>' + esc(v.description_override || r[2]) + '</p>' + (r[3] && /^https:\/\//.test(r[3]) ? '<a href="' + esc(r[3]) + '" target="_blank" rel="noopener noreferrer">' + (r[4] ? 'المصدر: ' + esc(r[4]) : 'المصدر الرسمي') + '</a> · ' : '') + '<a href="' + gsPath(uid) + '/report/' + c + '/' + r[0] + '">إبلاغ</a></article>'; });
+if (s[0] === 'housing') screen += '<aside class="hint"><strong>نصيحة عامة للسكن الخاص</strong><p>شوف السكن قبل ما تدفع، وجرب طريقك للجامعة، واتفق كتابةً على الإيجار والتأمين والفواتير. ده مش إعلان عن سكن متاح.</p></aside>';
+screen += '</details>';
+});
+return screen;
+}
 async function viewUni(id) {
 var u = uniById(id); if (!u) return location.hash = '#/unis';
 var hash = location.hash;
 var h = back('#/unis', 'الجامعات') + '<h1>' + esc(u.name) + '</h1>' + shareUniBtns(id);
+h += '<h2>دليل الطالب حوالين الجامعة</h2>';
 if (SAFE_GUIDE[id]) {
-try { h += '<h2>دليل الطالب حوالين الجامعة</h2>' + await guideInlineHtml(id); }
+try { h += await guideCardsHtml(id); }
 catch (e) { h += guideLinkCard(id); }
 } else { h += guideEmptyCard(); }
 if (location.hash !== hash) return;
-h += '<h2>المواضيع</h2><ul class="list">';
-TOPICS.forEach(function (t) { h += '<li><a class="row-link" href="#/u/' + esc(id) + '/' + t.id + '">' + esc(t.name) + '</a></li>'; });
-h += '</ul>';
+h += '<h2>مشاركات الأعضاء</h2>';
+MEMBER_TOPICS.forEach(function (t) {
+h += '<details class="card gcard"><summary>' + esc(t[1]) + '</summary>' + qaCard(id, t[0]) + '<p><a class="row-link" href="#/u/' + esc(id) + '/' + t[0] + '">شوف المشاركات واسأل سؤال</a></p></details>';
+});
 var near = UNIVERSITIES.filter(function (x) { return x.area === u.area && x.id !== id; });
 if (near.length) {
 h += '<h2>تابع أيضاً جامعات قريبة</h2><p class="muted">السكن والمواصلات غالباً مشتركة بين الجامعات المتقاربة.</p><ul class="list">';
