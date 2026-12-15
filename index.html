@@ -1175,7 +1175,7 @@ var REASONS = {
   function qaCard(uid, tid) {
     var qa = (SAFE_QA[uid] || {})[tid];
     if (!qa || !qa.length) return '';
-    var h = '<section class="card sug-card"><h2>أسئلة متوقعة وإجابات مؤكدة</h2>';
+    var h = '<section class="card sug-card"><h2>أمثلة توضيحية: أسئلة وإجابات</h2><p class="muted">دي أمثلة من دليل الطالب عشان تعرف تسأل إزاي، مش منشورات من الطلبة.</p>';
     qa.forEach(function (r) {
       h += '<article class="glist"><h3>' + esc(r[0]) + '</h3><p>' + esc(r[1]) + '</p>' + (r[2] && /^https:\/\//.test(r[2]) ? '<a href="' + esc(r[2]) + '" target="_blank" rel="noopener noreferrer">المصدر الرسمي</a>' : '') + '</article>';
     });
@@ -1185,7 +1185,7 @@ var REASONS = {
     loading();
     var rows = []; try { rows = await raw('POST', '/rest/v1/rpc/public_posts', { p_uni: uid, p_topic: tid }) || []; } catch (e) {}
     var h = back('#/u/' + uid, uniName(uid)) + '<h1>' + esc(topicName(tid)) + '</h1><p class="muted">' + esc(uniName(uid)) + '</p>' + joinCard() + qaCard(uid, tid);
-    if (!rows.length) h += '<p class="muted">لسه مفيش أسئلة هنا. سجل واكتب أول سؤال.</p>';
+    if (!rows.length) h += (SAFE_QA[uid]?.[tid]?.length ? '<p class="muted">لسه مفيش أسئلة من الطلبة هنا. سجل واكتب أول سؤال.</p>' : '<p class="muted">لسه مفيش أسئلة هنا. سجل واكتب أول سؤال.</p>');
     rows.forEach(function (p) {
       h += '<article class="post"><div class="post-head"><span class="muted">' + ago(p.created_at) + '</span>' + tags(p) + '</div><p class="post-text">' + esc(p.body) + '</p><p class="muted small-note">' + (p.replies ? p.replies + ' ردود. ' : '') + '<a href="#/signup">سجل عشان ' + (p.replies ? 'تتابع الردود وترد' : 'تفضل أول واحد يرد') + '</a></p></article>';
     });
