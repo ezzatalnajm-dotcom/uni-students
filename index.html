@@ -1096,7 +1096,7 @@ if (left > 0) timers.push(setTimeout(function () { var e = document.getElementBy
 return '<p class="muted small-note wait-note" id="wn-' + p.id + '"' + (left > 0 ? ' hidden' : '') + '>وصلت رسالتك ✅ التطبيق لسه في بدايته، وأي حد يدخل هيشوفها ويرد عليك بإذن الله</p>';
 }
 function emptyNote(full) {
-return '<section class="card empty-note">' + (full ? '' : '<p>التطبيق لسه في بدايته، وكل ما زمايلك ينضموا هتلاقي هنا أكتر. ارجع بعد شوية.</p>') + '<button class="btn share block" type="button" data-act="share-app">ابعت التطبيق لزمايلك</button></section>';
+return '<section class="card empty-note">' + (full ? '<p>التطبيق في بدايته ، كلما زاد عدد الأعضاء زادت الاستفادة.اكتب سؤالك وتابع رد زملائك.</p>' : '<p>التطبيق لسه في بدايته، وكل ما زمايلك ينضموا هتلاقي هنا أكتر. ارجع بعد شوية.</p>') + '<button class="btn share block" type="button" data-act="share-app">ابعت التطبيق لزمايلك</button></section>';
 }
 function shareCard() {
 return '<section class="card share-card"><h2>ساعد زمايلك يعرفوا التطبيق</h2><p class="muted">ابعته في جروب دفعتك أو كليتك. كل ما الناس تكتر الفايدة تزيد.</p>' +
