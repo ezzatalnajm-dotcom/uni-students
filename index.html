@@ -1477,7 +1477,7 @@ var qa = (SAFE_QA[uid] || {})[tid];
 if (tid === 'study') qa = (qa || []).concat((SAFE_QA[uid] || {})['credits'] || []);
 if (tid === 'military') qa = (qa || []).concat((SAFE_QA[uid] || {})['activities'] || []);
 if (!qa || !qa.length) return '';
-var h = '<section class="card sug-card"><h2>أمثلة توضيحية: أسئلة وإجابات</h2><p class="muted">دي أمثلة من دليل الطالب عشان تعرف تسأل إزاي، مش منشورات من الطلبة.</p>';
+var h = '<section class="card sug-card"><h2>أمثلة توضيحية: أسئلة وإجابات</h2>';
 qa.forEach(function (r) {
 h += '<article class="glist"><h3>' + esc(r[0]) + '</h3><p>' + esc(r[1]) + '</p>' + (r[2] && /^https:\/\//.test(r[2]) ? '<a href="' + esc(r[2]) + '" target="_blank" rel="noopener noreferrer">المصدر الرسمي</a>' : '') + '</article>';
 });
