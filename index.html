@@ -444,7 +444,7 @@ fieldset{border:0;padding:0;margin:8px 0}
 <header class="topbar"><a class="brand" href="#/unis">نساعد بعضنا</a><div class="top-actions"><button class="top-share" type="button" data-act="share-app">شارك التطبيق</button><nav id="topnav" class="topnav"></nav><button id="theme-btn" class="theme-btn" type="button">وضع داكن</button></div></header>
 <main id="app" class="container" tabindex="-1"></main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
-<footer class="footer"><p>التطبيق معمول لمساعدة الطلبة. مجاني، من غير إعلانات أو مكسب لصاحب التطبيق. شاركه مع زمايلك عشان نستفيد من تجارب بعض</p><p>الاسم المستعار بس. المحتوى بيتفلتر تلقائيا وفيه زرار إبلاغ. <a href="#/problem">بلّغ عن مشكلة</a></p></footer>
+<footer class="footer"><p><a href="#/problem">بلّغ عن مشكلة</a></p></footer>
 <meta name="na3ed-release" content="20261215151000"><meta name="na3ed-release-kind" content="guide"><script>window.__BANNER__="";</script>
 <script src="./uni-topic-examples.js?v=20261215220500"></script>
 <script>
@@ -1096,7 +1096,7 @@ if (left > 0) timers.push(setTimeout(function () { var e = document.getElementBy
 return '<p class="muted small-note wait-note" id="wn-' + p.id + '"' + (left > 0 ? ' hidden' : '') + '>وصلت رسالتك ✅ التطبيق لسه في بدايته، وأي حد يدخل هيشوفها ويرد عليك بإذن الله</p>';
 }
 function emptyNote(full) {
-return '<section class="card empty-note"><p>' + (full ? 'التطبيق لسه في بدايته، وكل ما زمايلك ينضموا هتلاقي ردود أكتر. اكتب سؤالك وهيوصلهم، وارجع بعد شوية.' : 'التطبيق لسه في بدايته، وكل ما زمايلك ينضموا هتلاقي هنا أكتر. ارجع بعد شوية.') + '</p><button class="btn share block" type="button" data-act="share-app">ابعت التطبيق لزمايلك</button></section>';
+return '<section class="card empty-note">' + (full ? '' : '<p>التطبيق لسه في بدايته، وكل ما زمايلك ينضموا هتلاقي هنا أكتر. ارجع بعد شوية.</p>') + '<button class="btn share block" type="button" data-act="share-app">ابعت التطبيق لزمايلك</button></section>';
 }
 function shareCard() {
 return '<section class="card share-card"><h2>ساعد زمايلك يعرفوا التطبيق</h2><p class="muted">ابعته في جروب دفعتك أو كليتك. كل ما الناس تكتر الفايدة تزيد.</p>' +
